@@ -1,0 +1,6060 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>querykit_0.3.2 - Visual Query Builder for BloodHound</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7f7;
+  color: #172e32;
+  font:
+    15px Arial,
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #dfe6e6;
+}
+nav,
+main {
+  width: min(980px, 92%);
+  margin: auto;
+}
+nav,
+.row,
+button,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 74px;
+}
+strong {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+small {
+  color: #607477;
+  font-size: 13px;
+}
+.grow {
+  flex: 1;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #d2dddd;
+  background: white;
+  border-radius: 8px;
+  padding: 11px 14px;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+  font-size: 14px;
+  justify-content: center;
+}
+button:hover,
+select:hover {
+  border-color: #008876;
+  color: #007463;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+nav > svg {
+  width: 36px;
+  height: 36px;
+}
+main {
+  padding: 42px 0;
+}
+h1 {
+  font-size: 34px;
+  letter-spacing: -1.3px;
+  margin: 0 0 9px;
+}
+p {
+  color: #586e72;
+  margin: 0;
+  line-height: 1.55;
+}
+.panel,
+dialog {
+  background: white;
+  border: 1px solid #dae3e2;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px #173a3907;
+  overflow: hidden;
+}
+.panel {
+  margin: 25px 0 30px;
+}
+.pad {
+  padding: 26px 30px;
+}
+.line {
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.line b {
+  width: 59px;
+  font-size: 15px;
+}
+select {
+  background: #edf8f5;
+  color: #006c5f;
+  border-color: #c4e6de;
+  font-weight: 600;
+  padding-right: 22px;
+}
+input[type='number'] {
+  width: 91px;
+}
+button.plain {
+  background: none;
+  border-color: transparent;
+  padding: 7px;
+  color: #51696e;
+}
+button.add {
+  color: #007667;
+  padding-left: 0;
+}
+button.plain:hover {
+  background: #edf5f4;
+}
+.note {
+  font-size: 13px;
+  margin-top: 16px;
+  border-top: 1px solid #e6eceb;
+  padding-top: 15px;
+}
+.dark {
+  background: #14252e;
+  color: #eef8fc;
+  padding: 20px 30px;
+}
+.dark button {
+  background: #253942;
+  color: white;
+  border-color: #42565c;
+}
+.dark .copy {
+  background: #71e4c4;
+  color: #103832;
+  border: 0;
+}
+.tag {
+  font: bold 12px monospace;
+  letter-spacing: 1.5px;
+  color: #aac0c8;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+em {
+  color: #ccabff;
+  font-style: normal;
+}
+i {
+  color: #77e3cc;
+  font-style: normal;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  margin: 0 0 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.grid button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 17px 14px;
+  gap: 12px;
+  border-radius: 12px;
+}
+.grid svg {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 9px;
+  background: #e3f7f1;
+  color: #057565;
+}
+.grid button:nth-child(3n + 2) svg {
+  color: #6550ae;
+  background: #f0edff;
+}
+.grid button:nth-child(3n) svg {
+  color: #a56a11;
+  background: #fff3dc;
+}
+.grid small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+dialog {
+  width: min(470px, 94%);
+  padding: 24px;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #12272e66;
+}
+dialog .row {
+  margin-top: 12px;
+}
+dialog input {
+  width: 100%;
+}
+footer {
+  margin-top: 25px;
+}
+a {
+  color: #076d60;
+  font-size: 14px;
+  margin-right: 20px;
+}
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .pad,
+  .dark {
+    padding: 18px;
+  }
+  nav small {
+    display: none;
+  }
+  .line b {
+    width: 100%;
+  }
+  .line b:empty {
+    display: none;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  main {
+    padding: 26px 0;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  select {
+    padding-right: 6px;
+    font-size: 14px;
+  }
+  .dark button {
+    padding: 10px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid #21b698;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#theme {
+  padding: 10px;
+}
+#theme svg {
+  width: 20px;
+  height: 20px;
+}
+#content button:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+#content .row {
+  flex-wrap: nowrap;
+}
+#search {
+  width: 240px;
+  padding: 9px 13px;
+}
+.sectionHead {
+  margin-bottom: 16px;
+}
+.sectionHead h2 {
+  margin: 0;
+}
+#preview.error {
+  color: #ffbfaf;
+}
+input:user-invalid {
+  border-color: #d6735b;
+}
+html.black {
+  color-scheme: dark;
+}
+.black body {
+  background: #000;
+  color: #f1f6f5;
+}
+.black :is(header, .panel, dialog) {
+  background: #101112;
+  color: #edf4f3;
+  border-color: #303534;
+}
+.black :is(button, input) {
+  background: #1b1e20;
+  border-color: #414748;
+  color: #eff6f5;
+}
+.black select {
+  background: #102925;
+  color: #99f2d9;
+  border-color: #275049;
+}
+.black :is(p, small, button.plain) {
+  color: #b3c2c1;
+}
+.black :is(a, button.add) {
+  color: #76e5c4;
+}
+.black .note {
+  border-color: #333;
+}
+.black .dark {
+  background: #060809;
+  border-top: 1px solid #303534;
+}
+.black .dark .copy {
+  background: #71e4c4;
+  color: #082720;
+}
+.black button.plain {
+  background: transparent;
+  border-color: transparent;
+}
+.black button:hover:enabled {
+  background: #18342e;
+  color: #a6f7df;
+  border-color: #448c79;
+}
+.black .grid svg {
+  background: #11352d;
+  color: #81edcd;
+}
+.black .grid button:nth-child(3n + 2) svg {
+  background: #2f2443;
+  color: #d4beff;
+}
+.black .grid button:nth-child(3n) svg {
+  background: #392b15;
+  color: #ffce86;
+}
+@media (max-width: 500px) {
+  nav {
+    gap: 6px;
+  }
+  #saved {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #saved svg {
+    display: none;
+  }
+  nav > svg {
+    width: 29px;
+  }
+  strong {
+    font-size: 18px;
+  }
+  #search {
+    width: 100%;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  input,
+  select {
+    font-size: 16px;
+  }
+  .line input[type='text'] {
+    flex: 1;
+    min-width: 160px;
+  }
+  .dark .tag {
+    min-width: 100%;
+  }
+}
+#catalog {
+  width: min(650px, 95vw);
+  max-height: 85vh;
+}
+#entries {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+#entries button {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#entries small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.45;
+}
+#lookup {
+  width: 100%;
+  margin-top: 12px;
+}
+#kind {
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  nav {
+    height: auto;
+    min-height: 74px;
+    padding: 10px 0;
+  }
+  nav strong {
+    font-size: 15px;
+    line-height: 1.28;
+    letter-spacing: normal;
+  }
+  nav button {
+    flex: none;
+  }
+  nav #saved {
+    font-size: 0;
+    gap: 0;
+  }
+  nav #saved svg {
+    display: block;
+  }
+}
+.dark .row {
+  flex-wrap: wrap;
+}
+#server {
+  margin: 8px 0;
+}
+#destination {
+  margin-top: 14px;
+  color: #a6e5db;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+}
+#destination:empty {
+  display: none;
+}
+#run {
+  background: #71e4c4;
+  color: #082720;
+}
+.wildHint {
+  flex-basis: 100%;
+  margin-left: 69px;
+  line-height: 1.55;
+}
+.wildHint code {
+  color: #087364;
+  background: #edf8f5;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.black .wildHint code {
+  color: #95ebd1;
+  background: #17312c;
+}
+@media (max-width: 720px) {
+  .wildHint {
+    margin-left: 0;
+  }
+}
+#community {
+  margin-top: 32px;
+}
+#popular {
+  margin: 14px 0;
+}
+#popular button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d2dddd;
+  background: white;
+  border-radius: 12px;
+  text-decoration: none;
+  margin: 0;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.black #popular button {
+  background: #1b1e20;
+  border-color: #414748;
+}
+#popular button:hover {
+  border-color: #008876;
+}
+#popular b {
+  color: #087364;
+  background: #edf8f5;
+  border-radius: 8px;
+  padding: 6px;
+  min-width: 42px;
+  text-align: center;
+}
+.black #popular b {
+  background: #17312c;
+  color: #95ebd1;
+}
+#popular small {
+  line-height: 1.5;
+}
+#more {
+  margin: auto;
+}
+#popular span,
+#byline {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#popular small:first-child {
+  font-size: 12px;
+  margin: 6px 0;
+} /* QA: keep dialogs, form controls and long state lines within the viewport. */
+dialog {
+  max-height: 88dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  font: 16px monospace;
+  resize: vertical;
+}
+.line > *,
+.row > *,
+.grid > *,
+nav > * {
+  min-width: 0;
+}
+button,
+pre,
+#reportName {
+  overflow-wrap: anywhere;
+}
+#copyOptions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #c6d6dd;
+  font-size: 14px;
+}
+#copyOptions input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#loadError {
+  color: #ab3020;
+}
+.black #loadError {
+  color: #ffb19f;
+}
+@media (max-width: 540px) {
+  nav {
+    flex-wrap: wrap;
+  }
+  nav strong {
+    flex: 1;
+  }
+  nav button {
+    flex: none;
+  }
+  dialog {
+    padding: 16px;
+  }
+  input,
+  select {
+    font-size: 16px;
+  }
+  .line select {
+    width: 100%;
+  }
+  #host {
+    width: 100%;
+  }
+  button {
+    min-height: 44px;
+  }
+  .line button {
+    min-width: 44px;
+  }
+  #content .row {
+    flex-wrap: wrap;
+  }
+}
+#criteria {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #87999a55;
+}
+#fixedFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 9px 0;
+}
+#fixedFilters span {
+  background: #edf8f5;
+  color: #065d52;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.black #fixedFilters span {
+  background: #17312c;
+  color: #95ebd1;
+}
+#dayField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+#examples {
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#examples summary {
+  cursor: pointer;
+}
+#examples code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+#resultOptions {
+  padding: 10px 0;
+  gap: 14px;
+}
+#resultOptions label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#resultOptions select {
+  min-width: 0;
+}
+#content .row button:first-child {
+  min-width: 100px;
+}
+#content .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 540px) {
+  #resultOptions label {
+    width: 100%;
+  }
+  #resultOptions select {
+    flex: 1;
+  }
+}
+#reader {
+  width: min(850px, 95vw);
+  max-height: 88dvh;
+}
+#reader form {
+  float: right;
+  margin-bottom: 12px;
+}
+#reader p {
+  clear: both;
+}
+#readText {
+  background: #14252e;
+  color: #eef8fc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  border-radius: 10px;
+  padding: 16px;
+}
+#viewText {
+  margin-top: 10px;
+}
+#catalog {
+  width: min(850px, 96vw);
+  max-height: 94dvh;
+  padding: 22px;
+}
+#catalog h2 {
+  margin: 0;
+}
+#catalog .row {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+#catalog [aria-pressed='true'] {
+  background: #087565;
+  color: white;
+}
+#catalog #lookup {
+  margin: 0 0 10px;
+}
+.catalogFilters select {
+  flex: 1;
+  font-size: 14px;
+}
+#catalogCount {
+  font-size: 14px;
+}
+#entries {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.catalogCard {
+  border: 1px solid #87999a66;
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalogCard[open],
+.catalogCard:hover {
+  border-color: #27a98c;
+}
+.catalogCard summary {
+  padding: 14px;
+  cursor: pointer;
+}
+.catalogCard summary code {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.catalogTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.catalogBadge {
+  background: #84939821;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.catalogBadge.supported {
+  background: #dcf6ec;
+  color: #066654;
+}
+.catalogBadge.traversable {
+  background: #efeafd;
+  color: #5a3f96;
+}
+.black .catalogBadge.supported {
+  background: #173830;
+  color: #83ebc7;
+}
+.black .catalogBadge.traversable {
+  background: #35244f;
+  color: #dcc2ff;
+}
+.catalogBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 14px 15px;
+}
+.catalogBody p {
+  font-size: 14px;
+}
+.catalogBody details summary {
+  padding: 6px 0;
+}
+.catalogBody button,
+.catalogBody select {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.catalogBody code {
+  font-size: 12px;
+}
+@media (max-width: 650px) {
+  #catalog {
+    padding: 12px;
+  }
+  #entries {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 42dvh;
+  }
+  .catalogFilters select {
+    flex-basis: 44%;
+  }
+  #catalog .row {
+    gap: 5px;
+  }
+  #catalog select {
+    padding: 9px 5px;
+  }
+}
+#picker {border:1px solid #82979866;border-radius:12px;padding:14px;margin:12px 0}
+#picker input,#picker select{width:100%;margin:8px 0 0}
+#edgeDetails:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px;margin-top:14px;overflow-wrap:anywhere}
+#edgeDetails code{white-space:normal}
+
+</style>
+<script>
+// QA: do not touch browser storage in frames or opaque sandbox previews.
+const storeKit = (() => {
+  try {
+    if (
+      self === top &&
+      (self.origin !== 'null' || location.protocol === 'file:') &&
+      !window.opener
+    ) {
+      const storage = window.localStorage;
+      storage.getItem('querykit.theme');
+      return storage;
+    }
+  } catch {}
+  const memory = new Map();
+  return {
+    temporary: true,
+    getItem: (k) => memory.get(k),
+    setItem: (k, v) => memory.set(k, v),
+    removeItem: (k) => memory.delete(k),
+  };
+})();
+try {
+  document.documentElement.classList.toggle(
+    'black',
+    storeKit.getItem('querykit.theme') === 'black',
+  );
+} catch {}
+
+</script>
+<header><nav><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#007668"/><path d="M10 18L25 9M10 18L25 27" stroke="white" stroke-width="2"/><g fill="white"><circle cx="10" cy="18" r="4"/><circle cx="25" cy="9" r="3.5"/><circle cx="25" cy="27" r="3.5"/></g></svg><strong>querykit_0.3.2 - Visual Query Builder for BloodHound</strong><span class="grow"></span><button id="theme" aria-label="Black mode"></button><button aria-label="Saved queries" id="saved">Saved queries</button></nav></header>
+<main><div class="row"><h1 class="grow">Query builder</h1><button id="importQuery">Load query</button><button class="plain" id="undo" disabled>Undo</button><button class="plain" id="reset">↺ &nbsp; Reset</button></div><p>Run sends only Cypher. Report copies include editable values. On disk, browser storage may depend on the file path. Export saves before moving or replacing the file. <span id="lifetime"></span></p>
+<div class="row" style="margin-top:18px"><button id="nodes">Node explorer</button><button id="edges">Edge explorer</button></div>
+<dialog id="catalog" aria-labelledby="title">
+<div class="row"><h2 class="grow" id="title"></h2><form method="dialog"><button>Close</button></form></div>
+<div class="row"><button id="nodeTab">Nodes</button><button id="edgeTab">Edges</button></div>
+<input type="search" id="lookup" aria-label="Search catalogue" placeholder="Search catalogue">
+<div class="row catalogFilters">
+<select id="category" aria-label="Environment"></select>
+<select id="traversal" aria-label="Classification"><option value="">All classifications</option><option>Traversable</option><option>Non-traversable</option></select>
+<select id="support" aria-label="Availability"><option value="">All entries</option><option>Builder supported</option><option>Reference</option></select>
+<button id="clearCatalog">Clear</button></div>
+<p id="catalogCount" role="status"></p>
+<div id="entries"></div>
+<small id="catalogInfo"></small>
+</dialog>
+<section class="panel"><div class="pad" id="report" hidden>
+<div class="row"><small class="grow" id="byline"></small><button id="back">Back to builder</button></div>
+<h2 id="reportName" tabindex="-1" style="margin-top:16px"></h2><p id="summary"></p>
+<div id="criteria" hidden><small>Fixed report filters</small><div id="fixedFilters"></div>
+<label id="dayField" hidden><span id="dayLabel"></span><input id="reportDays" type="number" min="1" max="36500" step="1" required> days</label></div>
+<label id="hostField" hidden style="margin-top:14px;display:block">Computer name contains <input id="host" placeholder="Hostname or FQDN"></label>
+</div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option></select></label>
+<label>Sort <select id="sort"><option value="">Unsorted</option><option>ASC</option><option>DESC</option></select> by name</label>
+<label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="rows"></div><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link" aria-controls="picker" aria-expanded="false">＋ Add relationship</button></div>
+<section id="picker" hidden aria-label="Select an edge">
+<div class="row"><b class="grow">Choose a relationship</b><button id="dismissEdge">Close</button></div>
+<input type="search" id="edgeSearch" aria-label="Find an edge" placeholder="Search by name or environment">
+<select id="edgeChoice" aria-label="Select edge"></select>
+<div id="edgeDetails" aria-live="polite"></div></section><p class="note" id="note"></p></div>
+<div class="dark" id="output"><div class="row"><span class="tag grow">CYPHER</span><button id="save">Save</button><button id="copy">Copy query</button><button id="run">Run in BloodHound ↗</button></div><button hidden id="destination"></button><label id="copyOptions"><input type="checkbox" id="includeState" checked> Include editable filter values in copied query</label><pre id="preview"></pre></div></section>
+<div class="row sectionHead"><h2 class="grow">Quick starts</h2><input id="search" type="search" aria-label="Search quick starts" placeholder="Search quick starts…"></div><p hidden id="empty">No matching templates. Try users, computers or groups.</p><div class="grid" id="cards"></div>
+<section id="community"><h2>SpecterOps query library</h2>
+<p>Source · <a href="https://queries.specterops.io/" target="_blank" rel="noopener noreferrer">queries.specterops.io ↗</a></p><p>Search all 258 records. The 11 cards marked Load Cypher open a query. The remaining 247 show catalogue details.</p>
+<div class="row" style="margin-top:14px"><input class="grow" id="findPopular" type="search" aria-label="Search library" placeholder="Search SpecterOps…">
+<select id="collection" aria-label="Library filter"><option value="all" selected>All entries</option><option value="inventory">Loads Cypher</option><option value="fav">Community favourites</option><option value="reference">Catalogue details</option></select>
+<button id="browse">Browse</button></div>
+<p id="status" role="status" style="margin-top:12px"></p>
+<div class="grid" id="popular"></div><button id="more" hidden>Show more</button></section>
+<footer><a href="https://bloodhound.specterops.io/analyze-data/explore/cypher-supported">Cypher reference ↗</a><a href="https://queries.specterops.io/">Query library ↗</a><small style="display:block;margin-top:12px;font-size:12px">Created by @sekurlsa_pw</small><details style="margin-top:12px"><summary>Community query licence</summary><pre>MIT License
+
+Copyright (c) 2025 SpecterOps
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></footer></main>
+<dialog id="reader" aria-labelledby="readTitle"><form method="dialog"><button>Back to import</button></form>
+<h2 id="readTitle">Read-only text</h2><p>This is the text you supplied. It has not been validated or run. Your builder draft is unchanged.</p>
+<pre id="readText" tabindex="0"></pre></dialog>
+<dialog id="modal"><form method="dialog"><button style="float:right">Close</button></form><h2 id="heading"></h2><div id="content"></div></dialog>
+<script>
+const $ = (id) => document.getElementById(id),
+  el = (tag, t) => {
+    let n = document.createElement(tag);
+    n.textContent = t ?? '';
+    return n;
+  };
+const icon = (d) =>
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+  d +
+  '"/></svg>';
+function syncTheme() {
+  const black = document.documentElement.classList.contains('black');
+  $('theme').setAttribute('aria-pressed', String(black));
+  $('theme').title = black ? 'Switch to light mode' : 'Switch to black mode';
+  $('theme').innerHTML = icon(
+    black
+      ? 'M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5M18.5 5.5L20 4'
+      : 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
+  );
+}
+syncTheme();
+$('theme').onclick = () => {
+  const black = document.documentElement.classList.toggle('black');
+  syncTheme();
+  try {
+    storeKit.setItem('querykit.theme', black ? 'black' : 'light');
+  } catch {}
+};
+const bookmark = 'M6 3H18V21L12 17L6 21Z';
+for (let [id, d] of [
+  ['saved', bookmark],
+  ['save', bookmark],
+  ['copy', 'M9 9H21V21H9ZM15 6V3H3V15H6'],
+])
+  $(id).insertAdjacentHTML('afterbegin', icon(d));
+const types = {
+  Computer: 'Computers',
+  User: 'Users',
+  Group: 'Groups',
+  OU: 'Organizational units',
+  Domain: 'Domains',
+  Container: 'Containers',
+  GPO: 'Group Policy objects',
+};
+const groups = {
+  'Active Directory': Object.keys(types),
+  Certificates: [
+    'CertTemplate',
+    'EnterpriseCA',
+    'RootCA',
+    'AIACA',
+    'NTAuthStore',
+    'IssuancePolicy',
+  ],
+  'Entra ID': ['AZUser', 'AZGroup', 'AZTenant', 'AZApp', 'AZDevice', 'AZServicePrincipal'],
+  'Azure resources': [
+    'AZSubscription',
+    'AZManagementGroup',
+    'AZResourceGroup',
+    'AZVM',
+    'AZVMScaleSet',
+    'AZWebApp',
+    'AZFunctionApp',
+    'AZLogicApp',
+    'AZAutomationAccount',
+    'AZContainerRegistry',
+    'AZManagedCluster',
+    'AZKeyVault',
+  ],
+};
+Object.assign(types, {
+  CertTemplate: 'Certificate templates',
+  EnterpriseCA: 'Enterprise CAs',
+  RootCA: 'Root CAs',
+  AIACA: 'AIA CAs',
+  NTAuthStore: 'NTAuth stores',
+  IssuancePolicy: 'Issuance policies',
+  AZUser: 'Entra users',
+  AZGroup: 'Entra groups',
+  AZTenant: 'Entra tenants',
+  AZApp: 'App registrations',
+  AZDevice: 'Entra devices',
+  AZServicePrincipal: 'Service principals',
+  AZSubscription: 'Subscriptions',
+  AZManagementGroup: 'Management groups',
+  AZResourceGroup: 'Resource groups',
+  AZVM: 'Virtual machines',
+  AZVMScaleSet: 'VM scale sets',
+  AZWebApp: 'Web apps',
+  AZFunctionApp: 'Function apps',
+  AZLogicApp: 'Logic apps',
+  AZAutomationAccount: 'Automation accounts',
+  AZContainerRegistry: 'Container registries',
+  AZManagedCluster: 'Managed clusters',
+  AZKeyVault: 'Key vaults',
+});
+// Preserve plain Cypher's literal, case-sensitive name operations on import.
+const literalOps = {
+  literalName: '=',
+  literalPart: 'CONTAINS',
+  literalEnd: 'ENDS WITH',
+  literalStart: 'STARTS WITH',
+};
+const defs = {
+  literalName: ['name equals (case-sensitive)', 'name', 'exact'],
+  literalPart: ['name contains (case-sensitive)', 'name', 'text'],
+  literalEnd: ['name ends with (case-sensitive)', 'name', 'text'],
+  literalStart: ['name starts with (case-sensitive)', 'name', 'prefix'],
+  old: ['with last logon more than', 'lastlogontimestamp', '<'],
+  recent: ['with a logon in the last', 'lastlogontimestamp', '>='],
+  never: ['with no recorded logon', 'lastlogontimestamp', 'unknown'],
+  noemail: ['without an email address', 'email', 'missing'],
+  email: ['with an email address', 'email', 'present'],
+  off: ['that are disabled', 'enabled', 'false'],
+  on: ['that are enabled', 'enabled', 'true'],
+  created: ['created in the last', 'whencreated', '>='],
+  before: ['created more than', 'whencreated', '<'],
+  desc: ['without a description', 'description', 'missing'],
+  has: ['with a description', 'description', 'present'],
+  wild: ['with name matching', 'name', 'exact'],
+  mailMatch: ['with email matching', 'email', 'exact'],
+  name: ['with name containing', 'name', 'text'],
+  starts: ['with name starting with', 'name', 'prefix'],
+  domain: ['in domain', 'domain', 'exact'],
+  os: ['with OS containing', 'operatingsystem', 'text'],
+  noos: ['without a recorded OS', 'operatingsystem', 'missing'],
+  title: ['without a job title', 'title', 'missing'],
+};
+const edges = {};
+function edge(id, label, from, relation, target, reverse = false) {
+  edges[id] = { from: from.split(' '), relation, target, reverse };
+  defs[id] = [label, id, 'exact'];
+}
+edge('member', 'directly in group', 'User Computer Group', 'MemberOf', 'Group');
+edge('user', 'with direct user member', 'Group', 'MemberOf', 'User', true);
+edge('computer', 'with direct computer member', 'Group', 'MemberOf', 'Computer', true);
+edge('child', 'with direct subgroup', 'Group', 'MemberOf', 'Group', true);
+for (let t of ['OU', 'Container', 'Domain']) {
+  edge('parent' + t, 'directly in ' + t, 'User Computer Group OU Container', 'Contains', t, true);
+}
+for (let t of ['User', 'Computer', 'Group', 'OU', 'Container']) {
+  edge('contains' + t, 'directly containing ' + t, 'OU Container Domain', 'Contains', t);
+}
+edge('policy', 'linked to GPO', 'OU Domain', 'GPLink', 'GPO', true);
+edge('unit', 'linked to OU', 'GPO', 'GPLink', 'OU');
+edge('linkedDomain', 'linked to domain', 'GPO', 'GPLink', 'Domain');
+edge(
+  'azMember',
+  'directly in Entra group',
+  'AZUser AZGroup AZServicePrincipal',
+  'AZMemberOf',
+  'AZGroup',
+);
+edge('azUser', 'with direct Entra user', 'AZGroup', 'AZMemberOf', 'AZUser', true);
+edge(
+  'azResource',
+  'directly in resource group',
+  groups['Azure resources'].slice(3).join(' '),
+  'AZContains',
+  'AZResourceGroup',
+  true,
+);
+edge(
+  'azSubscription',
+  'directly in subscription',
+  'AZResourceGroup',
+  'AZContains',
+  'AZSubscription',
+  true,
+);
+edge('azGroup', 'containing resource group', 'AZSubscription', 'AZContains', 'AZResourceGroup');
+edge('azVM', 'containing virtual machine', 'AZResourceGroup', 'AZContains', 'AZVM');
+edge('published', 'published to enterprise CA', 'CertTemplate', 'PublishedTo', 'EnterpriseCA');
+edge(
+  'publishing',
+  'publishing certificate template',
+  'EnterpriseCA',
+  'PublishedTo',
+  'CertTemplate',
+  true,
+);
+// Inventory relationships verified against the SpecterOps edge definitions.
+// Reverse views change which object is returned, never the stored edge direction.
+function certificatePair(relation, from, to, forward, reverse) {
+  const id = relation + '_' + from + '_' + to;
+  edge(id, forward, from, relation, to);
+  edge(id + '_reverse', reverse, to, relation, from, true);
+}
+certificatePair('ExtendedByPolicy', 'CertTemplate', 'IssuancePolicy',
+  'including issuance policy', 'included in certificate template');
+certificatePair('HostsCAService', 'Computer', 'EnterpriseCA',
+  'hosting enterprise CA', 'hosted on computer');
+certificatePair('RootCAFor', 'RootCA', 'Domain',
+  'trusted as a root by domain', 'trusting root CA');
+certificatePair('NTAuthStoreFor', 'NTAuthStore', 'Domain',
+  'serving domain', 'using NTAuth store');
+certificatePair('TrustedForNTAuth', 'EnterpriseCA', 'NTAuthStore',
+  'listed in NTAuth store', 'listing enterprise CA');
+const caLabels = { AIACA: 'AIA CA', EnterpriseCA: 'enterprise CA', RootCA: 'root CA' };
+for (const from of ['AIACA', 'EnterpriseCA']) {
+  for (const to of Object.keys(caLabels)) {
+    certificatePair('IssuedSignedBy', from, to,
+      'signed by ' + caLabels[to], 'signing certificate of ' + caLabels[from]);
+  }
+}
+const available = (k) => Object.keys(edges).filter((id) => edges[id].from.includes(k));
+for (const field of ['domain', 'email', 'operatingsystem']) {
+  literalOps['literal' + field] = '=';
+  defs['literal' + field] = [field + ' equals (case-sensitive)', field, 'exact'];
+}
+const standardFilters = (k) =>
+  !groups['Active Directory'].includes(k)
+    ? [...available(k), 'wild', 'name', 'starts']
+    : [
+        ...available(k),
+        ...(['Computer', 'User'].includes(k) ? ['old', 'recent', 'never', 'on', 'off'] : []),
+        ...(k === 'User'
+          ? ['noemail', 'email', 'mailMatch', 'title']
+          : k === 'Computer'
+            ? ['os', 'noos']
+            : []),
+        'wild',
+        'name',
+        'starts',
+        'domain',
+        'created',
+        'before',
+        ...(['Group', 'User', 'Computer'].includes(k) ? ['desc', 'has'] : []),
+      ];
+const filters = (k) => [
+  ...standardFilters(k),
+  ...(['AZUser', 'AZDevice'].includes(k) ? ['on', 'off'] : []),
+  ...(['AZUser', 'AZGroup', 'AZApp', 'AZServicePrincipal'].includes(k)
+    ? ['created', 'before']
+    : []),
+  ...Object.keys(literalOps).filter((id) =>
+    id === 'literaldomain'
+      ? groups['Active Directory'].includes(k)
+      : id === 'literalemail'
+        ? k === 'User'
+        : id === 'literaloperatingsystem'
+          ? k === 'Computer'
+          : true,
+  ),
+];
+function options(n, obj, key) {
+  for (let [v, t] of Object.entries(obj)) n.add(new Option(t, v));
+  n.value = key;
+}
+let rules = [],
+  kind = $('kind'),
+  query = '',
+  key = 'querykit.v1',
+  saved = [];
+
+if (storeKit.temporary)
+  $('lifetime').textContent = 'Settings and saved queries last until this page closes or reloads.';
+options(kind, types, 'Computer');
+// Keep the entire draft together when the selected object type changes.
+// Validate internal draft paths before changing the current selection.
+function validPath(k, rows) {
+  return (
+    typeof k === 'string' &&
+    Object.hasOwn(types, k) &&
+    Array.isArray(rows) &&
+    rows.every((row) => Array.isArray(row) && filters(k).includes(row[0]))
+  );
+}
+function results() {
+  return { limit: $('cap').value, sort: $('sort').value, columns: $('columns').value };
+}
+function load(k, r, mode = 'Objects', join = 'AND', out = {}) {
+  if (!validPath(k, r) || !['Objects', 'Count'].includes(mode) || !['AND', 'OR'].includes(join)) {
+    kind.value = currentKind;
+    $('note').textContent = 'Unknown type or filter. The current draft was retained.';
+    return false;
+  }
+  const previousMode = $('mode').value,
+    previousJoin = $('join').value;
+  closeReport();
+  $('mode').value = mode;
+  $('join').value = join;
+  if (currentKind !== k)
+    drafts.set(currentKind, [structuredClone(rules), previousMode, previousJoin, results()]);
+  $('cap').value = out.limit || '';
+  $('sort').value = out.sort || '';
+  $('columns').value = out.columns || '';
+  currentKind = k;
+  kind.value = k;
+  rules = structuredClone(r);
+  render();
+}
+$('date60').onclick = () => {
+  rules.push(['created', '60', 'days']);
+  render();
+  $('rows').querySelector('.line:last-child input').select();
+};
+function render() {
+  if (!validPath(kind.value, rules)) {
+    $('rows').replaceChildren();
+    update(); // compileState reports the incompatible path and disables actions.
+    return;
+  }
+  $('date60').hidden = kind.value !== 'Computer' || rules.some((r) => r[0] === 'created');
+
+  togglePicker(false);
+  $('rows').replaceChildren();
+  rules.forEach((r, j) => {
+    let line = el('div'),
+      s = el('select'),
+      x = el('button', '×');
+    const earlierProperty = rules.slice(0, j).some(([id]) => !edges[id]);
+    const connector = !j
+      ? ''
+      : !edges[r[0]] && earlierProperty && $('join').value === 'OR'
+        ? 'or'
+        : 'and';
+    line.className = 'line';
+    line.append(el('b', connector), s);
+    s.ariaLabel = 'Condition ' + (j + 1);
+    options(
+      s,
+      Object.fromEntries(
+        filters(kind.value)
+          .filter((k) => !!edges[k] === !!edges[r[0]])
+          .map((k) => [k, defs[k][0]]),
+      ),
+      r[0],
+    );
+    // QA: an identical operator alone doesn't imply a compatible value.
+    s.onchange = () => {
+      const next = s.value;
+      const keep = edges[next]
+        ? edges[next].relation === edges[r[0]].relation &&
+          edges[next].reverse === edges[r[0]].reverse &&
+          edges[next].target === edges[r[0]].target
+        : !!literalOps[next] === !!literalOps[r[0]] &&
+          defs[next][1] === defs[r[0]][1] &&
+          (time
+            ? ['<', '>='].includes(defs[next][2])
+            : ['text', 'prefix', 'exact'].includes(op) &&
+              ['text', 'prefix', 'exact'].includes(defs[next][2]));
+      rules[j] = keep ? [s.value, ...r.slice(1)] : [s.value];
+      render();
+      $('rows').children[j].querySelector('select').focus();
+    };
+    let op = defs[r[0]][2],
+      time = ['<', '>='].includes(op);
+    if (time || ['text', 'prefix', 'exact'].includes(op)) {
+      let v = el('input');
+      v.type = time ? 'number' : 'text';
+      v.min = 1;
+      v.max = 36500;
+      v.required = true;
+      v.placeholder = literalOps[r[0]]
+        ? 'Literal name'
+        : op === 'exact'
+          ? 'Exact value or pattern'
+          : 'Enter value';
+      v.ariaLabel = time ? 'Duration' : 'Filter value';
+      v.value = r[1] ?? (time ? 60 : '');
+      r[1] = v.value;
+      v.oninput = () => {
+        r[1] = v.value;
+        update();
+      };
+      line.append(v);
+      if (time) {
+        let unit = el('select');
+        unit.ariaLabel = 'Time unit';
+        r[2] ||= 'days';
+        options(unit, { days: 'days', weeks: 'weeks', hours: 'hours' }, r[2] || 'days');
+        unit.onchange = () => {
+          r[2] = unit.value;
+          update();
+        };
+        line.append(unit);
+        if (op === '<') line.append(el('span', 'ago'));
+      }
+    }
+    x.className = 'plain';
+    x.ariaLabel = 'Remove filter';
+    x.onclick = () => {
+      rules.splice(j, 1);
+      render();
+      (
+        $('rows').children[Math.min(j, rules.length - 1)]?.querySelector('select') || $('add')
+      ).focus();
+    };
+    line.append(x);
+    if ((op === 'exact' || literalOps[r[0]]) && line.querySelector('input')) {
+      const hint = el('small');
+      hint.id = 'wildHint' + j;
+      hint.className = 'wildHint';
+      hint.innerHTML =
+        '<code>Fin*</code> starts with · <code>*Fin</code> ends with · <code>*Fin*</code> contains. Case-insensitive.';
+      if (op === 'exact') hint.append(' Without * the whole value must match.');
+      if (literalOps[r[0]])
+        hint.textContent = 'Case-sensitive. Stars and question marks are literal characters.';
+      line.querySelector('input').setAttribute('aria-describedby', hint.id);
+      line.append(hint);
+    }
+    $('rows').append(line);
+  });
+  update();
+}
+// Pure compiler shared by preview, load validation and copy.
+function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, now) {
+  let notes = new Set();
+  let patterns = [],
+    error = '';
+  const any = join === 'OR';
+  if (any)
+    notes.add(
+      'All relationships are required. At least one property filter must match when filters are present.',
+    );
+  const ids = new Set(rules.map((r) => r[0]));
+  if (any && ids.has('on') && ids.has('off'))
+    notes.add('Enabled or disabled matches every object with a recorded account status.');
+  if (rules.some(([id, v]) => !literalOps[id] && typeof v === 'string' && /[^\x00-\x7f]/.test(v)))
+    notes.add(
+      'Case conversion may differ for non-ASCII text. For names, choose a case-sensitive filter to preserve the original spelling.',
+    );
+  if (kindId === 'Computer' && (ids.has('created') || ids.has('before')))
+    notes.add(
+      'Creation refers to the computer account in Active Directory. Its domain join date may differ.',
+    );
+  for (const [a, b] of [
+    ['on', 'off'],
+    ['email', 'noemail'],
+    ['literalemail', 'noemail'],
+    ['literaloperatingsystem', 'noos'],
+    ['mailMatch', 'noemail'],
+    ['desc', 'has'],
+    ['os', 'noos'],
+    ['never', 'old'],
+    ['never', 'recent'],
+  ]) {
+    if (!any && ids.has(a) && ids.has(b))
+      error ||= 'Conflicting filters. Choose either “' + defs[a][0] + '” or “' + defs[b][0] + '”.';
+  }
+  // An AD object has one direct directory parent, even with Any property selected.
+  const parents = ['parentOU', 'parentContainer', 'parentDomain'].filter((id) => ids.has(id));
+  if (parents.length > 1) error ||= 'Choose one type of direct directory parent.';
+  const ranges = {},
+    strings = {},
+    unique = new Set();
+  function once(token) {
+    if (unique.has(token)) error ||= 'Remove the duplicate condition.';
+    unique.add(token);
+  }
+
+  let conditions = rules.map(([id, v, u = 'days'], j) => {
+    let [, field, op] = defs[id],
+      f = 'n.' + field;
+    if (edges[id]) {
+      let { target, reverse, relation } = edges[id],
+        alias = 'related' + j;
+      let arrow = reverse ? '<-[:' + relation + ']-' : '-[:' + relation + ']->';
+      patterns.push('(n:' + kindId + ')' + arrow + '(' + alias + ':' + target + ')');
+      f = alias + '.name';
+      notes.add(
+        'Each relationship matches one direct edge. Use Finance* to include domain suffixes across domains.',
+      );
+    }
+    if (field === 'lastlogontimestamp')
+      notes.add('LastLogonTimestamp can lag by days and does not indicate live connectivity.');
+    if (field === 'email')
+      notes.add('The email field cannot confirm whether an Exchange mailbox exists.');
+    if (['missing', 'unknown'].includes(op))
+      notes.add('Missing fields may reflect incomplete collection.');
+    if (['missing', 'present', 'unknown', 'true', 'false'].includes(op)) once(id);
+    if (op === 'missing') return '(' + f + ' IS NULL OR ' + f + " = '')";
+    if (op === 'present') return '(' + f + ' IS NOT NULL AND ' + f + " <> '')";
+    if (op === 'unknown') return '(' + f + ' IS NULL OR ' + f + ' <= 0)';
+    if (['true', 'false'].includes(op)) return f + ' = ' + op;
+    if (['<', '>='].includes(op)) {
+      if (kindId.startsWith('AZ')) {
+        const age = Number(v) * { days: 86400, hours: 3600, weeks: 604800 }[u];
+        const range = any
+          ? { min: 0, max: Infinity }
+          : (ranges[field] ||= { min: 0, max: Infinity });
+        if (op === '<') range.min = Math.max(range.min, age);
+        else range.max = Math.min(range.max, age);
+        if (range.min >= range.max) error ||= 'No creation date can match this time range.';
+        const iso = {
+          days: 'P' + Number(v) + 'D',
+          hours: 'PT' + Number(v) + 'H',
+          weeks: 'P' + Number(v) * 7 + 'D',
+        }[u];
+        once([field, op, age].join(':'));
+        notes.add('Requires whencreated as a sortable ISO date string in your Entra collection.');
+        return (
+          '(' +
+          f +
+          ' IS NOT NULL AND ' +
+          f +
+          " <> '' AND " +
+          f +
+          ' ' +
+          op +
+          " tostring(datetime() - duration('" +
+          iso +
+          "')))"
+        );
+      }
+      const duration = Number(v); // checked by compileState
+      let cutoff = now - duration * { days: 86400, hours: 3600, weeks: 604800 }[u];
+      once([field, op, cutoff].join(':'));
+      const bounds = any
+        ? { min: 1, max: Infinity }
+        : (ranges[field] ||= { min: 1, max: Infinity });
+      if (op === '<') bounds.max = Math.min(bounds.max, cutoff);
+      else bounds.min = Math.max(bounds.min, cutoff);
+      if (bounds.min >= bounds.max)
+        error ||= 'No recorded date can match this time range. Adjust the durations.';
+      notes.add('Cutoffs are calculated when you copy. Unknown dates are excluded.');
+      return '(' + f + ' > 0 AND ' + f + ' ' + op + ' ' + cutoff + ')';
+    }
+    v = String(v ?? '');
+    if (!v.trim())
+      error ||= edges[id]
+        ? 'Enter a name or pattern for the relationship.'
+        : 'Enter a value for each filter.';
+    if (literalOps[id]) {
+      once(JSON.stringify(['literal', id, v]));
+      const prior = (strings['literal' + field] ||= []);
+      if (!any)
+        for (const [other, val] of prior) {
+          if (id === other && literalOps[id] === '=' && val !== v)
+            error ||= 'Conflicting literal values.';
+          const fits = (x, key, y) =>
+            key === 'literalName'
+              ? x === y
+              : key === 'literalStart'
+                ? x.startsWith(y)
+                : key === 'literalEnd'
+                  ? x.endsWith(y)
+                  : x.includes(y);
+          if (
+            (id === 'literalName' && !fits(v, other, val)) ||
+            (other === 'literalName' && !fits(val, id, v)) ||
+            (id === 'literalEnd' && other === id && !v.endsWith(val) && !val.endsWith(v)) ||
+            (id === 'literalStart' && other === id && !v.startsWith(val) && !val.startsWith(v))
+          )
+            error ||=
+              'Conflicting case-sensitive names. Change a value or choose Any property filter.';
+        }
+      prior.push([id, v]);
+      return f + ' ' + literalOps[id] + ' ' + JSON.stringify(v);
+    }
+    let match = op;
+    v = v.trim();
+    if (op !== 'exact' && /[*?]/.test(v)) {
+      error ||=
+        field === 'name'
+          ? 'Remove * or ? or choose “with name matching” for star patterns.'
+          : 'Remove * or ? from this contains filter.';
+    }
+    if (op === 'exact' && (v.includes('*') || v.includes('?'))) {
+      const leading = v.startsWith('*'),
+        trailing = v.endsWith('*');
+      v = v.slice(leading ? 1 : 0, trailing ? -1 : undefined);
+      if (!v.trim() || v.includes('*') || v.includes('?'))
+        error ||=
+          'Use one * at the start, end or both. Include some text. Internal stars and ? are unsupported.';
+      match = leading ? (trailing ? 'text' : 'suffix') : 'prefix';
+    }
+    // Check equivalent wildcard forms and contradictory string predicates.
+    const value = v.trim().toUpperCase();
+    once(JSON.stringify([edges[id] ? id : field, match, value]));
+    if ((!any && !edges[id]) || parents.includes(id)) {
+      const prior = (strings[field] ||= []);
+      const fits = (x, m, y) =>
+        m === 'exact'
+          ? x === y
+          : m === 'prefix'
+            ? x.startsWith(y)
+            : m === 'suffix'
+              ? x.endsWith(y)
+              : x.includes(y);
+      for (const [m, y] of prior) {
+        if (
+          (match === 'exact' && !fits(value, m, y)) ||
+          (m === 'exact' && !fits(y, match, value)) ||
+          (match === m &&
+            ['prefix', 'suffix'].includes(m) &&
+            !fits(value, m, y) &&
+            !fits(y, m, value))
+        )
+          error ||= parents.includes(id)
+            ? 'These names cannot match the same direct parent.'
+            : 'Conflicting values for ' + field + '. Change a value or choose Any property filter.';
+      }
+      prior.push([match, value]);
+    }
+    return (
+      'toUpper(' +
+      f +
+      ') ' +
+      { text: 'CONTAINS', prefix: 'STARTS WITH', suffix: 'ENDS WITH', exact: '=' }[match] +
+      " '" +
+      v.trim().toUpperCase().replaceAll('\\', '\\\\').replaceAll("'", "\\'") +
+      "'"
+    );
+  });
+  const note =
+    [...notes].join(' ') || 'Results depend on the directory properties collected in BloodHound.';
+  const properties = conditions.filter((_, i) => !edges[rules[i][0]]);
+  conditions = conditions.filter((_, i) => edges[rules[i][0]]);
+  if (properties.length)
+    conditions.push(any ? '(' + properties.join(' OR ') + ')' : properties.join('\n  AND '));
+  let body =
+    'MATCH ' +
+    (patterns.length ? patterns.join('\nMATCH ') : '(n:' + kindId + ')') +
+    (conditions.length ? '\nWHERE ' + conditions.join('\n  AND ') : '') +
+    (mode === 'Count'
+      ? '\nRETURN count(DISTINCT n) AS total'
+      : patterns.length
+        ? '\nRETURN DISTINCT n'
+        : '\nRETURN n');
+  if (out.columns) {
+    if (patterns.length) body = body.replace(/RETURN DISTINCT n$/, 'WITH DISTINCT n\nRETURN n');
+    body += '.name' + (out.columns === 'both' ? ', n.objectid' : '');
+  }
+  if (out.sort) body += '\nORDER BY n.name ' + out.sort;
+  if (out.limit) body += '\nLIMIT ' + out.limit;
+  return { body, note, error };
+}
+// A single-line Cypher comment preserves the selection path, never server settings.
+const marker = '// QueryKit ',
+  version = 1;
+const timestamp = () => Math.floor(Date.now() / 1000);
+function snapshot() {
+  const base = { version, at: timestamp() };
+  $('resultOptions').hidden = $('mode').value === 'Count';
+  if (!activeReport && !$('resultOptions').hidden) {
+    const out = results();
+    if ($('cap').validity.badInput) out.limit = 'invalid';
+    if (Object.values(out).some(Boolean)) base.results = out;
+  }
+  // Existing v1 copies still load. Only custom report day settings require v2.
+  if (activeReport && initialDays(reports[activeReport]) !== $('reportDays').value) {
+    base.version = 2;
+    base.days = $('reportDays').value;
+  }
+  return activeReport
+    ? {
+        ...base,
+        report: activeReport,
+        revision: reports[activeReport].revision,
+        host: $('host').value,
+      }
+    : {
+        ...base,
+        k: kind.value,
+        mode: $('mode').value,
+        join: $('join').value,
+        r: structuredClone(rules),
+      };
+}
+function check(ok, message) {
+  if (!ok) throw Error(message);
+}
+function textValue(v) {
+  return typeof v === 'string' && v.trim() && !/[\x00-\x1f\x7f\u2028\u2029]/.test(v);
+}
+function compileState(s) {
+  check(s && typeof s === 'object' && !Array.isArray(s), 'Expected a QueryKit JSON object.');
+  check(
+    s.version === version || (s.version === 2 && !!s.report),
+    'Unsupported or outdated state version. Copy again from the current QueryKit.',
+  );
+  check(Number.isSafeInteger(s.at) && s.at > 0 && s.at < 1e11, 'Invalid query timestamp.');
+  const shape = s.report
+    ? ['version', 'at', 'report', 'revision', 'host']
+    : ['version', 'at', 'k', 'mode', 'join', 'r'];
+  if (s.version === 2) shape.push('days');
+  if (Object.hasOwn(s, 'results')) {
+    shape.push('results');
+    const out = s.results;
+    check(
+      !s.report &&
+        s.mode === 'Objects' &&
+        out &&
+        Object.keys(out).length === 3 &&
+        ['', 'ASC', 'DESC'].includes(out.sort) &&
+        ['', 'name', 'both'].includes(out.columns),
+      'Invalid result format.',
+    );
+    check(
+      typeof out.limit === 'string' &&
+        (out.limit === '' || (/^[1-9]\d{0,5}$/.test(out.limit) && +out.limit <= 100000)),
+      'Choose a limit from 1 to 100000.',
+    );
+  }
+  check(
+    Object.keys(s).length === shape.length && shape.every((k) => Object.hasOwn(s, k)),
+    'Unexpected or missing state fields.',
+  );
+  if (s.report) {
+    check(
+      typeof s.report === 'string' && Object.hasOwn(reports, s.report),
+      'Unknown or unavailable report.',
+    );
+    const item = reports[s.report];
+    check(
+      item.revision === s.revision,
+      'Report revision changed. Select the current report again.',
+    );
+    if (!needsHost(item)) {
+      check(s.host === '', 'Unexpected computer value.');
+      return { body: s.version === 2 ? adjustedReport(item, s.days) : item.text };
+    }
+    check(s.version === version, 'Unexpected report fields.');
+    check(textValue(s.host), 'Enter a computer name to preview this report.');
+    return {
+      body: item.text
+        .slice(item.text.indexOf('MATCH'))
+        .replace('"HOSTNAME/FQDN"', () => JSON.stringify(s.host.trim())),
+    };
+  }
+  check(typeof s.k === 'string' && Object.hasOwn(types, s.k), 'Unknown object type.');
+  check(
+    ['Objects', 'Count'].includes(s.mode) && ['AND', 'OR'].includes(s.join),
+    'Invalid result mode or filter join.',
+  );
+  check(Array.isArray(s.r) && s.r.length <= 200, 'Use an array of up to 200 conditions.');
+  s.r.forEach((row, i) => {
+    const msg = 'Condition ' + (i + 1) + '. ';
+    check(
+      Array.isArray(row) && filters(s.k).includes(row[0]),
+      msg + 'This condition is unavailable for ' + s.k + '.',
+    );
+    const op = defs[row[0]][2];
+    if (['<', '>='].includes(op)) {
+      check(
+        row.length === 3 && ['hours', 'days', 'weeks'].includes(row[2]),
+        msg + 'Invalid time unit.',
+      );
+      const digits = typeof row[1] === 'string' ? row[1].trim() : '';
+      check(
+        /^\d{1,5}$/.test(digits) && Number(digits) >= 1 && Number(digits) <= 36500,
+        msg + 'Enter a whole number between 1 and 36500.',
+      );
+    } else if (['text', 'prefix', 'exact'].includes(op)) {
+      check(row.length === 2 && textValue(row[1]), msg + 'Enter a single-line value.');
+    } else check(row.length === 1, msg + 'Unexpected extra value.');
+  });
+  const result = compileBuilder(s, s.at);
+  check(!result.error, result.error);
+  return result;
+}
+// Only tokenize the generated body. Quoted values and comments are opaque.
+function highlight(out, body) {
+  const tokens =
+    /\/\/[^\n]*|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:MATCH|WHERE|AND|OR|RETURN|IS|NULL|NOT|CONTAINS|STARTS WITH|ENDS WITH|DISTINCT|AS|WITH|LIMIT|TRUE|FALSE|COUNT)\b|\b\d+\b/gi;
+  let start = 0;
+  for (const m of body.matchAll(tokens)) {
+    const token = m[0];
+    out.append(
+      body.slice(start, m.index),
+      el(/^['"/]/.test(token) ? 'span' : /^\d/.test(token) ? 'i' : 'em', token),
+    );
+    start = m.index + token.length;
+  }
+  out.append(body.slice(start));
+}
+// Normalise known legacy representations only. Never silently remove predicates.
+function sanitize(raw) {
+  check(raw && typeof raw === 'object' && !Array.isArray(raw), 'Invalid restore data.');
+  const s = structuredClone(raw);
+  check(
+    s.version === 1 || (s.version === 2 && !!s.report),
+    'Unsupported or outdated state version.',
+  );
+  if (s.report) return s;
+  check(typeof s.k === 'string' && Object.hasOwn(types, s.k), 'Unknown object type.');
+  check(Array.isArray(s.r) && s.r.length <= 200, 'Invalid condition list.');
+  const allowed = new Set(filters(s.k));
+  const unknown = s.r.filter((r) => !Array.isArray(r) || !allowed.has(r[0]));
+  check(
+    !unknown.length,
+    'Unsupported filters for ' +
+      s.k +
+      ': ' +
+      unknown.map((r) => String(r?.[0] ?? '(missing)')).join(', ') +
+      '. Nothing was loaded.',
+  );
+  for (const row of s.r) {
+    const op = defs[row[0]][2];
+    if (['<', '>='].includes(op)) {
+      if (typeof row[1] === 'number') row[1] = String(row[1]);
+      if (typeof row[1] === 'string') row[1] = row[1].trim();
+      if (typeof row[2] === 'string') row[2] = row[2].trim().toLowerCase();
+    }
+    // Old name filters let stars override their label. Preserve their actual meaning.
+    if (['starts', 'name'].includes(row[0]) && typeof row[1] === 'string' && row[1].includes('*'))
+      row[0] = 'wild';
+  }
+  return s;
+}
+
+function update() {
+  $('copyOptions').hidden = !!activeReport;
+  const s = snapshot(),
+    out = $('preview');
+  out.replaceChildren();
+  $('note').textContent = '';
+  try {
+    const { body, note } = compileState(s);
+    query = body;
+    if (note) $('note').textContent = note;
+    highlight(out, body);
+  } catch (e) {
+    query = '';
+    out.textContent = e.message;
+  }
+  out.classList.toggle('error', !query);
+  $('run').disabled = $('copy').disabled = $('save').disabled = !query;
+}
+// Validate the entire candidate before changing any controls. Ignore no extra commands.
+function restore(s, original) {
+  s = sanitize(s);
+  const { body } = compileState(s);
+  if (original !== undefined)
+    check(
+      original === body.replaceAll('\r\n', '\n').trim(),
+      'The Cypher and state disagree. Use the original copy, then edit values in the builder.',
+    );
+  compileState({ ...s, at: timestamp() });
+  if (s.report) openReport(s.report, s.host, s.days);
+  else load(s.k, s.r, s.mode, s.join, s.results);
+}
+// Parse only complete inventory statements. Never splice pasted clauses into Cypher.
+function importInventory(raw) {
+  let source = raw.trim().replace(/;\s*$/, '').trim();
+  check(source.length > 0, 'Paste a query or choose a file first.');
+  for (const [id, item] of Object.entries(reports)) {
+    if (source === item.text.replaceAll('\r\n', '\n').trim()) return openReport(id);
+    // Recover untagged edited 0.2 reports only after regenerating the entire body.
+    if (initialDays(item)) {
+      const days = initialDays({ text: source });
+      if (
+        /^[1-9]\d{0,4}$/.test(days) &&
+        Number(days) <= 36500 &&
+        adjustedReport(item, days).replaceAll('\r\n', '\n').trim() === source
+      ) {
+        return openReport(id, '', days);
+      }
+    }
+    if (needsHost(item)) {
+      const [before, after] = item.text
+        .slice(item.text.indexOf('MATCH'))
+        .trim()
+        .split('"HOSTNAME/FQDN"');
+      if (source.startsWith(before) && source.endsWith(after)) {
+        const literal = source.slice(before.length, source.length - after.length);
+        let host;
+        try {
+          host = JSON.parse(literal);
+        } catch {
+          continue;
+        }
+        if (textValue(host) && JSON.stringify(host.trim()) === literal) return openReport(id, host);
+      }
+    }
+  }
+  // Discard whole comment lines only after checking exact bundled reports.
+  source = source
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('//'))
+    .join('\n')
+    .trim()
+    .replace(/;$/, '');
+  const unsupported =
+    'Unsupported syntax. Use one labelled MATCH, optional property filters, RETURN, optional ORDER BY name and LIMIT. For complex builder queries include the state line. No changes were made.';
+  const tokens = [];
+  const scan =
+    /\s+|[A-Za-z_][A-Za-z_0-9]*|\d+|>=|[(),:.=*\-]|'(?:[^'\\\r\n]|\\['\\])*'|"(?:[^"\\\r\n]|\\["\\])*"/gy;
+  while (scan.lastIndex < source.length) {
+    const token = scan.exec(source);
+    check(token, unsupported);
+    if (token[0].trim()) tokens.push(token[0]);
+    check(tokens.length < 6000, 'Query too long. Import a smaller selection.');
+  }
+  let i = 0;
+  function take(t) {
+    if (tokens[i]?.toUpperCase() === t) {
+      i++;
+      return true;
+    }
+    return false;
+  }
+  function expect(t) {
+    check(take(t), unsupported);
+  }
+  const identifier = () => {
+    const t = tokens[i++];
+    check(/^[A-Za-z_][A-Za-z_0-9]*$/.test(t || ''), unsupported);
+    return t;
+  };
+  expect('MATCH');
+  expect('(');
+  const variable = identifier();
+  expect(':');
+  const k = identifier();
+  check(
+    Object.hasOwn(types, k),
+    'Unknown object label. Use the exact BloodHound label, such as Computer or User.',
+  );
+  expect(')');
+  const rows = [];
+  let join;
+  function condition() {
+    const grouped = take('(');
+    const negate = take('NOT');
+    check(identifier() === variable, unsupported);
+    expect('.');
+    const field = identifier();
+    check(!negate || field === 'enabled', unsupported);
+    if (field === 'enabled') {
+      let enabled = true;
+      if (take('=') && !take('TRUE')) {
+        expect('FALSE');
+        enabled = false;
+      }
+      rows.push([enabled !== negate ? 'on' : 'off']);
+    } else if (['domain', 'email', 'operatingsystem'].includes(field)) {
+      expect('=');
+      const str = tokens[i++];
+      check(str && /^['"]/.test(str), 'Enter a quoted property value.');
+      rows.push(['literal' + field, str.slice(1, -1).replace(/\\(.)/g, '$1')]);
+    } else if (field === 'name') {
+      let id;
+      if (take('=')) id = 'literalName';
+      else if (take('CONTAINS')) id = 'literalPart';
+      else {
+        if (take('ENDS')) id = 'literalEnd';
+        else {
+          expect('STARTS');
+          id = 'literalStart';
+        }
+        expect('WITH');
+      }
+      const str = tokens[i++];
+      check(str && /^['"]/.test(str), 'Enter a quoted name.');
+      rows.push([id, str.slice(1, -1).replace(/\\(.)/g, '$1')]);
+    } else if (field === 'whencreated' && !k.startsWith('AZ')) {
+      expect('>=');
+      const brackets = take('(');
+      expect('DATETIME');
+      expect('(');
+      expect(')');
+      expect('.');
+      expect('EPOCHSECONDS');
+      expect('-');
+      const product = take('(');
+      const days = tokens[i++];
+      expect('*');
+      expect('86400');
+      if (product) expect(')');
+      if (brackets) expect(')');
+      rows.push(['created', days, 'days']);
+    } else
+      throw Error(
+        'Unsupported property “' +
+          field +
+          '”. No conditions were dropped. Your existing query is unchanged.',
+      );
+    if (grouped) expect(')');
+  }
+  if (take('WHERE')) {
+    condition();
+    while (take('AND') || take('OR')) {
+      const next = tokens[i - 1].toUpperCase();
+      check(!join || next === join, 'Mixed AND and OR need a QueryKit state line.');
+      join = next;
+      condition();
+    }
+  }
+  expect('RETURN');
+  if (take('COUNT')) {
+    expect('(');
+    const distinct = take('DISTINCT');
+    if (distinct || !take('*')) check(identifier() === variable, unsupported);
+    expect(')');
+    if (take('AS')) identifier();
+    check(i === tokens.length, unsupported);
+    return restore({ version, at: timestamp(), k, mode: 'Count', join: join || 'AND', r: rows });
+  }
+  // A single node MATCH already returns unique objects. A distinct projection is different.
+  const distinctObject = take('DISTINCT');
+  check(identifier() === variable, unsupported);
+  check(
+    !distinctObject || tokens[i] !== '.',
+    'DISTINCT columns cannot be preserved by this builder.',
+  );
+  const out = { columns: '', limit: '', sort: '' };
+  if (take('.')) {
+    check(identifier() === 'name', unsupported);
+    out.columns = 'name';
+    if (take(',')) {
+      check(identifier() === variable, unsupported);
+      expect('.');
+      check(identifier() === 'objectid', unsupported);
+      out.columns = 'both';
+    }
+  }
+  if (take('ORDER')) {
+    expect('BY');
+    check(identifier() === variable, unsupported);
+    expect('.');
+    check(identifier() === 'name', unsupported);
+    if (take('DESC')) out.sort = 'DESC';
+    else {
+      take('ASC');
+      out.sort = 'ASC';
+    }
+  }
+  if (take('LIMIT')) {
+    out.limit = tokens[i++];
+    check(out.limit, 'Missing LIMIT value.');
+  }
+  check(i === tokens.length, unsupported);
+  restore({
+    version,
+    at: timestamp(),
+    k,
+    mode: 'Objects',
+    join: join || 'AND',
+    r: rows,
+    results: out,
+  });
+}
+function parseCopy(raw) {
+  const lines = raw.replace(/\r\n?/g, '\n').trim().split('\n');
+  const tail = lines.pop();
+  const tagged = tail.match(/^\/\/ querykit:v(\d+)\s+(.*)$/i);
+  if (!tagged && !tail.startsWith(marker)) {
+    check(
+      !/^(?:\/\/ querykit)/im.test(raw),
+      'Damaged restore line. Copy the complete query again.',
+    );
+    return importInventory(raw.replaceAll('\r\n', '\n'));
+  }
+  if (tagged)
+    check(
+      tagged[1] === '1',
+      'Unsupported restore version. Open it with a compatible QueryKit release.',
+    );
+  let s;
+  try {
+    s = JSON.parse(tagged ? tagged[2] : tail.slice(marker.length));
+  } catch {
+    throw Error('Invalid JSON in the QueryKit state. Copy the complete query again.');
+  }
+  if (tagged) {
+    check(
+      s?.v === 1 && !Object.hasOwn(s, 'version') && !Object.hasOwn(s, 'report'),
+      'Invalid builder state version.',
+    );
+    const { v, ...fields } = s;
+    s = { version: v, at: timestamp(), ...fields };
+  }
+  restore(s, lines.join('\n').trim());
+}
+$('importQuery').onclick = () => {
+  const box = openBox('Load query'),
+    area = el('textarea'),
+    file = el('input'),
+    apply = el('button', 'Load and edit'),
+    error = el('p');
+  const view = el('button', 'View text');
+  view.id = 'viewText';
+  // This viewer never supplies text to the builder, clipboard, storage or server.
+  const showText = () => {
+    if (!area.value.trim()) {
+      error.textContent = 'Paste text or select a file first.';
+      return;
+    }
+    const reader = $('reader');
+    $('readText').textContent = area.value;
+    reader.showModal();
+    reader.scrollTop = 0;
+  };
+  view.onclick = showText;
+  area.id = 'paste';
+  area.rows = 7;
+  area.ariaLabel = 'Paste Cypher or a QueryKit copy';
+  area.placeholder = 'MATCH (n:Computer) WHERE n.enabled = true RETURN n';
+  file.type = 'file';
+  file.accept = '.txt,.cypher,.cql,text/plain';
+  file.ariaLabel = 'Load query file';
+  error.id = 'loadError';
+  error.role = 'alert';
+  const help = el('details');
+  help.id = 'examples';
+  help.append(
+    el('summary', 'Supported queries and example'),
+    el('code', area.placeholder),
+    el(
+      'p',
+      'Paste a QueryKit copy, an original bundled inventory report, or a single labelled MATCH returning its object. Plain filters support enabled = true or false, literal name comparisons (=, CONTAINS, STARTS WITH, ENDS WITH), and relative creation dates in days. Also supported are exact domain, email or operatingsystem comparisons, ORDER BY name, LIMIT, RETURN DISTINCT of a single object, and COUNT(*). Use only AND or only OR.',
+    ),
+  );
+  box.append(
+    el(
+      'p',
+      'Load supported filters into the builder, or choose View text to read a pasted statement without running it.',
+    ),
+    help,
+    area,
+    file,
+    error,
+    apply,
+    view,
+  );
+  // Late file reads must never replace a newer paste or file selection.
+  let readId = 0;
+  area.oninput = () => {
+    readId++;
+    view.disabled = apply.disabled = false;
+    error.textContent = '';
+    file.value = '';
+  };
+  file.onchange = async () => {
+    if (!file.files.length) return;
+    const id = ++readId;
+    view.disabled = apply.disabled = true;
+    try {
+      const text = await file.files[0].text();
+      if (id === readId) {
+        area.value = text;
+        error.textContent = '';
+      }
+    } catch {
+      if (id === readId) {
+        area.value = '';
+        error.textContent = 'Unable to read this file.';
+      }
+    } finally {
+      if (id === readId) view.disabled = apply.disabled = false;
+    }
+  };
+  apply.onclick = () => {
+    try {
+      parseCopy(area.value);
+      $('modal').close();
+      $(activeReport ? 'reportName' : 'kind').focus();
+    } catch (e) {
+      error.textContent = e.message;
+      if (/^Unsupported syntax/.test(e.message) && area.value.trim()) {
+        error.textContent =
+          'The visual builder cannot represent this statement. Your draft is unchanged.';
+        showText();
+      }
+    }
+  };
+  area.focus();
+};
+$('cap').oninput = $('sort').onchange = $('columns').onchange = $('mode').onchange = update;
+$('join').onchange = render;
+const drafts = new Map();
+// Inherit on first visit. Later visits restore the complete per-type draft.
+function switchKind(k) {
+  load(k, ...(drafts.get(k) || [[], $('mode').value, $('join').value]));
+}
+let currentKind = kind.value;
+kind.onchange = () => switchKind(kind.value);
+// Browse the full catalogue independently of the executable rule list.
+function togglePicker(open) {
+  $('picker').hidden = !open;
+  $('link').setAttribute('aria-expanded', String(open));
+  if (open) {
+    $('edgeSearch').value = '';
+    filterPicker();
+    $('edgeSearch').focus();
+  }
+}
+$('link').onclick = () => togglePicker($('picker').hidden);
+$('dismissEdge').onclick = () => {
+  togglePicker(false);
+  $('link').focus();
+};
+$('picker').onkeydown = event => {
+  if (event.key === 'Escape') $('dismissEdge').click();
+};
+function filterPicker() {
+  const term = $('edgeSearch').value.toLowerCase().trim();
+  const select = $('edgeChoice');
+  select.replaceChildren();
+  const matches = edgeRows.filter(r => [r.id,r.title,r.description,...r.env].join(' ').toLowerCase().includes(term));
+  const sections = ['Available for '+types[kind.value], 'Other object types', 'Reference only'];
+  const groups = sections.map(label => {
+    const group = el('optgroup');
+    group.label = label;
+    return group;
+  });
+  for (const row of matches.sort((a,b)=>a.id.localeCompare(b.id))) {
+    const group = row.supported ? (row.related.some(r=>r.k===kind.value)?0:1) : 2;
+    groups[group].append(new Option(row.id,row.id));
+  }
+  select.append(new Option(matches.length?'Choose an edge ('+matches.length+')':'No matches',''));
+  for(const group of groups) if(group.children.length) select.append(group);
+  select.value=matches.length===1?matches[0].id:'';
+  select.disabled=!matches.length;
+  describeChoice();
+}
+function describeChoice(){
+  const row = edgeRows.find(r=>r.id===$('edgeChoice').value);
+  const info=$('edgeDetails');
+  info.replaceChildren();
+  if(!row)return;
+  info.append(el('b', row.id),el('small',row.env.join(' / ')+' · '+row.classification));
+  if(row.supported){
+    const paths = [...row.related].sort((a,b)=>Number(b.k===kind.value)-Number(a.k===kind.value));
+    const select=el('select');
+    select.ariaLabel='Relationship direction';
+    for (const [i,r] of paths.entries()) select.add(new Option(r.label,i));
+    const path=el('code'),add=el('button');
+    select.onchange=()=>{
+      const route=paths[select.selectedIndex];
+      path.textContent=route.path;
+      add.textContent=route.k===kind.value?'Add to query':'Switch to '+types[route.k]+' and add';
+    };
+    select.onchange();
+    add.onclick=()=>{
+      const route=paths[select.selectedIndex];
+      remember();
+      selectRoute(route.k,route.id);
+    };
+    info.append(el('p',row.description),select,path,add);
+  } else {
+    info.append(el('p','Reference only. This selection leaves the query unchanged. Copy, Save and Run still use the existing filters.'));
+  }
+  const doc=el('a','SpecterOps documentation ↗');
+  doc.href=row.url;
+  doc.target='_blank';
+  doc.rel='noopener noreferrer';
+  info.append(doc);
+}
+$('edgeSearch').oninput=filterPicker;
+$('edgeChoice').onchange=describeChoice;
+$('add').onclick = () => {
+  rules.push(['name']);
+  render();
+  $('rows').lastElementChild.querySelector('select').focus();
+};
+// Capture state and compile once so the body and relative date timestamp agree.
+function copyPayload() {
+  const state = snapshot();
+  const { body } = compileState(state);
+  if (activeReport) return body + '\n' + marker + JSON.stringify(state);
+  if (!$('includeState').checked) return body;
+  const { version: v, ...data } = state;
+  return body + '\n// querykit:v1 ' + JSON.stringify({ v, ...data });
+}
+$('copy').onclick = async () => {
+  update();
+  if (!query) return;
+  const text = copyPayload();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copy').lastChild.data = 'Copied!';
+    setTimeout(() => ($('copy').lastChild.data = 'Copy query'), 1400);
+  } catch {
+    const area = el('textarea');
+    area.readOnly = true;
+    area.rows = 8;
+    area.value = text;
+    area.ariaLabel = 'Query to copy';
+    openBox('Copy manually').append(
+      el('p', 'Use your device’s Copy command on the selected text.'),
+      area,
+    );
+    area.focus();
+    area.select();
+  }
+};
+const pc = 'M2 4H22V17H2ZM12 17V21M7 21H17',
+  user = 'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21Q4 14 12 14T20 21';
+for (let [t, sub, k, id, d, v] of [
+  ['Users in a group', 'Direct membership', 'User', 'member', user, 'FINANCE@EXAMPLE.COM'],
+  ['Computers in an OU', 'Direct containment', 'Computer', 'parentOU', pc, 'SERVERS@EXAMPLE.COM'],
+  ['Policies linked to an OU', 'Direct GPO links', 'GPO', 'unit', bookmark, 'SERVERS@EXAMPLE.COM'],
+  ['Inactive computers', 'Last logon over 60 days ago', 'Computer', 'old', pc, 60],
+  [
+    'Users without email',
+    'Missing email address',
+    'User',
+    'noemail',
+    'M2 5H22V19H2ZM2 5L12 13L22 5',
+  ],
+  ['Disabled accounts', 'Disabled users', 'User', 'off', user],
+  ['New users', 'Created in the last 7 days', 'User', 'created', user, 7],
+  ['Unknown operating system', 'Computers missing OS data', 'Computer', 'noos', pc],
+  [
+    'Undocumented groups',
+    'Groups without descriptions',
+    'Group',
+    'desc',
+    'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
+  ],
+]) {
+  let b = el('button');
+  b.innerHTML = icon(d) + '<span>' + t + '<small>' + sub + '</small></span>';
+  b.onclick = () => {
+    remember();
+    load(k, [edges[id] || v == null ? [id] : [id, v]]);
+    const field = $('rows').querySelector('input');
+    if (edges[id]) field.placeholder = 'Example: ' + v;
+    (edges[id] ? field : $('kind')).focus();
+    $('kind').scrollIntoView({ block: 'center' });
+  };
+  $('cards').append(b);
+}
+const historyStack = [];
+function remember() {
+  historyStack.push({
+    draft: [kind.value, structuredClone(rules), $('mode').value, $('join').value, results()],
+    report: activeReport,
+    days: $('reportDays').value,
+    host: $('host').value,
+  });
+  if (historyStack.length > 30) historyStack.shift();
+  $('undo').disabled = false;
+}
+$('undo').onclick = () => {
+  const previous = historyStack.pop();
+  if (!previous) return;
+  load(...previous.draft);
+  if (previous.report) openReport(previous.report, previous.host, previous.days);
+  $('undo').disabled = !historyStack.length;
+};
+$('reset').onclick = () => {
+  if (!$('report').hidden && !activeReport) {
+    $('back').click();
+    return;
+  }
+  remember();
+  if (activeReport) openReport(activeReport);
+  else load(kind.value, []);
+};
+const serverKey = 'querykit.bloodhound';
+function baseAddress(value) {
+  const url = new URL(value.trim());
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error();
+  return url.origin + url.pathname.replace(/\/+$/, '').replace(/\/ui(?:\/explore)?$/, '');
+}
+let server = '';
+try {
+  server = baseAddress(storeKit.getItem(serverKey));
+} catch {}
+function showServer() {
+  $('destination').hidden = !server;
+  $('destination').textContent = server ? 'Change server · ' + server : '';
+}
+showServer();
+function launch() {
+  update();
+  if ($('run').disabled) return;
+  const bytes = new TextEncoder().encode(query);
+  const params = new URLSearchParams({
+    exploreSearchTab: 'cypher',
+    cypherSearch: btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')),
+    searchType: 'cypher',
+  });
+  window.open(server + '/ui/explore?' + params, '_blank', 'noopener,noreferrer');
+}
+function configure(run) {
+  const box = openBox('BloodHound server');
+  const field = el('input'),
+    label = el('label', 'Instance URL'),
+    error = el('p');
+  field.id = 'server';
+  field.type = 'url';
+  field.placeholder = 'http://localhost:8080';
+  field.value = server;
+  label.htmlFor = field.id;
+  const actions = el('div'),
+    save = el('button', run ? 'Save and run ↗' : 'Save server'),
+    clear = el('button', 'Forget');
+  actions.className = 'row';
+  actions.append(save);
+  if (server) actions.append(clear);
+  box.append(
+    label,
+    field,
+    el(
+      'p',
+      'Use a trusted instance. The address follows your page storage settings. Queries open in a new tab using your BloodHound session and may appear in browser history and server logs.',
+    ),
+    error,
+    actions,
+  );
+  function apply(value) {
+    // Commit the new destination only after the setting is saved successfully.
+    try {
+      if (value) storeKit.setItem(serverKey, value);
+      else storeKit.removeItem(serverKey);
+    } catch {
+      error.textContent = 'Cannot change the server setting. Check browser storage permissions.';
+      return false;
+    }
+    server = value;
+    showServer();
+    $('modal').close();
+  }
+  clear.onclick = () => apply('');
+  save.onclick = () => {
+    let value;
+    try {
+      value = baseAddress(field.value);
+    } catch {
+      error.textContent =
+        'Enter an HTTP or HTTPS address without credentials, query parameters or fragments.';
+      field.focus();
+      return;
+    }
+    if (apply(value) !== false && run) launch();
+  };
+  field.onkeydown = (e) => {
+    if (e.key === 'Enter') save.click();
+  };
+  field.focus();
+}
+$('run').onclick = () => (server ? launch() : configure(true));
+$('destination').onclick = () => configure(false);
+function openBox(t) {
+  $('modal').scrollTop = 0;
+  $('heading').textContent = t;
+  $('content').replaceChildren();
+  $('modal').showModal();
+  return $('content');
+}
+// Serialize updates across same-origin tabs when Web Locks are available.
+let memoryOnly = false;
+function warnMemory(message) {
+  memoryOnly = true;
+  $('lifetime').textContent =
+    message + ' Changes will last only until reload. Export your saved queries.';
+}
+function readSaved() {
+  if (memoryOnly) return saved;
+  let raw;
+  try {
+    raw = storeKit.getItem(key);
+  } catch {
+    warnMemory('Storage is unavailable.');
+    return saved;
+  }
+  if (raw == null) return [];
+  try {
+    const list = JSON.parse(raw);
+    if (
+      !Array.isArray(list) ||
+      list.some(
+        (x) => !x || typeof x.name !== 'string' || !(x.state || Array.isArray(x.r) || x.report),
+      )
+    )
+      throw Error();
+    return list;
+  } catch {
+    const backup = key + '.backup.' + Date.now();
+    try {
+      storeKit.setItem(backup, raw);
+      if (storeKit.getItem(backup) !== raw) throw Error();
+      $('lifetime').textContent = 'Saved data is damaged. Original backed up under ' + backup + '.';
+      if (storeKit.getItem(key) === raw) storeKit.removeItem(key);
+      else return readSaved();
+    } catch {
+      warnMemory('Damaged data left untouched because backup failed.');
+    }
+    return saved;
+  }
+}
+async function persist(change, refresh = false) {
+  const dialog = $('content').firstChild;
+  const commit = () => {
+    const latest = readSaved();
+    saved = change(latest);
+    if (!memoryOnly)
+      try {
+        storeKit.setItem(key, JSON.stringify(saved));
+      } catch {
+        warnMemory('Write failed.');
+        alert('Saved for this session only.');
+      }
+  };
+  try {
+    if (!storeKit.temporary && navigator.locks) await navigator.locks.request(key, commit);
+    else commit();
+    if (dialog === $('content').firstChild) {
+      if (refresh) drawSaved();
+      else $('modal').close();
+    }
+  } catch (e) {
+    alert(e.message);
+    if (refresh) drawSaved();
+  }
+}
+function changeEntry(entry, next) {
+  const original = JSON.stringify(entry);
+  persist((list) => {
+    const index = list.findIndex((x) => JSON.stringify(x) === original);
+    check(index >= 0, 'Another tab changed this item. Please select it again.');
+    list.splice(index, 1, ...(next ? [next] : []));
+    return list;
+  }, true);
+}
+function savedTools() {
+  const controls = el('div'),
+    exp = el('button', 'Export JSON'),
+    imp = el('button', 'Import JSON'),
+    file = el('input');
+  controls.className = 'row';
+  file.type = 'file';
+  file.accept = '.json';
+  file.hidden = true;
+  exp.onclick = () => {
+    saved = readSaved();
+    const a = el('a');
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ format: 'querykit-saves-v1', items: saved }, null, 2)], {
+        type: 'application/json',
+      }),
+    );
+    a.download = 'querykit-saves.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  imp.onclick = () => file.click();
+  file.onchange = async () => {
+    if (!file.files.length) return;
+    try {
+      const data = JSON.parse(await file.files[0].text());
+      check(
+        data.format === 'querykit-saves-v1' && Array.isArray(data.items),
+        'Choose a QueryKit JSON export.',
+      );
+      const items = data.items.map((item, i) => {
+        check(textValue(item?.name), 'Missing name at entry ' + (i + 1));
+        const state = sanitize(savedState(item));
+        compileState(state);
+        return { name: item.name.trim(), state };
+      });
+      await persist((list) => list.concat(items), true);
+    } catch (e) {
+      alert('Nothing imported. ' + e.message);
+    }
+    file.value = '';
+  };
+  controls.append(exp, imp, file);
+  return controls;
+}
+
+saved = readSaved();
+// Save only the active path. Validate old local entries through the same compiler.
+$('save').onclick = () => {
+  const state = snapshot(),
+    box = openBox('Save query'),
+    input = el('input'),
+    b = el('button', storeKit.temporary ? 'Save for this page' : 'Save locally');
+  input.placeholder = 'Query name';
+  input.required = true;
+  input.value = activeReport
+    ? $('reportName').textContent
+    : [
+        types[state.k],
+        state.mode,
+        state.join === 'OR' ? 'Any property' : 'All properties',
+        ...rules.map((r) => [defs[r[0]][0], ...r.slice(1)].join(' ')),
+      ].join(' · ');
+  box.append(input, el('br'), el('br'), b);
+  input.focus();
+  input.select();
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      b.click();
+    }
+  };
+  b.onclick = () => {
+    input.setCustomValidity(input.value.trim() ? '' : 'Enter a query name.');
+    if (input.reportValidity()) {
+      b.disabled = true;
+      persist((list) => [...list, { name: input.value.trim(), state }]).finally(
+        () => (b.disabled = false),
+      );
+    }
+  };
+};
+function savedState(item) {
+  check(item && typeof item === 'object' && !Array.isArray(item), 'Invalid saved entry.');
+  if (Object.hasOwn(item, 'state')) return item.state;
+  const { report, host, k, r, mode = 'Objects', join = 'AND' } = item;
+  const base = { at: timestamp(), version };
+  if (report != null)
+    check(typeof report === 'string' && Object.hasOwn(reports, report), 'Unknown saved report.');
+  if (report) return { ...base, report, host: host || '', revision: reports[report]?.revision };
+  check(Array.isArray(r), 'Invalid saved conditions.');
+  return {
+    ...base,
+    k,
+    mode,
+    join,
+    r: r.map((row) => (Array.isArray(row) && row.length === 2 && row[1] === null ? [row[0]] : row)),
+  };
+}
+$('saved').onclick = () => {
+  openBox('Saved queries');
+  drawSaved();
+};
+function drawSaved() {
+  saved = readSaved();
+  const box = $('content'),
+    error = el('p');
+  box.replaceChildren();
+  error.role = 'alert';
+  box.append(error, savedTools());
+  if (!saved.length) box.append('No saved queries yet.');
+  saved.forEach((item, j) => {
+    const name = typeof item?.name === 'string' ? item.name : 'Invalid saved entry';
+    const row = el('div'),
+      b = el('button', name),
+      x = el('button', 'Delete');
+    row.className = 'row';
+    b.onclick = () => {
+      try {
+        restore(savedState(item));
+        $('modal').close();
+      } catch (e) {
+        error.textContent = 'Cannot restore this entry. ' + e.message;
+      }
+    };
+    x.onclick = () => {
+      if (confirm('Delete “' + name + '”?')) changeEntry(item, null);
+    };
+    const rename = el('button', 'Rename');
+    rename.onclick = () => {
+      const value = prompt('Query name', name)?.trim();
+      if (value) changeEntry(item, { ...item, name: value });
+    };
+    row.append(b, rename, x);
+    box.append(row);
+  });
+}
+// The offline catalogue describes the documentation. Only existing builder definitions can populate controls.
+const catalogue = {
+  "edges": {
+    "ADCSESC1": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc1"
+    },
+    "ADCSESC10a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc10a"
+    },
+    "ADCSESC10b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc10b"
+    },
+    "ADCSESC13": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc13"
+    },
+    "ADCSESC16": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc16"
+    },
+    "ADCSESC3": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc3"
+    },
+    "ADCSESC4": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc4"
+    },
+    "ADCSESC6a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc6a"
+    },
+    "ADCSESC6b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc6b"
+    },
+    "ADCSESC9a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc9a"
+    },
+    "ADCSESC9b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc9b"
+    },
+    "AZAddMembers": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-members"
+    },
+    "AZAddOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-owner"
+    },
+    "AZAddSecret": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-secret"
+    },
+    "AZAppAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-app-admin"
+    },
+    "AZAutomationContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-automation-contributor"
+    },
+    "AZAvereContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-avere-contributor"
+    },
+    "AZCloudAppAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-cloud-app-admin"
+    },
+    "AZContains": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-contains"
+    },
+    "AZContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-contributor"
+    },
+    "AZExecuteCommand": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-execute-command"
+    },
+    "AZGetCertificates": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-certificates"
+    },
+    "AZGetKeys": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-keys"
+    },
+    "AZGetSecrets": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-secrets"
+    },
+    "AZGlobalAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-global-admin"
+    },
+    "AZHasRole": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-has-role"
+    },
+    "AZKeyVaultContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-key-vault-contributor"
+    },
+    "AZLogicAppContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-logic-app-contributor"
+    },
+    "AZMGAddMember": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-member"
+    },
+    "AZMGAddOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-owner"
+    },
+    "AZMGAddSecret": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-secret"
+    },
+    "AZMGAppRoleAssignment_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-app-role-assignment-readwrite-all"
+    },
+    "AZMGApplication_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-application-readwrite-all"
+    },
+    "AZMGDirectory_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-directory-readwrite-all"
+    },
+    "AZMGGrantAppRoles": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-grant-app-roles"
+    },
+    "AZMGGrantRole": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-grant-role"
+    },
+    "AZMGGroupMember_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-group-member-readwrite-all"
+    },
+    "AZMGGroup_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-group-readwrite-all"
+    },
+    "AZMGRoleManagement_ReadWrite_Directory": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-role-management-readwrite-directory"
+    },
+    "AZMGServicePrincipalEndpoint_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-service-principal-endpoint-readwrite-all"
+    },
+    "AZManagedIdentity": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-managed-identity"
+    },
+    "AZMemberOf": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-member-of"
+    },
+    "AZNodeResourceGroup": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-node-resource-group"
+    },
+    "AZOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-owner"
+    },
+    "AZOwns": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-owns"
+    },
+    "AZPrivilegedAuthAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-privileged-auth-admin"
+    },
+    "AZPrivilegedRoleAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-privileged-role-admin"
+    },
+    "AZResetPassword": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-reset-password"
+    },
+    "AZRunsAs": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-runs-as"
+    },
+    "AZUserAccessAdministrator": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-user-access-administrator"
+    },
+    "AZVMAdminLogin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-vm-admin-login"
+    },
+    "AZVMContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-vm-contributor"
+    },
+    "AZWebsiteContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-website-contributor"
+    },
+    "AbuseTGTDelegation": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/abuse-tgt-delegation"
+    },
+    "AddAllowedToAct": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-allowed-to-act"
+    },
+    "AddKeyCredentialLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-key-credential-link"
+    },
+    "AddMember": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-member"
+    },
+    "AddSelf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-self"
+    },
+    "AdminTo": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/admin-to"
+    },
+    "AllExtendedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/all-extended-rights"
+    },
+    "AllowedToAct": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/allowed-to-act"
+    },
+    "AllowedToDelegate": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/allowed-to-delegate"
+    },
+    "CanPSRemote": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/can-ps-remote"
+    },
+    "CanRDP": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/can-rdp"
+    },
+    "ClaimSpecialIdentity": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/claim-special-identity"
+    },
+    "CoerceAndRelayNTLMToADCS": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-adcs"
+    },
+    "CoerceAndRelayNTLMToADCSRPC": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-adcs-rpc"
+    },
+    "CoerceAndRelayNTLMToLDAP": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-ldap"
+    },
+    "CoerceAndRelayNTLMToLDAPS": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-ldaps"
+    },
+    "CoerceAndRelayNTLMToSMB": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-smb"
+    },
+    "CoerceToTGT": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-to-tgt"
+    },
+    "Contains": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/contains"
+    },
+    "CrossForestTrust": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/cross-forest-trust"
+    },
+    "DCFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dc-for"
+    },
+    "DCSync": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dc-sync"
+    },
+    "DelegatedEnrollmentAgent": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/delegated-enrollment-agent"
+    },
+    "DumpSMSAPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dump-smsa-password"
+    },
+    "Enroll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enroll"
+    },
+    "EnrollOnBehalfOf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enroll-on-behalf-of"
+    },
+    "EnterpriseCAFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enterprise-ca-for"
+    },
+    "ExecuteDCOM": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/execute-dcom"
+    },
+    "ExtendedByPolicy": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/extended-by-policy"
+    },
+    "ForceChangePassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/force-change-password"
+    },
+    "GPLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/gp-link"
+    },
+    "GenericAll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/generic-all"
+    },
+    "GenericWrite": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/generic-write"
+    },
+    "GetChanges": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes"
+    },
+    "GetChangesAll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes-all"
+    },
+    "GetChangesInFilteredSet": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes-in-filtered-set"
+    },
+    "GoldenCert": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/golden-cert"
+    },
+    "HasSIDHistory": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-sid-history"
+    },
+    "HasSession": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-session"
+    },
+    "HasTrustKeys": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-trust-keys"
+    },
+    "HostsCAService": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/hosts-ca-service"
+    },
+    "IssuedSignedBy": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/issued-signed-by"
+    },
+    "LocalToComputer": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/local-to-computer"
+    },
+    "ManageCA": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/manage-ca"
+    },
+    "ManageCertificates": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/manage-certificates"
+    },
+    "MemberOf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of"
+    },
+    "MemberOfLocalGroup": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of-local-group"
+    },
+    "MemberOfZone": {
+      "env": [
+        "Enterprise"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of-zone"
+    },
+    "NTAuthStoreFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/nt-auth-store-for"
+    },
+    "OIDGroupLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/oid-group-link"
+    },
+    "Owns": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns"
+    },
+    "OwnsLimitedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns-limited-rights"
+    },
+    "OwnsRaw": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns-raw"
+    },
+    "ProtectAdminGroups": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/protect-admin-groups"
+    },
+    "PublishedTo": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/published-to"
+    },
+    "ReadGMSAPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/read-gmsa-password"
+    },
+    "ReadLAPSPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/read-laps-password"
+    },
+    "RemoteInteractiveLogonRight": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/remote-interactive-logon-right"
+    },
+    "RootCAFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/root-ca-for"
+    },
+    "SameForestTrust": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/same-forest-trust"
+    },
+    "ServerIs": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/server-is"
+    },
+    "SpoofSIDHistory": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/spoof-sid-history"
+    },
+    "SyncLAPSPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/sync-laps-password"
+    },
+    "SyncedToADUser": {
+      "env": [
+        "Azure",
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/synced-to-ad-user"
+    },
+    "SyncedToEntraUser": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/synced-to-entra-user"
+    },
+    "TrustedForNTAuth": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/trusted-for-nt-auth"
+    },
+    "WriteAccountRestrictions": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-account-restrictions"
+    },
+    "WriteAltSecurityIdentities": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-alt-security-identities"
+    },
+    "WriteDacl": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-dacl"
+    },
+    "WriteGPLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-gp-link"
+    },
+    "WriteOwner": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner"
+    },
+    "WriteOwnerLimitedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner-limited-rights"
+    },
+    "WriteOwnerRaw": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner-raw"
+    },
+    "WritePKIEnrollmentFlag": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-pki-enrollment-flag"
+    },
+    "WritePKINameFlag": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-pki-name-flag"
+    },
+    "WritePublicInformation": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-public-information"
+    },
+    "WriteSPN": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-spn"
+    }
+  },
+  "nodes": {
+    "ADLocalGroup": {
+      "description": "The ADLocalGroup node represents a local group on a domain computer in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/ad-local-group"
+    },
+    "AIACA": {
+      "description": "Certification authority listed in the authority information access store.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/aiaca"
+    },
+    "AZApp": {
+      "description": "The AZApp node represents an application registration in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-app"
+    },
+    "AZAutomationAccount": {
+      "description": "The AZAutomationAccount node represents an Azure Automation account in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-automation-account"
+    },
+    "AZBase": {
+      "description": "The AZBase node represents the basis for all other Microsoft Entra ID or Azure Resource Manager nodes.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-base"
+    },
+    "AZContainerRegistry": {
+      "description": "The AZContainerRegistry node represents an Azure Container Registry in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-container-registry"
+    },
+    "AZDevice": {
+      "description": "The AZDevice node represents a device identity in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-device"
+    },
+    "AZFederatedIdentityCredential": {
+      "description": "The AZFederatedIdentityCredential node represents a Federated Identity Credential configured on an application registration in Microsoft Entra ID, which allows an external identity provider to authenticate as the application without a password or certificate.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-federated-identity-credential"
+    },
+    "AZFunctionApp": {
+      "description": "The AZFunctionApp node represents an Azure Function App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-function-app"
+    },
+    "AZGroup": {
+      "description": "The AZGroup node represents a group in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-group"
+    },
+    "AZKeyVault": {
+      "description": "The AZKeyVault node represents an Azure Key Vault in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-key-vault"
+    },
+    "AZLogicApp": {
+      "description": "The AZLogicApp node represents an Azure Logic App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-logic-app"
+    },
+    "AZManagedCluster": {
+      "description": "The AZManagedCluster node represents an Azure Kubernetes Service managed cluster in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-managed-cluster"
+    },
+    "AZManagementGroup": {
+      "description": "The AZManagementGroup node represents an Azure management group in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-management-group"
+    },
+    "AZResourceGroup": {
+      "description": "The AZResourceGroup node represents an Azure resource group in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-resource-group"
+    },
+    "AZRole": {
+      "description": "The AZRole node represents a directory role in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-role"
+    },
+    "AZServicePrincipal": {
+      "description": "The AZServicePrincipal node represents a service principal in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-service-principal"
+    },
+    "AZSubscription": {
+      "description": "The AZSubscription node represents an Azure subscription in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-subscription"
+    },
+    "AZTenant": {
+      "description": "The AZTenant node represents a Microsoft Entra tenant.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-tenant"
+    },
+    "AZUser": {
+      "description": "The AZUser node represents a user account in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-user"
+    },
+    "AZVM": {
+      "description": "The AZVM node represents an Azure virtual machine in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-vm"
+    },
+    "AZVMScaleSet": {
+      "description": "The AZVMScaleSet node represents an Azure Virtual Machine Scale Set in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-vm-scale-set"
+    },
+    "AZWebApp": {
+      "description": "The AZWebApp node represents an Azure Web App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-web-app"
+    },
+    "Base": {
+      "description": "Shared label on Active Directory objects.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/base"
+    },
+    "CertTemplate": {
+      "description": "A template describing certificate settings.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/cert-template"
+    },
+    "Computer": {
+      "description": "The Computer node represents a computer in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/computer"
+    },
+    "Container": {
+      "description": "The Container node represents a container in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/container"
+    },
+    "Domain": {
+      "description": "The Domain node represents a domain in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/domain"
+    },
+    "EnterpriseCA": {
+      "description": "A certificate authority integrated with Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/enterprise-ca"
+    },
+    "GPO": {
+      "description": "The GPO node represents a Group Policy Object in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/gpo"
+    },
+    "Group": {
+      "description": "The Group node represents a group in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/group"
+    },
+    "IssuancePolicy": {
+      "description": "A policy associated with certificate issuance.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/issuance-policy"
+    },
+    "Meta": {
+      "description": "Nodes generated and used by analysis",
+      "url": "https://bloodhound.specterops.io/resources/nodes/meta"
+    },
+    "NTAuthStore": {
+      "description": "Directory store of certification authorities trusted for authentication.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/nt-auth-store"
+    },
+    "OU": {
+      "description": "The OU node represents an organizational unit in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/ou"
+    },
+    "RootCA": {
+      "description": "A root certification authority.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/root-ca"
+    },
+    "Site": {
+      "description": "An Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site"
+    },
+    "SiteServer": {
+      "description": "A server associated with an Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site-server"
+    },
+    "SiteSubnet": {
+      "description": "A subnet associated with an Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site-subnet"
+    },
+    "User": {
+      "description": "The User node represents a user account in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/user"
+    },
+    "Zone": {
+      "description": "Synthetic nodes that represent privilege zones in BloodHound Enterprise graph data.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/zone"
+    }
+  },
+  "source": "https://bloodhound.specterops.io/resources/edges/traversable-edges",
+  "version": "0.3"
+};
+const explanations = {
+  ExtendedByPolicy: 'An issuance policy included in a certificate template.',
+  HostsCAService: 'The computer hosting an enterprise certification authority.',
+  RootCAFor: 'A root certification authority trusted by a domain.',
+  NTAuthStoreFor: 'The enterprise NTAuth store for a domain.',
+  TrustedForNTAuth: 'An enterprise CA whose certificate is in the NTAuth store.',
+  IssuedSignedBy: 'A single link from a certificate authority to its issuer.',
+  MemberOf: 'Direct membership in an Active Directory group.',
+  Contains: 'A directory object and its immediate child.',
+  GPLink:
+    'A policy linked to a domain or organizational unit. A link alone does not establish effective policy.',
+  AZMemberOf: 'Direct membership in an Entra group.',
+  AZContains: 'A parent and child in the Azure resource hierarchy.',
+  PublishedTo: 'A certificate template published by an enterprise certification authority.',
+};
+const names = {
+  ADLocalGroup: 'Local groups',
+  AZBase: 'Azure base objects',
+  AZRole: 'Entra roles',
+  AZFederatedIdentityCredential: 'Federated identity credentials',
+  Base: 'Directory base objects',
+  Meta: 'Analysis metadata',
+  Zone: 'Privilege zones',
+  Site: 'Sites',
+  SiteServer: 'Site servers',
+  SiteSubnet: 'Site subnets',
+};
+const routes = Object.keys(types).flatMap((k) =>
+  available(k).map((id) => {
+    const e = edges[id];
+    const [src, dest] = e.reverse ? [e.target, k] : [k, e.target];
+    return {
+      k,
+      id,
+      relation: e.relation,
+      path: src + ' → ' + dest,
+      label: types[k] + ' ' + defs[id][0],
+    };
+  }),
+);
+const nodeRows = Object.entries(catalogue.nodes).map(([id, node]) => {
+  const env =
+    Object.keys(groups).find((g) => groups[g].includes(id)) ||
+    (id === 'Zone'
+      ? 'Enterprise'
+      : id === 'Meta'
+        ? 'Analysis'
+        : id === 'AZBase'
+          ? 'Azure resources'
+          : id.startsWith('AZ')
+            ? 'Entra ID'
+            : 'Active Directory');
+  const supported = Object.hasOwn(types, id);
+  const props = supported ? filters(id).filter((f) => !edges[f]) : [];
+  const related = routes.filter((r) => r.k === id);
+  return {
+    id,
+    ...node,
+    env: [env],
+    supported,
+    title: types[id] || names[id] || id,
+    props,
+    related,
+  };
+});
+const edgeRows = Object.entries(catalogue.edges).map(([id, edge]) => {
+  const related = routes.filter((r) => r.relation === id);
+  const title = id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^AZ(?=[A-Z])/, 'AZ ');
+  return {
+    id,
+    ...edge,
+    title,
+    related,
+    supported: related.length > 0,
+    description: explanations[id],
+    classification: edge.traversable ? 'Traversable' : 'Non-traversable',
+  };
+});
+let exploringEdges = false;
+const capability = (row) => (row.supported ? 'Builder supported' : 'Reference');
+function selectRoute(k, id) {
+  $('catalog').close();
+  closeReport();
+  if (k !== kind.value) switchKind(k);
+  else render();
+  if (id) {
+    rules.push([id]);
+    render();
+    const line = $('rows').lastElementChild;
+    (line.querySelector('input') || line.querySelector('select')).focus();
+  } else $('kind').focus();
+}
+function badge(text, style = '') {
+  const tag = el('span', text);
+  tag.className = 'catalogBadge ' + style;
+  return tag;
+}
+function catalogCard(row) {
+  const card = el('details'),
+    head = el('summary');
+  card.className = 'catalogCard';
+  const label = el('b', exploringEdges ? row.id : row.title);
+  head.append(label);
+  if (!exploringEdges && row.title !== row.id) head.append(el('code', row.id));
+  const tags = el('div');
+  tags.className = 'catalogTags';
+  tags.append(badge(capability(row), row.supported ? 'supported' : ''));
+  for (const env of row.env) tags.append(badge(env));
+  if (row.classification)
+    tags.append(badge(row.classification, row.traversable ? 'traversable' : ''));
+  head.append(tags);
+  card.append(head);
+  const inside = el('div');
+  inside.className = 'catalogBody';
+  if (row.description) inside.append(el('p', row.description));
+  if (!exploringEdges && row.supported) {
+    const use = el('button', 'Show ' + row.title.toLowerCase());
+    use.onclick = () => selectRoute(row.id);
+    inside.append(use);
+    const props = el('details'),
+      list = el('div');
+    props.append(el('summary', row.props.length + ' property filters'));
+    for (const id of row.props) {
+      const b = el('button', defs[id][0] + ' · ' + defs[id][1]);
+      b.onclick = () => selectRoute(row.id, id);
+      list.append(b);
+    }
+    props.append(list);
+    inside.append(props);
+  }
+  if (row.related.length) {
+    const caption = el(
+      'small',
+      exploringEdges ? 'Source → destination · Choose a builder view' : 'Available relationships',
+    );
+    inside.append(caption);
+    const paths = el('select');
+    paths.ariaLabel = 'Relationship for ' + row.id;
+    const sorted = [...row.related].sort(
+      (a, b) => Number(b.k === kind.value) - Number(a.k === kind.value),
+    );
+    for (const [i, r] of sorted.entries()) paths.add(new Option(r.label, i));
+    const path = el('code');
+    paths.onchange = () => {
+      const r = sorted[paths.selectedIndex];
+      path.textContent = r.relation + ' · ' + r.path;
+    };
+    paths.onchange();
+    const add = el('button', 'Add relationship');
+    add.onclick = () => {
+      const r = sorted[paths.selectedIndex];
+      selectRoute(r.k, r.id);
+    };
+    inside.append(paths, path, add);
+  }
+  if (!row.supported)
+    inside.append(el('small', 'Documentation only. No builder action is available.'));
+  const a = el('a', 'SpecterOps documentation ↗');
+  a.href = row.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  inside.append(a);
+  card.append(inside);
+  return card;
+}
+function listCatalog() {
+  const box = $('entries'),
+    terms = $('lookup').value.toLowerCase().trim().split(/\s+/);
+  const all = exploringEdges ? edgeRows : nodeRows;
+  const hits = all.filter((row) => {
+    if ($('category').value && !row.env.includes($('category').value)) return false;
+    if ($('support').value && capability(row) !== $('support').value) return false;
+    if (exploringEdges && $('traversal').value && row.classification !== $('traversal').value)
+      return false;
+    const text = [
+      row.title,
+      row.id,
+      row.description,
+      ...row.env,
+      ...row.related.flatMap((r) => [r.label, r.path, r.relation]),
+      ...(row.props || []).flatMap((id) => defs[id].slice(0, 2)),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return terms.every((t) => text.includes(t));
+  });
+  hits.sort(
+    (a, b) =>
+      Number(b.id.toLowerCase() === terms[0]) - Number(a.id.toLowerCase() === terms[0]) ||
+      Number(b.supported) - Number(a.supported) ||
+      a.title.localeCompare(b.title),
+  );
+  $('catalogCount').textContent =
+    hits.length +
+    ' of ' +
+    all.length +
+    (exploringEdges ? ' edge types' : ' node types') +
+    ' · ' +
+    hits.filter((r) => r.supported).length +
+    ' builder supported';
+  box.replaceChildren(...hits.map(catalogCard));
+  if (!hits.length)
+    box.append(el('p', 'No matches. Clear filters or search by the BloodHound label.'));
+  box.scrollTop = 0;
+}
+function showCatalog(edge) {
+  exploringEdges = edge;
+  $('nodeTab').setAttribute('aria-pressed', String(!edge));
+  $('edgeTab').setAttribute('aria-pressed', String(edge));
+  $('title').textContent = edge ? 'Edge explorer' : 'Node explorer';
+  $('lookup').placeholder = edge
+    ? 'Search edges or supported endpoints'
+    : 'Search names, properties or relationships';
+  $('category').replaceChildren(new Option('All environments', ''));
+  const rows = edge ? edgeRows : nodeRows;
+  for (const name of [...new Set(rows.flatMap((r) => r.env))].sort())
+    $('category').add(new Option(name, name));
+  $('traversal').hidden = !edge;
+  $('catalogInfo').textContent =
+    'Offline catalogue v' + catalogue.version + ' · Links require internet. ';
+  if (edge) {
+    const link = el('a', 'About traversal ↗');
+    link.href = catalogue.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    $('catalogInfo').append(link);
+  }
+  $('clearCatalog').click();
+  if (!$('catalog').open) $('catalog').showModal();
+  $('catalog').scrollTop = 0;
+  $('lookup').focus();
+}
+$('clearCatalog').onclick = () => {
+  for (const id of ['lookup', 'category', 'support', 'traversal']) $(id).value = '';
+  listCatalog();
+};
+for (const [tab, button, rows] of [
+  ['nodes', 'nodeTab', nodeRows],
+  ['edges', 'edgeTab', edgeRows],
+]) {
+  $(button).append(' · ' + rows.length);
+  $(tab).onclick = $(button).onclick = () => showCatalog(tab === 'edges');
+}
+$('lookup').oninput =
+  $('category').onchange =
+  $('support').onchange =
+  $('traversal').onchange =
+    listCatalog;
+$('search').oninput = () => {
+  const term = $('search').value.toLowerCase().trim();
+  const cards = [...$('cards').children];
+  for (const card of cards) card.hidden = !card.textContent.toLowerCase().includes(term);
+  $('empty').hidden = cards.some((card) => !card.hidden);
+};
+// Snapshot of public metadata and aggregate votes.
+const favourites = [
+  [
+    13,
+    "Large default groups with outbound control",
+    "Dangerous Privileges",
+    "Active Directory",
+    "a334f21a-3d7f-448e-b7ea-1465a3127bce"
+  ],
+  [
+    6,
+    "Shortest paths from Domain Users to Tier Zero / High Value targets",
+    "Shortest Paths",
+    "Active Directory",
+    "469dc0f3-71b8-41b0-a03b-b4af7874665d"
+  ],
+  [
+    4,
+    "All ADCS ESC privilege escalation edges",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "49db8edc-8421-438f-b97b-23c042959bef"
+  ],
+  [
+    4,
+    "Non-Tier Zero principal with excessive control",
+    "Dangerous Privileges",
+    "Active Directory",
+    "944cecfe-519b-4318-b226-e8520161b454"
+  ],
+  [
+    4,
+    "Principals With Direct Rights Assignment",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "1d9c6ae3-38fc-4089-b5ad-fc3be0fa8eec"
+  ],
+  [
+    3,
+    "Computers not requiring inbound SMB signing",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "6b1fcfb6-b010-41a2-9d31-f9872fe994ff"
+  ],
+  [
+    3,
+    "Computers without Windows LAPS",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "7c50f724-c467-4005-8e3f-9a6ce1461db0"
+  ],
+  [
+    3,
+    "Dangerous privileges for Domain Users groups",
+    "Dangerous Privileges",
+    "Active Directory",
+    "9b8b9c18-f8c6-4c54-a20f-de0f7a7edbe0"
+  ],
+  [
+    3,
+    "Non-Tier Zero account with unconstrained delegation",
+    "Dangerous Privileges",
+    "Active Directory",
+    "e7e9a927-3f34-42c7-b921-d8bcf626011e"
+  ],
+  [
+    3,
+    "Uncommon permission on containers",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "018c2b45-e30f-47d8-a751-22419c3d0736"
+  ],
+  [
+    2,
+    "ACEs across trusts",
+    "Domain Information",
+    "Active Directory",
+    "c902d3b4-1a75-4335-acd7-28246dab746d"
+  ],
+  [
+    2,
+    "Circular AD group memberships",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "fcaa5ffc-3d22-481f-a2a2-18a4eec30058"
+  ],
+  [
+    2,
+    "DCs vulnerable to NTLM relay to LDAP attacks",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "3f87e0b0-fc06-4986-a94c-e08781253dc8"
+  ],
+  [
+    2,
+    "Non-Tier Zero principals with BadSuccessor rights (no prerequisites check)",
+    "Dangerous Privileges",
+    "Active Directory",
+    "2b9fb71e-73ad-4061-a2df-40c7132b044d"
+  ],
+  [
+    2,
+    "Non-Tier Zero principals with control of AdminSDHolder",
+    "Dangerous Privileges",
+    "Active Directory",
+    "4c1e0137-5b7f-48d8-bd09-9db7674bca61"
+  ],
+  [
+    2,
+    "Non-Tier Zero users that can read LAPS passwords",
+    "Dangerous Privileges",
+    "Active Directory",
+    "d1779573-7ad5-4a78-a5e5-9dd53a1eb1a1"
+  ],
+  [
+    2,
+    "Principals with DCSync privileges",
+    "Dangerous Privileges",
+    "Active Directory",
+    "6e9beb8a-ad14-43de-bda1-644d174a5906"
+  ],
+  [
+    2,
+    "Tier Zero users not member of Protected Users",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "543eb01d-9fa3-4b8f-a936-b46bbfdaa2ae"
+  ],
+  [
+    2,
+    "Unresolved SID with outbound control",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "4e8429f9-cba2-41e9-bac6-0c42f96b2c57"
+  ],
+  [
+    1,
+    "All GPOs applied to a specific computer",
+    "Domain Information",
+    "Active Directory",
+    "1d75a21e-0d34-40c5-9360-281b60737d87"
+  ],
+  [
+    1,
+    "All members of Operator groups",
+    "Domain Information",
+    "Active Directory",
+    "3dfd0843-1ff9-4c21-aa67-feae08d109de"
+  ],
+  [
+    1,
+    "All paths crossing a specific trust",
+    "Domain Information",
+    "Active Directory",
+    "251fc893-7a6b-4a0a-8650-9d5408d38c3c"
+  ],
+  [
+    1,
+    "Circular AZ group memberships",
+    "Azure Hygiene",
+    "Azure",
+    "b005669c-d8af-47ae-a0f1-4f36cd5334ab"
+  ],
+  [
+    1,
+    "Computer owners who can obtain LAPS passwords",
+    "Dangerous Privileges",
+    "Active Directory",
+    "92aa81d6-b08e-4abb-ae39-ecbe5735a74c"
+  ],
+  [
+    1,
+    "Domains not mitigating CVE-2021-42291",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "02202726-d86d-46c2-891c-9770c635f76f"
+  ],
+  [
+    1,
+    "Large default group added to computer-local group",
+    "Dangerous Privileges",
+    "Active Directory",
+    "dde133d2-b4d2-4de9-a656-905f3bf066f3"
+  ],
+  [
+    1,
+    "Map Azure Management structure",
+    "General",
+    "Azure",
+    "c1bb109e-e6a4-4c91-864f-f78e1e42615e"
+  ],
+  [
+    1,
+    "Map domain trusts",
+    "Domain Information",
+    "Active Directory",
+    "268d3d26-5bc2-4820-a6ed-09d20f3d5413"
+  ],
+  [
+    1,
+    "Members of Allowed RODC Password Replication Group",
+    "Domain Information",
+    "Active Directory",
+    "19fc5acd-e30a-4038-a5b5-2e0494f93373"
+  ],
+  [
+    1,
+    "Non-Tier Zero account with 'Admin Count' flag",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "e7f703b3-5dba-4aef-8346-4d589be2c828"
+  ],
+  [
+    1,
+    "Object name conflict",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "c561c4f8-ea45-453f-85a2-3fc2e20e7f8c"
+  ],
+  [
+    1,
+    "On-Prem Users synced to Entra Users with Azure RM Roles (group delegated)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "e4f2eada-8a89-4ba9-89eb-abbee4efbc7a"
+  ],
+  [
+    1,
+    "Potential GPO 'Apply' misconfiguration",
+    "Dangerous Privileges",
+    "Active Directory",
+    "f5f2455e-afdc-4708-9a34-98f539ce52d8"
+  ],
+  [
+    1,
+    "Principals with control of Domain Controllers",
+    "Dangerous Privileges",
+    "Active Directory",
+    "37854ce4-5ae3-4005-a2a7-40a729b316cf"
+  ],
+  [
+    1,
+    "Sessions across trusts",
+    "Domain Information",
+    "Active Directory",
+    "aea7ac64-1f51-407b-b0ee-19fd30075794"
+  ],
+  [
+    0,
+    "Accounts local Administrator of Tier Zero computers",
+    "Dangerous Privileges",
+    "Active Directory",
+    "52490ad1-42b8-416b-ac38-4a45cbe4d73c"
+  ],
+  [
+    0,
+    "Accounts related to AAD Entra Connect",
+    "Active Directory Hygiene",
+    "Active Directory, Azure",
+    "5993208e-6189-40e6-be03-c23c872d0ca4"
+  ],
+  [
+    0,
+    "Accounts with clear-text password attributes",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "e303498f-e3d4-489d-8a34-b68e187bc4e7"
+  ],
+  [
+    0,
+    "Accounts with constrained delegation to KRBTGT",
+    "Dangerous Privileges",
+    "Active Directory",
+    "ad716465-61d5-4d29-a63c-572021d46c65"
+  ],
+  [
+    0,
+    "Accounts with invisible Unicode characters in SPNs",
+    "Kerberos Interaction",
+    "Active Directory",
+    "370e66f8-d85d-4856-9dc6-f86be1d26119"
+  ],
+  [
+    0,
+    "Accounts with possible secrets in description",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "b1c2fc7d-61fd-4047-81dc-42e75bea35b1"
+  ],
+  [
+    0,
+    "Accounts with SID History",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8172d52c-a975-49bd-9180-5b6efc59c9ab"
+  ],
+  [
+    0,
+    "Accounts with SID History to a non-existent domain",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "2710401a-c4c2-4d2c-9edb-d7625045f2e8"
+  ],
+  [
+    0,
+    "Accounts with SID History to a same-domain account",
+    "Dangerous Privileges",
+    "Active Directory",
+    "275d2d58-0cad-4cad-8103-e0874cece666"
+  ],
+  [
+    0,
+    "Accounts with smart card required in domains where smart account passwords do not expire",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "bba7985e-f32a-4c62-b1b0-0365bf1455e6"
+  ],
+  [
+    0,
+    "Accounts with weak password storage encryption",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8bd6fcf2-3f3c-414c-857a-4caf28e49def"
+  ],
+  [
+    0,
+    "AD Groups nested more than 3 levels",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "252ab5f8-0c96-470e-932a-66840914bdf6"
+  ],
+  [
+    0,
+    "AdminSDHolder protected objects without 'Admin Count' flag",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "f4b3243f-2a3c-497d-832f-352abde9b0a2"
+  ],
+  [
+    0,
+    "AdminSDHolder to protected objects relationship",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "c751f95c-8bb0-4be4-b027-84f5709c91d2"
+  ],
+  [
+    0,
+    "AdminSDHolder with ACL inheritance enabled",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "fd32470e-a57e-4056-9383-7a0e2802194f"
+  ],
+  [
+    0,
+    "All Azure VMs with a tied Managed Identity",
+    "General",
+    "Azure",
+    "3ceca01a-226e-4e61-8692-a4b4611f2af0"
+  ],
+  [
+    0,
+    "All coerce and NTLM relay edges",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "15c5ff3b-856c-44d1-a731-a8cb72512dd1"
+  ],
+  [
+    0,
+    "All direct Controllers of MS Graph",
+    "Microsoft Graph",
+    "Azure",
+    "45f949ca-ab69-43a4-adb2-796f9548beff"
+  ],
+  [
+    0,
+    "All DNSAdmins",
+    "Domain Information",
+    "Active Directory",
+    "183fb320-f3ae-4ab3-a090-3f9a7db692e1"
+  ],
+  [
+    0,
+    "All Domain Admins",
+    "Domain Information",
+    "Active Directory",
+    "0596dba7-9180-49a0-aa54-00243240037c"
+  ],
+  [
+    0,
+    "All Domain Controllers",
+    "Domain Information",
+    "Active Directory",
+    "b6c75830-f4d1-4c9d-b1ad-105687ee6990"
+  ],
+  [
+    0,
+    "All enabled Group Managed Service Accounts (gMSAs)",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "0fc16935-14b7-4859-9a2a-a191daa4c081"
+  ],
+  [
+    0,
+    "All Global Administrators",
+    "General",
+    "Azure",
+    "94d7d765-6837-4eb8-aa33-e1c9ef262cdc"
+  ],
+  [
+    0,
+    "All incoming and local paths for a specific computer",
+    "Domain Information",
+    "Active Directory",
+    "1f67e538-19d4-4020-89c8-5b39b31571bd"
+  ],
+  [
+    0,
+    "All Kerberoastable users",
+    "Kerberos Interaction",
+    "Active Directory",
+    "14ab4eaa-b73b-49c4-b2d1-1e020757c995"
+  ],
+  [
+    0,
+    "All members of high privileged roles",
+    "General",
+    "Azure",
+    "3df24d92-dd12-4125-811b-e696b098f60e"
+  ],
+  [
+    0,
+    "All members of Protected Users",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "a26372f4-2e92-49f6-8993-6657fbc1569a"
+  ],
+  [
+    0,
+    "All privileged Azure Service Principals",
+    "Azure Hygiene",
+    "Azure",
+    "92f269ee-3727-4ffa-947b-aad492ac0fa2"
+  ],
+  [
+    0,
+    "All Schema Admins",
+    "Domain Information",
+    "Active Directory",
+    "76d8e61d-7a86-40ff-8a85-fd37f1e2563f"
+  ],
+  [
+    0,
+    "All service principals with Microsoft Graph App Role assignments",
+    "Microsoft Graph",
+    "Azure",
+    "74440269-eb41-476b-8dec-b4095569b029"
+  ],
+  [
+    0,
+    "All service principals with Microsoft Graph privilege to grant arbitrary App Roles",
+    "Microsoft Graph",
+    "Azure",
+    "e6d6b5da-89da-4514-a409-2d6e368397da"
+  ],
+  [
+    0,
+    "AS-REP Roastable Tier Zero users (DontReqPreAuth)",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "6d51e4dc-e1ad-477a-b6c6-324f18f03120"
+  ],
+  [
+    0,
+    "AS-REP Roastable users (DontReqPreAuth)",
+    "Kerberos Interaction",
+    "Active Directory",
+    "2570e359-dec1-419d-b0dc-a204bd64ee42"
+  ],
+  [
+    0,
+    "Azure groups nested more than 3 levels",
+    "Azure Hygiene",
+    "Azure",
+    "d819b346-b285-4e82-8d8d-2798d34716e2"
+  ],
+  [
+    0,
+    "Azure tenants with fewer than 2 Global Administrators",
+    "Azure Hygiene",
+    "Azure",
+    "10b363f9-09c0-4317-9040-083ebbbf8e71"
+  ],
+  [
+    0,
+    "Azure tenants with more than 5 Global Administrators",
+    "Azure Hygiene",
+    "Azure",
+    "d527c445-aa1b-41cb-9a19-98cb24854528"
+  ],
+  [
+    0,
+    "CA Administrators and CA Managers (ESC7)",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "77a708b8-962e-4c3d-ad70-e994126aaeba"
+  ],
+  [
+    0,
+    "Collection health of CA Registry Data",
+    "Domain Information",
+    "Active Directory",
+    "c8dd3479-8063-450a-9456-557bc5f39e10"
+  ],
+  [
+    0,
+    "Collection health of DC Registry Data",
+    "Domain Information",
+    "Active Directory",
+    "3f0fa2f3-fbdf-42c0-9e7d-97e689009161"
+  ],
+  [
+    0,
+    "Compromising permissions on ADCS nodes (ESC5)",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "396c7b67-fb5d-4c04-bb13-8007f0dfc9b1"
+  ],
+  [
+    0,
+    "Computers where Domain Users are local administrators",
+    "Dangerous Privileges",
+    "Active Directory",
+    "d43a7bdc-33c6-4a39-a3bb-24115749e595"
+  ],
+  [
+    0,
+    "Computers where Domain Users can read LAPS passwords",
+    "Dangerous Privileges",
+    "Active Directory",
+    "aa4bfa95-e7b9-4d56-8f35-f34f04d7b6f4"
+  ],
+  [
+    0,
+    "Computers with local administrator permissions over other computers",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "093a8e04-4f79-4264-a64b-4e52a630cd0d"
+  ],
+  [
+    0,
+    "Computers with membership in default privileged groups",
+    "Domain Information",
+    "Active Directory",
+    "622bf05c-b34b-4538-9a1e-524a2f6f58b0"
+  ],
+  [
+    0,
+    "Computers with non-default Primary Group membership",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "5862dc4e-6f6f-4321-9474-d838968495ed"
+  ],
+  [
+    0,
+    "Computers with passwords older than the default maximum password age",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "185c5010-8d4f-4f9b-b24e-831707dddfca"
+  ],
+  [
+    0,
+    "Computers with passwords older than the default maximum password age - MSSQL Failover Cluster",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8fbb372e-f3fd-4fc8-a362-06d6315812c9"
+  ],
+  [
+    0,
+    "Computers with the outgoing NTLM setting set to Deny all",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "a9ddca74-feeb-4dbf-8b0f-de08b3cfa8a6"
+  ],
+  [
+    0,
+    "Computers with the WebClient running",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "51107ad1-f0bc-43d3-a561-5cee471ca196"
+  ],
+  [
+    0,
+    "Computers with unsupported operating systems",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "d06d3b14-0318-4fa9-9639-4b79ccaf3c2c"
+  ],
+  [
+    0,
+    "Cross-forest trusts with abusable configuration",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "5cf1f354-80d4-420e-bc4b-424fabc21a56"
+  ],
+  [
+    0,
+    "Devices with unsupported operating systems",
+    "Azure Hygiene",
+    "Azure",
+    "e3f2b53a-7ce6-4e52-9c74-68b69338288b"
+  ],
+  [
+    0,
+    "Disabled Tier Zero / High Value principals (AD)",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "d65a801f-d3ef-4b7e-8030-99ebfd6dad12"
+  ],
+  [
+    0,
+    "Disabled Tier Zero / High Value principals (AZ)",
+    "Azure Hygiene",
+    "Azure",
+    "860d5c2d-84fe-4c85-80de-e0a9badbd0e7"
+  ],
+  [
+    0,
+    "Domain Admins logons to non-Domain Controllers",
+    "Dangerous Privileges",
+    "Active Directory",
+    "e2f3fd0a-1df2-4089-b0a4-272ad6e369a9"
+  ],
+  [
+    0,
+    "Domain Controllers allowing NTLMv1 or LM authentication",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "4b42513c-f89d-47ff-8d98-908af49d2b48"
+  ],
+  [
+    0,
+    "Domain controllers with UPN certificate mapping enabled",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "799ea3ce-572b-4594-98c4-041aa2ae6176"
+  ],
+  [
+    0,
+    "Domain controllers with weak certificate binding enabled",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "a2444d99-10b5-412d-8fea-4b063cfddd2c"
+  ],
+  [
+    0,
+    "Domain migration groups",
+    "Domain Information",
+    "Active Directory",
+    "f39c4953-ae92-4d67-bb50-eb1a161d4d3f"
+  ],
+  [
+    0,
+    "Domains affected by AdPrep privilege escalation risk",
+    "Dangerous Privileges",
+    "Active Directory",
+    "815ff190-f6f3-4757-a516-2f4bf589b705"
+  ],
+  [
+    0,
+    "Domains affected by Exchange privilege escalation risk",
+    "Dangerous Privileges",
+    "Active Directory",
+    "f2d09c94-b6f2-4901-9a2d-f8bacd61edc7"
+  ],
+  [
+    0,
+    "Domains allowing authenticated domain enumeration",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "1e1e6fdd-6973-4547-906c-a494b5fbdcba"
+  ],
+  [
+    0,
+    "Domains allowing unauthenticated domain enumeration",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "41a08d76-f8a5-4296-ad19-464c4c5c69fe"
+  ],
+  [
+    0,
+    "Domains allowing unauthenticated NSPI RPC binds",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "a950fdab-5934-4c69-a88b-e2e0e3da9d52"
+  ],
+  [
+    0,
+    "Domains allowing unauthenticated rootDSE searches and binds",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "ebc79aa4-e816-4be8-93fe-a0b30dbc771d"
+  ],
+  [
+    0,
+    "Domains exempting privileged groups from AdminSDHolder protections",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "79f8d8f9-8291-4bf7-a13a-15989018075f"
+  ],
+  [
+    0,
+    "Domains not verifying UPN and SPN uniqueness",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "cb0b1591-5c3e-45f1-afb7-984e5ad865d0"
+  ],
+  [
+    0,
+    "Domains where any user can join a computer to the domain",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "421921fa-bc0f-4659-9680-b7481adcb132"
+  ],
+  [
+    0,
+    "Domains with a minimum default password policy length less than 15 characters",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "7d258d2d-a43d-4a90-85d7-71c946ae5fd7"
+  ],
+  [
+    0,
+    "Domains with a single-point-of-failure Domain Controller",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "3359a295-7cfd-491f-976b-c5a68647431c"
+  ],
+  [
+    0,
+    "Domains with functional level not the latest version",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "3da9d14a-f1cb-4df7-b3da-8d73ff5c401b"
+  ],
+  [
+    0,
+    "Domains with List Object mode enabled",
+    "Domain Information",
+    "Active Directory",
+    "05e2a94b-5ee6-47ec-b715-3982f30af01b"
+  ],
+  [
+    0,
+    "Domains with more than 50 Tier Zero accounts",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "f046e95a-5f84-4e83-bcda-6e83f3d8e21a"
+  ],
+  [
+    0,
+    "Domains with smart card accounts where smart account passwords do not expire",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "97e05e67-5961-4aba-a8e7-fe5f92334035"
+  ],
+  [
+    0,
+    "Domains without Group Managed Service Accounts",
+    "Domain Information",
+    "Active Directory",
+    "86b0e862-88d6-4202-9fc1-009746d313f7"
+  ],
+  [
+    0,
+    "Domains without Microsoft LAPS computers",
+    "Domain Information",
+    "Active Directory",
+    "f9b440b5-732c-4ed3-b6d2-83857db17e1a"
+  ],
+  [
+    0,
+    "Domains without Protected Users group",
+    "Domain Information",
+    "Active Directory",
+    "8c3e0811-a31b-45b4-a29d-1dce80fa2c5f"
+  ],
+  [
+    0,
+    "Enabled built-in guest user accounts",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "bb0f620d-6a55-4413-ac74-4c82905e8598"
+  ],
+  [
+    0,
+    "Enabled computers inactive for 180 days",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "0768e810-1e1e-4319-a216-76d9c2058644"
+  ],
+  [
+    0,
+    "Enabled computers inactive for 180 days - MSSQL Failover Cluster",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "d263e621-7f1b-4efb-ad25-098fc7d4fb72"
+  ],
+  [
+    0,
+    "Enabled Entra ID guest users inactive for 30 days",
+    "Azure Hygiene",
+    "Azure",
+    "5b7c14af-b044-4812-ae7f-898c17325a10"
+  ],
+  [
+    0,
+    "Enabled Entra ID users inactive for 90 days",
+    "Azure Hygiene",
+    "Azure",
+    "43481dea-6c9c-47f0-8a3a-0c012c1a811e"
+  ],
+  [
+    0,
+    "Enabled Entra Tier Zero principals inactive for 60 days",
+    "Azure Hygiene",
+    "Azure",
+    "08c20218-f4bc-49be-bad7-498b1053b302"
+  ],
+  [
+    0,
+    "Enabled Tier Zero / High Value principals inactive for 60 days",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "72550bcb-3c4f-463d-8973-91a49163dc5a"
+  ],
+  [
+    0,
+    "Enabled users inactive for 180 days",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "71972f3c-b32d-4023-a841-5cc8cc1c1867"
+  ],
+  [
+    0,
+    "Enrollment rights on certificate templates published to Enterprise CA with User Specified SAN enabled (ESC6)",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "96e70597-2d74-4503-a624-f1e30b642894"
+  ],
+  [
+    0,
+    "Enrollment rights on certificate templates published to Enterprise CA with vulnerable HTTP(S) endpoint (ESC8)",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "1c1435b1-bad0-49f2-ba7d-932e047c0af4"
+  ],
+  [
+    0,
+    "Enrollment rights on CertTemplates with OIDGroupLink",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "140a68eb-d21c-4b75-971f-309225fb2d75"
+  ],
+  [
+    0,
+    "Enrollment rights on published certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "a4ae2e54-aad3-4bfd-a12d-90cb8a9cbc86"
+  ],
+  [
+    0,
+    "Enrollment rights on published certificate templates with no security extension",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "0677b70c-4e04-4e89-a6a2-f5764604a6a7"
+  ],
+  [
+    0,
+    "Enrollment rights on published enrollment agent certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "8483bf5b-89f1-4723-abb2-c48295f6393e"
+  ],
+  [
+    0,
+    "Enrollment rights on published ESC1 certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "2af855bc-f48f-4b22-9839-627d8231e425"
+  ],
+  [
+    0,
+    "Enrollment rights on published ESC15 certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "78d59fe1-e1a0-4813-adc9-c3c96ac08b66"
+  ],
+  [
+    0,
+    "Enrollment rights on published ESC17 certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "37d9fc78-0c4c-4ef8-bf01-0722a8458ae9"
+  ],
+  [
+    0,
+    "Enrollment rights on published ESC2 certificate templates",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "ebc77984-1ceb-4ed2-a395-ce1067847941"
+  ],
+  [
+    0,
+    "Entra ID SSO accounts not rolling Kerberos decryption key",
+    "Configuration Weakness",
+    "Active Directory, Azure",
+    "1867abf8-08e3-4ea8-8f65-8366079d35c4"
+  ],
+  [
+    0,
+    "Entra Users synced from On-Prem Users added to Domain Admins group",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "62722d5f-bd93-4d11-beeb-9be261827e4e"
+  ],
+  [
+    0,
+    "Entra Users with Entra Admin Role approval (direct)",
+    "General",
+    "Azure",
+    "74d7993c-24af-4df7-8402-5c6fb22d088c"
+  ],
+  [
+    0,
+    "Entra Users with Entra Admin Role approval (group delegated)",
+    "General",
+    "Azure",
+    "b70a6512-21e1-4d6e-926a-fba44646085d"
+  ],
+  [
+    0,
+    "Entra Users with Entra Admin Role direct eligibility",
+    "General",
+    "Azure",
+    "b87899ce-3a51-401a-ae39-ef271b566e3d"
+  ],
+  [
+    0,
+    "Entra Users with Entra Admin Roles group delegated eligibility",
+    "General",
+    "Azure",
+    "2e36c81b-25ed-40ba-afec-5f5f6443e095"
+  ],
+  [
+    0,
+    "ESC8-vulnerable Enterprise CAs",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "60881923-296c-4702-adf7-a4f059dc9bb8"
+  ],
+  [
+    0,
+    "Foreign principals in Tier Zero / High Value targets",
+    "Azure Hygiene",
+    "Azure",
+    "95bec736-86ef-4017-8465-9b9b66548b17"
+  ],
+  [
+    0,
+    "Foreign principals in Tier Zero groups",
+    "Dangerous Privileges",
+    "Active Directory",
+    "bf8701bb-964f-484e-98e9-6a5dc9a0b35f"
+  ],
+  [
+    0,
+    "Foreign Service Principals With an EntraID Admin Role",
+    "Dangerous Privileges",
+    "Azure",
+    "b6235820-4e0d-4dfa-af5b-729b5644feb5"
+  ],
+  [
+    0,
+    "Foreign Service Principals With any Abusable MS Graph App Role Assignment",
+    "Dangerous Privileges",
+    "Azure",
+    "d7a180c8-5624-4fc1-a407-deeb2ad3054c"
+  ],
+  [
+    0,
+    "Foreign Service Principals With Group Memberships",
+    "Azure Hygiene",
+    "Azure",
+    "327ef6a5-bfa8-4c92-b35a-d3df85264a24"
+  ],
+  [
+    0,
+    "Global Administrators with recent sign-in activity",
+    "Azure Hygiene",
+    "Azure",
+    "a9a78633-0cf1-4ab1-9152-dbfc8aab362f"
+  ],
+  [
+    0,
+    "GPOs with computer configuration disabled linked to computers",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "82191294-bc75-4053-8646-f5be4ceb2a24"
+  ],
+  [
+    0,
+    "GPOs with paths outside domain SYSVOL",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "361c044c-e76b-4969-a27c-c08ca588f1b1"
+  ],
+  [
+    0,
+    "GPOs with user configuration disabled linked to users",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "a1afd8a8-bdb2-466f-b876-c470521f5055"
+  ],
+  [
+    0,
+    "Hybrid accounts Tier Zero in both Entra ID and Active Directory",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "372579b2-a671-4697-a771-a9d32c5c61da"
+  ],
+  [
+    0,
+    "Kerberoastable members of Tier Zero / High Value groups",
+    "Kerberos Interaction",
+    "Active Directory",
+    "e6da7800-ae06-41cb-80a6-d5421ab2143a"
+  ],
+  [
+    0,
+    "Kerberoastable users with most admin privileges",
+    "Kerberos Interaction",
+    "Active Directory",
+    "9907b208-494c-4ba6-846d-485e6de14e17"
+  ],
+  [
+    0,
+    "Kerberos-enabled service account member of built-in Admins groups",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "42a856fc-257a-4142-9592-ca95fd49e579"
+  ],
+  [
+    0,
+    "Kerberos-enabled service accounts permitting RC4 encryption",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "cb8cf96e-21c9-422b-9439-390a13446ca6"
+  ],
+  [
+    0,
+    "Kerberos-enabled service accounts without AES encryption",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8ff729ab-74e2-44a7-b02b-e9a81137c44b"
+  ],
+  [
+    0,
+    "KRBTGT accounts with passwords not rotated in over 1 year",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "1b3ae310-ffa7-4ce5-a37f-6111aef600c8"
+  ],
+  [
+    0,
+    "Location of AdminSDHolder Protected objects",
+    "Domain Information",
+    "Active Directory",
+    "3408ccaf-1f42-4c10-b09a-e986661f84d7"
+  ],
+  [
+    0,
+    "Locations of Owned objects (AD)",
+    "Domain Information",
+    "Active Directory",
+    "c88bfab4-3da0-4b36-b71d-7b324ebd2243"
+  ],
+  [
+    0,
+    "Locations of Owned objects (AZ)",
+    "General",
+    "Azure",
+    "350b8b8a-ea4c-44f3-874b-c9316de6c41b"
+  ],
+  [
+    0,
+    "Locations of Tier Zero / High Value objects",
+    "Domain Information",
+    "Active Directory",
+    "18a83a17-b451-4343-acfe-7620516e2968"
+  ],
+  [
+    0,
+    "Managed Service Accounts with passwords older than the default maximum password age",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "e1ec8c3d-14c4-425a-b6fb-d401633b915d"
+  ],
+  [
+    0,
+    "Map AD site topology",
+    "AD Sites",
+    "Active Directory",
+    "23665310-99fc-4a14-b00c-1739cad3a6be"
+  ],
+  [
+    0,
+    "Map domain trusts and forest roots",
+    "Domain Information",
+    "Active Directory",
+    "4dabcb63-f521-47ae-ab19-63c728e3d0ec"
+  ],
+  [
+    0,
+    "Map OU structure",
+    "Domain Information",
+    "Active Directory",
+    "8f14084b-5065-43d8-865a-a6ac52da25d1"
+  ],
+  [
+    0,
+    "Map site controllers",
+    "AD Sites",
+    "Active Directory",
+    "d7d7e8c6-971c-48ca-a77e-92228ed01402"
+  ],
+  [
+    0,
+    "Map site servers to computers",
+    "AD Sites",
+    "Active Directory",
+    "aacb8a10-e2ab-4ba1-a6c5-f2896502299e"
+  ],
+  [
+    0,
+    "Map site-linked GPO controllers",
+    "AD Sites",
+    "Active Directory",
+    "3fa47036-3999-410a-834c-680ec8dfdd0b"
+  ],
+  [
+    0,
+    "Map site-linked GPOs",
+    "AD Sites",
+    "Active Directory",
+    "5bd38b39-bdc9-4f4c-9463-fe0631904fe7"
+  ],
+  [
+    0,
+    "Microsoft Entra Connect accounts with passwords not rotated in over 90 days",
+    "Active Directory Hygiene",
+    "Active Directory, Azure",
+    "97fb1310-d15d-4d63-82a2-8788056250f1"
+  ],
+  [
+    0,
+    "Nested groups within Tier Zero / High Value",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8e541e75-df1d-423f-b429-4bbf0403a338"
+  ],
+  [
+    0,
+    "No break-glass test using built-in domain Administrator account in the last year",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "f906e689-7d04-4051-b726-4ef45213d82c"
+  ],
+  [
+    0,
+    "Non-default delegation on MicrosoftDNS container",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "008792c0-4458-46a1-a10d-50cdaf95af1e"
+  ],
+  [
+    0,
+    "Non-default members in Pre-Windows 2000 Compatible Access",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "091995b9-7254-473a-996f-6b8368d20431"
+  ],
+  [
+    0,
+    "Non-default permissions on IssuancePolicy nodes",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "b2280665-c91b-448c-8c0f-97d1f38b6f59"
+  ],
+  [
+    0,
+    "Non-Tier Zero accounts with SID History of Tier Zero accounts",
+    "Dangerous Privileges",
+    "Active Directory",
+    "59744dfe-9411-4daf-b342-1203dc62acd4"
+  ],
+  [
+    0,
+    "Non-Tier Zero accounts with WriteDACL on Tier Zero group",
+    "Dangerous Privileges",
+    "Active Directory",
+    "d9e80a24-93a8-4847-b354-762b7ac7510d"
+  ],
+  [
+    0,
+    "Non-Tier Zero computers with inbound resource-based constrained delegation",
+    "Dangerous Privileges",
+    "Active Directory",
+    "5ba7ad73-b6a3-4f18-8818-74e2088beb39"
+  ],
+  [
+    0,
+    "Non-Tier Zero owners of Tier Zero Entra groups",
+    "Dangerous Privileges",
+    "Azure",
+    "f02f57b9-ac94-4954-a698-4584457962eb"
+  ],
+  [
+    0,
+    "Non-Tier Zero principals with access to enabled gMSA passwords",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "10d0ee8e-17ec-4f6c-9b94-8dffe548f9d4"
+  ],
+  [
+    0,
+    "Non-Tier Zero principals with BadSuccessor rights (with prerequisites check)",
+    "Dangerous Privileges",
+    "Active Directory",
+    "74daaebe-6040-4f7a-9c9a-416faf73dcc3"
+  ],
+  [
+    0,
+    "Non-Tier Zero Principals with Control of Disabled Objects",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "dbe1220a-2f30-4af1-8090-a79f347cb5ba"
+  ],
+  [
+    0,
+    "Non-Tier Zero Principals with ExecuteDCOM privileges on Domain Controllers",
+    "Dangerous Privileges",
+    "Active Directory",
+    "2aeefd57-cbe7-4f0e-907f-86a97d7b723c"
+  ],
+  [
+    0,
+    "Non-Tier Zero principals with GPO link control over Tier Zero containers",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "41a9df23-99ab-40dd-a965-2ea89db96823"
+  ],
+  [
+    0,
+    "Objects created in the past 10 days",
+    "Domain Information",
+    "Active Directory",
+    "eeed0434-28e3-4d84-9dfb-9108d5997589"
+  ],
+  [
+    0,
+    "On-Prem Users synced to Entra Users that Own Entra Objects",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "4baf1026-e64c-4e31-afeb-2090b8090130"
+  ],
+  [
+    0,
+    "On-Prem Users synced to Entra Users with Azure RM Roles (direct)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "8569113b-e42e-49b0-a968-53bcf0ccd970"
+  ],
+  [
+    0,
+    "On-Prem Users synced to Entra Users with Entra Admin Roles (direct)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "de717635-d31f-4fbd-930b-b4dac0f22118"
+  ],
+  [
+    0,
+    "On-Prem Users synced to Entra Users with Entra Admin Roles (group delegated)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "609d648f-7fb8-42d3-ad99-626f9ce1f121"
+  ],
+  [
+    0,
+    "On-Prem Users synced to Entra Users with Entra Group Membership",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "edb575df-2048-4ef0-a0e4-168544a496e9"
+  ],
+  [
+    0,
+    "Overprivileged Microsoft Entra Connect accounts",
+    "Active Directory Hygiene",
+    "Active Directory, Azure",
+    "9e6e75b4-9ecc-45d4-a39b-b6427b813f0a"
+  ],
+  [
+    0,
+    "Owners of Azure Applications",
+    "General",
+    "Azure",
+    "3beb1260-61ad-42b5-819f-e1b619d28e22"
+  ],
+  [
+    0,
+    "Owners of Azure Subscriptions",
+    "General",
+    "Azure",
+    "bd0daafd-4256-4ce6-9b7f-a9e38509d81c"
+  ],
+  [
+    0,
+    "Paths from a server list to Tier Zero",
+    "Blast radius",
+    "Active Directory",
+    "5cdb7f28-37c4-4f12-9d3a-2e80f6b19ac7"
+  ],
+  [
+    0,
+    "Paths from candidate IIS servers to Tier Zero",
+    "Blast radius",
+    "Active Directory, Azure",
+    "d449c4f1-f807-45a8-91c5-0ffa2e1e8188"
+  ],
+  [
+    0,
+    "Paths from computers with IIS_IUSRS group to Tier Zero",
+    "Blast radius",
+    "Active Directory",
+    "dac68fb7-ed87-4095-aaa8-d0d39e72ceff"
+  ],
+  [
+    0,
+    "Paths from Domain Users to Tier Zero / High Value targets",
+    "Dangerous Privileges",
+    "Active Directory",
+    "977bec40-565c-40b8-90c8-e3e122c291cd"
+  ],
+  [
+    0,
+    "PKI hierarchy",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "928acc23-ee4c-40a5-bde7-64c05cc1491d"
+  ],
+  [
+    0,
+    "Principal with SPN keyword",
+    "Kerberos Interaction",
+    "Active Directory",
+    "38a9c4c9-3d70-453f-a017-cbfd35ed9917"
+  ],
+  [
+    0,
+    "Principals that can write Shadow Credentials on Tier Zero principals",
+    "Kerberos Interaction",
+    "Active Directory",
+    "96e86fb9-4cd6-4df3-81a6-e36fd7a34614"
+  ],
+  [
+    0,
+    "Principals with control of Entra ID SSO accounts",
+    "Dangerous Privileges",
+    "Active Directory",
+    "215b98e2-14db-4d37-ba97-1467b42c5910"
+  ],
+  [
+    0,
+    "Principals with control of KRBTGT accounts",
+    "Dangerous Privileges",
+    "Active Directory",
+    "ef2eae0c-20e2-4c29-998f-faab9eb03b41"
+  ],
+  [
+    0,
+    "Principals with deprecated or prohibited Entra role assignments",
+    "Azure Hygiene",
+    "Azure",
+    "adca90da-4298-4d05-92e0-2fc22676cd05"
+  ],
+  [
+    0,
+    "Principals with DES-only Kerberos authentication",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "d03ea1ef-70f0-439b-b1ef-d7f94ceb2af3"
+  ],
+  [
+    0,
+    "Principals with Directory Synchronization Accounts role assignment",
+    "Dangerous Privileges",
+    "Azure",
+    "c3f91e8b-4a72-4d5e-b6c1-9f3e2a8d7b04"
+  ],
+  [
+    0,
+    "Principals with foreign domain group membership",
+    "Dangerous Privileges",
+    "Active Directory",
+    "8fb3214a-5a75-4ecd-b293-c121abd94b4b"
+  ],
+  [
+    0,
+    "Principals with outbound constrained delegation",
+    "Dangerous Privileges",
+    "Active Directory",
+    "e569db13-ef1d-4b03-b3a2-5ee8efc8b283"
+  ],
+  [
+    0,
+    "Principals with passwords stored using reversible encryption",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "ab900835-b2b8-4674-87b4-8b5141e80439"
+  ],
+  [
+    0,
+    "Principals with weak supported Kerberos encryption types",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "ca329573-2157-41da-ab17-4d122c54b11d"
+  ],
+  [
+    0,
+    "Public Key Services container",
+    "Active Directory Certificate Services",
+    "Active Directory",
+    "07e94492-71aa-4665-ab8c-e7aec25906cd"
+  ],
+  [
+    0,
+    "Servers where Domain Users can RDP",
+    "Dangerous Privileges",
+    "Active Directory",
+    "b9a330ae-1d89-44d4-8f74-9ca18e93eb92"
+  ],
+  [
+    0,
+    "Shortest paths from Azure Applications to Tier Zero / High Value targets",
+    "Shortest Paths",
+    "Azure",
+    "60ff7c58-a98e-4bc1-9e32-8378d2db0c43"
+  ],
+  [
+    0,
+    "Shortest Paths from Azure Users to Azure Keyvaults",
+    "Shortest Paths",
+    "Azure",
+    "6395428d-2deb-404b-85b5-edbac3a6e05d"
+  ],
+  [
+    0,
+    "Shortest Paths from Azure Users to Azure VMs",
+    "Shortest Paths",
+    "Azure",
+    "912454f1-75a3-4813-b3df-7bddac0ff00d"
+  ],
+  [
+    0,
+    "Shortest paths from Entra Users to Tier Zero / High Value targets",
+    "Shortest Paths",
+    "Azure",
+    "58089b28-54e0-4fd2-bf66-3db480b00e2f"
+  ],
+  [
+    0,
+    "Shortest paths from non-Tier Zero computers to Tier Zero",
+    "Shortest Paths",
+    "Active Directory",
+    "004374c9-4a81-4884-9837-c75dad71fa83"
+  ],
+  [
+    0,
+    "Shortest paths from non-Tier Zero groups to Tier Zero",
+    "Shortest Paths",
+    "Active Directory",
+    "0ac20b7a-31df-4f3a-b2bd-3eecd541fcaa"
+  ],
+  [
+    0,
+    "Shortest paths from non-Tier Zero objects to Tier Zero",
+    "Shortest Paths",
+    "Active Directory",
+    "47845724-94bc-4b68-944b-1114d230fc0c"
+  ],
+  [
+    0,
+    "Shortest paths from non-Tier Zero user accounts to Tier Zero",
+    "Shortest Paths",
+    "Active Directory",
+    "8b61bf34-5256-47e5-a5a8-370e8ddc3f90"
+  ],
+  [
+    0,
+    "Shortest Paths from Owned Azure Users to Azure Keyvaults",
+    "Shortest Paths",
+    "Azure",
+    "53e73ae0-985e-4508-a82e-696d654f9538"
+  ],
+  [
+    0,
+    "Shortest Paths from Owned Azure Users to Azure VMs",
+    "Shortest Paths",
+    "Azure",
+    "bab9fbec-7a46-4c1e-902e-a1b53a454610"
+  ],
+  [
+    0,
+    "Shortest paths from Owned objects",
+    "Shortest Paths",
+    "Active Directory",
+    "e370a01d-c129-4f19-b88d-9479cbe00028"
+  ],
+  [
+    0,
+    "Shortest paths from Owned objects to Tier Zero",
+    "Shortest Paths",
+    "Active Directory",
+    "dfaa8e8f-2c79-4e92-a291-b1347f6e83b0"
+  ],
+  [
+    0,
+    "Shortest Paths from Owned Principals to Disabled Objects",
+    "Shortest Paths",
+    "Active Directory",
+    "22dd14ca-2893-45ae-b07a-1b9868e93772"
+  ],
+  [
+    0,
+    "Shortest paths to Azure Subscriptions",
+    "Shortest Paths",
+    "Azure",
+    "4785b305-c101-461c-80fc-3fb3ff67a8ce"
+  ],
+  [
+    0,
+    "Shortest paths to Domain Admins",
+    "Shortest Paths",
+    "Active Directory",
+    "f40cb34b-5ec7-44bc-9aa8-a200a4a41f22"
+  ],
+  [
+    0,
+    "Shortest paths to Domain Admins from Kerberoastable users",
+    "Shortest Paths",
+    "Active Directory",
+    "bd163361-1e05-47c7-908b-962aef251535"
+  ],
+  [
+    0,
+    "Shortest paths to privileged roles",
+    "Shortest Paths",
+    "Azure",
+    "3dc73dd8-4873-4aeb-a88f-56a58c77f512"
+  ],
+  [
+    0,
+    "Shortest paths to systems trusted for unconstrained delegation",
+    "Shortest Paths",
+    "Active Directory",
+    "16a9e47b-45f8-4514-b409-771bb5186142"
+  ],
+  [
+    0,
+    "Shortest paths to Tier Zero / High Value targets",
+    "Shortest Paths",
+    "Active Directory",
+    "237aac58-8641-4703-a9f7-001d69546fd8"
+  ],
+  [
+    0,
+    "Smart card accounts with passwords not rotated in over 1 year",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "7e56f2e7-79c3-4f0d-aa3e-14cf3de7ab73"
+  ],
+  [
+    0,
+    "Synced Entra Users with Entra Admin Role approval (direct)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "1bfe2d75-0a51-4dbe-abc6-178cc0e4476f"
+  ],
+  [
+    0,
+    "Synced Entra Users with Entra Admin Role approval (group delegated)",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "ead56ecb-fb88-427c-8f39-75e774bb9a0a"
+  ],
+  [
+    0,
+    "Synced Entra Users with Entra Admin Role direct eligibility",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "ea82e359-725c-4881-83e9-35007e859cf5"
+  ],
+  [
+    0,
+    "Synced Entra Users with Entra Admin Roles group delegated eligibility",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "bc610e20-e5c0-41f3-9e8e-7378f87a3f71"
+  ],
+  [
+    0,
+    "Tier Zero / High Value enabled users not requiring smart card authentication",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "867f9f17-c149-4c4b-ad84-9a807622ff8c"
+  ],
+  [
+    0,
+    "Tier Zero / High Value external Entra ID users",
+    "Azure Hygiene",
+    "Azure",
+    "20e07417-d286-4dca-a962-568f2b262f65"
+  ],
+  [
+    0,
+    "Tier Zero / High Value users with non-expiring passwords",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "4eca1b69-00a2-48a0-abb3-b94ea647cf6b"
+  ],
+  [
+    0,
+    "Tier Zero accounts not members of Denied RODC Password Replication Group",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "e9613406-e346-410b-a033-690a6cf0c708"
+  ],
+  [
+    0,
+    "Tier Zero accounts that can be delegated",
+    "Kerberos Interaction",
+    "Active Directory",
+    "4316eaf1-6af0-4879-8f55-ac2633a711c3"
+  ],
+  [
+    0,
+    "Tier Zero AD principals synchronized with Entra ID",
+    "Azure Hygiene",
+    "Azure",
+    "a8b6ec67-21aa-4dd2-8906-47bb81bf5262"
+  ],
+  [
+    0,
+    "Tier Zero Azure roles with more than 10 members",
+    "Azure Hygiene",
+    "Azure",
+    "04b34186-0a88-4b1c-90c1-2c4bea2adadd"
+  ],
+  [
+    0,
+    "Tier Zero computers at risk of constrained delegation",
+    "Dangerous Privileges",
+    "Active Directory",
+    "8641e593-f2f2-48ba-bd45-fbc86e9f632a"
+  ],
+  [
+    0,
+    "Tier Zero computers at risk of resource-based constrained delegation",
+    "Dangerous Privileges",
+    "Active Directory",
+    "4dc97cf4-3c03-4fe6-8a8b-4f665c67e1e5"
+  ],
+  [
+    0,
+    "Tier Zero computers not requiring inbound SMB signing",
+    "NTLM Relay Attacks",
+    "Active Directory",
+    "13485477-f026-4b1f-906d-4f2e37364ba4"
+  ],
+  [
+    0,
+    "Tier Zero computers with passwords older than the default maximum password age",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "b6d6d0bf-130e-4719-996b-adc29bba36e9"
+  ],
+  [
+    0,
+    "Tier Zero computers with the WebClient running",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "27a6f917-8ed4-4e2e-9b38-41a4b6de1b14"
+  ],
+  [
+    0,
+    "Tier Zero computers with unsupported operating systems",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "a87b558c-5746-4a90-9f83-c86e7b924a52"
+  ],
+  [
+    0,
+    "Tier Zero Entra ID principals synchronized with AD",
+    "Cross Platform Attack Paths",
+    "Active Directory, Azure",
+    "0d65c62e-bd77-4027-b967-fb36690739c9"
+  ],
+  [
+    0,
+    "Tier Zero objects created in the past 10 days",
+    "Domain Information",
+    "Active Directory",
+    "9c7c2b1d-6ffb-46ee-8b92-89237f7c7ef3"
+  ],
+  [
+    0,
+    "Tier Zero OU containing Non-Tier Zero principals",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "4a8f2e1c-3b6d-4e7a-9f1b-2c5d8e0a3f7b"
+  ],
+  [
+    0,
+    "Tier Zero principals not owned by Tier Zero",
+    "Dangerous Privileges",
+    "Active Directory",
+    "99d29ded-223a-442b-a0e0-f8b5694c6441"
+  ],
+  [
+    0,
+    "Tier Zero principals without AdminSDHolder protection",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "82ce5e2e-415b-489d-b891-304e8bb25998"
+  ],
+  [
+    0,
+    "Tier Zero users with email",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "9654c0d4-f1e8-4393-a2d1-53a5554a9de8"
+  ],
+  [
+    0,
+    "Tier Zero users with passwords not rotated in over 1 year",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "5e0d69b1-37d1-43ae-ac5d-f297f312fab5"
+  ],
+  [
+    0,
+    "Usage of built-in domain Administrator account",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "35b1206f-871b-44aa-a601-c5258060dfcf"
+  ],
+  [
+    0,
+    "Users which do not require password to authenticate",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "23bdc2ad-6739-4b2b-85d3-258e3f424eb2"
+  ],
+  [
+    0,
+    "Users with logon scripts",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "8d94d3f3-3d53-4939-a206-3c0a4dd3f646"
+  ],
+  [
+    0,
+    "Users with non-default Primary Group membership",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "93890f88-df2c-4167-a945-a53961d08d00"
+  ],
+  [
+    0,
+    "Users with non-expiring passwords",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "212c2a98-53d9-4dfa-b177-42c601452dd1"
+  ],
+  [
+    0,
+    "Users with passwords not rotated in over 1 year",
+    "Active Directory Hygiene",
+    "Active Directory",
+    "be70d1bd-b7eb-40b0-971c-eefc50eca032"
+  ],
+  [
+    0,
+    "Workstations where Domain Users can RDP",
+    "Dangerous Privileges",
+    "Active Directory",
+    "9486e0e6-2617-4595-b969-cf57ca21fc86"
+  ]
+];
+const reports = {
+  "fcaa5ffc-3d22-481f-a2a2-18a4eec30058": {
+    "text": "MATCH p=(x:Group)-[:MemberOf*2..]->(y:Group)\nWHERE x.objectid=y.objectid\nRETURN p\nLIMIT 100",
+    "summary": "Find Active Directory groups that indirectly belong to themselves.",
+    "revision": 1
+  },
+  "b005669c-d8af-47ae-a0f1-4f36cd5334ab": {
+    "text": "MATCH p=(x:AZGroup)-[:AZMemberOf*2..]->(y:AZGroup)\nWHERE x.objectid=y.objectid\nRETURN p\nLIMIT 100",
+    "summary": "Find Entra groups that indirectly belong to themselves.",
+    "revision": 1
+  },
+  "c1bb109e-e6a4-4c91-864f-f78e1e42615e": {
+    "text": "MATCH p = (:AZTenant)-[:AZContains*1..]->(n:AZBase)\nWHERE (n:AZManagementGroup)\nOR (n:AZSubscription)\nOR (n:AZResourceGroup)\nRETURN p\nLIMIT 1000",
+    "summary": "Show the Azure hierarchy from tenants down to resource groups.",
+    "revision": 3
+  },
+  "c561c4f8-ea45-453f-85a2-3fc2e20e7f8c": {
+    "text": "MATCH (n:Base)\nWHERE n.distinguishedname CONTAINS 'CNF:'\nRETURN n",
+    "summary": "Find directory objects with a replication conflict marker in their distinguished name.",
+    "revision": 1
+  },
+  "1d75a21e-0d34-40c5-9360-281b60737d87": {
+    "text": "// Replace \"HOSTNAME/FQDN\" with the computer's\nMATCH p=(c:Computer)\u003c-[:Contains*..]-(:Base)\u003c-[:GPLink]-(:GPO)\nWHERE toLower(c.name) CONTAINS toLower(\"HOSTNAME/FQDN\")\nRETURN p",
+    "summary": "Find group policies linked to the domain or parent OUs of matching computers. Effective application can depend on additional policy filters.",
+    "revision": 2
+  },
+  "5b7c14af-b044-4812-ae7f-898c17325a10": {
+    "text": "MATCH (n:AZUser)\nWHERE n.userprincipalname CONTAINS '#EXT#' // Entra ID guest user (external UPN pattern)\nAND n.enabled = true\nAND (\n  // never signed in AND created more than 30+ days\n  (\n    coalesce(n.lastsuccessfulsignindatetime, '') = '' \n    AND n.whencreated \u003c tostring(datetime() - duration('P30D'))\n  )\n\n  // OR not signed-in for more than 30+ days\n  OR n.lastsuccessfulsignindatetime \u003c tostring(datetime() - duration('P30D'))\n)\nRETURN n",
+    "summary": "Entra ID guest (external) user accounts with no sign-in activity in the past 30 days, or that have never signed in. Stale guest accounts retain tenant access despite being unused and are a persistence risk if compromised.",
+    "revision": 1
+  },
+  "43481dea-6c9c-47f0-8a3a-0c012c1a811e": {
+    "text": "MATCH (n:AZUser)\nWHERE n.enabled = true\nAND (\n  // never signed in AND created more than 90+ days\n  (\n    coalesce(n.lastsuccessfulsignindatetime, '') = '' \n    AND n.whencreated \u003c tostring(datetime() - duration('P90D'))\n  )\n\n  // OR not signed-in for more than 90+ days\n  OR n.lastsuccessfulsignindatetime \u003c tostring(datetime() - duration('P90D'))\n)\nRETURN n",
+    "summary": "Enabled Entra ID user accounts with no sign-in activity in 90 days, or that have never signed in. Stale accounts expand the attack surface and may go unmonitored.",
+    "revision": 1
+  },
+  "d263e621-7f1b-4efb-ad25-098fc7d4fb72": {
+    "text": "WITH 180 as inactive_days\nMATCH (n:Computer)\nWHERE n.enabled = true\nAND n.lastlogontimestamp \u003c (datetime().epochseconds - (inactive_days * 86400)) // Replicated value\nAND n.lastlogon \u003c (datetime().epochseconds - (inactive_days * 86400)) // Non-replicated value\nAND n.whencreated \u003c (datetime().epochseconds - (inactive_days * 86400)) // Exclude recently created principals\nAND ANY(type IN n.serviceprincipalnames WHERE \n    toLower(type) CONTAINS 'mssqlservercluster' OR \n    toLower(type) CONTAINS 'mssqlserverclustermgmtapi' OR \n    toLower(type) CONTAINS 'msclustervirtualserver')\nRETURN n\nLIMIT 1000",
+    "summary": null,
+    "revision": 1
+  },
+  "eeed0434-28e3-4d84-9dfb-9108d5997589": {
+    "text": "MATCH (n:Base)\nWHERE n.whencreated > (datetime().epochseconds - (10 * 86400))\nRETURN n\nLIMIT 1000",
+    "summary": null,
+    "revision": 1
+  },
+  "0768e810-1e1e-4319-a216-76d9c2058644": {
+    "text": "WITH 180 as inactive_days\nMATCH (n:Computer)\nWHERE n.enabled = true\nAND n.lastlogontimestamp \u003c (datetime().epochseconds - (inactive_days * 86400)) // Replicated value\nAND n.lastlogon \u003c (datetime().epochseconds - (inactive_days * 86400)) // Non-replicated value\nAND n.whencreated \u003c (datetime().epochseconds - (inactive_days * 86400)) // Exclude recently created principals\nAND NOT n.name STARTS WITH 'AZUREADKERBEROS.' // Removes false positive, Azure KRBTGT\nAND NOT n.name STARTS WITH 'AZUREADSSOACC.' // Removes false positive, Entra Seamless SSO\nRETURN n\nLIMIT 1000",
+    "summary": null,
+    "revision": 1
+  },
+  "71972f3c-b32d-4023-a841-5cc8cc1c1867": {
+    "text": "WITH 180 as inactive_days\nMATCH (n:User)\nWHERE n.enabled = true\nAND n.lastlogontimestamp \u003c (datetime().epochseconds - (inactive_days * 86400)) // Replicated value\nAND n.lastlogon \u003c (datetime().epochseconds - (inactive_days * 86400)) // Non-replicated value\nAND n.whencreated \u003c (datetime().epochseconds - (inactive_days * 86400)) // Exclude recently created principals\nAND NOT n.objectid ENDS WITH '-500' // Removes false positive, built-in Administrator\nRETURN n\nLIMIT 1000",
+    "summary": null,
+    "revision": 1
+  }
+};
+const reviewNotes = {
+  "a334f21a-3d7f-448e-b7ea-1465a3127bce": "Broad default groups can grant access to more people than intended. Check whether each grant has an owner and a documented purpose.",
+  "469dc0f3-71b8-41b0-a03b-b4af7874665d": "This review concerns separation between everyday accounts and critical administration. Validate that administrative boundaries match your tiering policy.",
+  "49db8edc-8421-438f-b97b-23c042959bef": "Certificate services require oversight of enrollment policy and administrative permissions. Confirm that your PKI team reviews exceptions regularly.",
+  "944cecfe-519b-4318-b226-e8520161b454": "Compare delegated responsibilities with the approved access model for critical infrastructure.",
+  "1d9c6ae3-38fc-4089-b5ad-fc3be0fa8eec": "Direct grants can survive role changes. Confirm ownership and expiration dates for exceptions to role-based access.",
+  "6b1fcfb6-b010-41a2-9d31-f9872fe994ff": "Review SMB signing coverage against the approved endpoint baseline. Document compatibility exceptions and their expiry dates.",
+  "7c50f724-c467-4005-8e3f-9a6ce1461db0": "Review local administrator password management coverage. Verify enrollment and rotation health with endpoint management records.",
+  "9b8b9c18-f8c6-4c54-a20f-de0f7a7edbe0": "Check whether permissions granted to a domain-wide group are appropriate for every current and future member.",
+  "e7e9a927-3f34-42c7-b921-d8bcf626011e": "Review legacy delegation exceptions with service owners and document the migration plan.",
+  "018c2b45-e30f-47d8-a751-22419c3d0736": "Compare container permissions with the approved delegation model. Unusual assignments may have valid operational reasons.",
+  "c902d3b4-1a75-4335-acd7-28246dab746d": "Cross-domain access grants need an owner in each domain. Confirm that the business relationship still requires them.",
+  "3f87e0b0-fc06-4986-a94c-e08781253dc8": "Review domain controller authentication policy against current vendor guidance. Confirm effective settings through approved compliance reports.",
+  "2b9fb71e-73ad-4061-a2df-40c7132b044d": "Review delegated managed service account governance. A permissions review alone cannot establish exploitability.",
+  "4c1e0137-5b7f-48d8-bd09-9db7674bca61": "Check that changes to protected account policy follow your privileged change approval process.",
+  "d1779573-7ad5-4a78-a5e5-9dd53a1eb1a1": "Review who is authorized to retrieve managed local administrator passwords. Confirm that approvals are current and retrieval is audited.",
+  "6e9beb8a-ad14-43de-bda1-644d174a5906": "Directory replication permissions should match approved replication and synchronization services. Review exceptions with directory administrators.",
+  "543eb01d-9fa3-4b8f-a936-b46bbfdaa2ae": "Check privileged account protection coverage against the identity team's baseline. Document compatibility exceptions.",
+  "4e8429f9-cba2-41e9-bac6-0c42f96b2c57": "Unresolved identifiers may reflect deleted accounts or missing directory data. Verify the source before removing any permissions.",
+  "3dfd0843-1ff9-4c21-aa67-feae08d109de": "Review administrative operator roles against current job duties and access certifications.",
+  "251fc893-7a6b-4a0a-8650-9d5408d38c3c": "Confirm the approved scope and business owner of each cross-domain trust relationship.",
+  "92aa81d6-b08e-4abb-ae39-ecbe5735a74c": "Review device ownership and local password access as separate responsibilities under your endpoint policy.",
+  "02202726-d86d-46c2-891c-9770c635f76f": "Use Microsoft guidance for CVE-2021-42291 to verify updates and effective policy. A graph snapshot alone cannot confirm patch status.",
+  "dde133d2-b4d2-4de9-a656-905f3bf066f3": "Check whether local group policy grants broader access than the device owner approved.",
+  "268d3d26-5bc2-4820-a6ed-09d20f3d5413": "Review the trust inventory against approved domain relationships and record when each agreement was last renewed.",
+  "19fc5acd-e30a-4038-a5b5-2e0494f93373": "Review branch office credential caching policy and confirm that exceptions have appropriate approval.",
+  "e7f703b3-5dba-4aef-8346-4d589be2c828": "The adminCount flag can remain after a role change. Confirm current responsibilities before drawing conclusions about access.",
+  "e4f2eada-8a89-4ba9-89eb-abbee4efbc7a": "Review cloud role ownership and the approval process for changes to synchronized groups.",
+  "f5f2455e-afdc-4708-9a34-98f539ce52d8": "Check policy scope and permission intent with the GPO owner. Confirm effective settings using a policy results report.",
+  "37854ce4-5ae3-4005-a2a7-40a729b316cf": "Domain controller administration should follow your highest assurance access policy. Confirm that all exceptions are time limited.",
+  "aea7ac64-1f51-407b-b0ee-19fd30075794": "Review cross-domain sign-in policy and approved administrative workflows. Session observations can be incomplete or out of date."
+};
+let activeReport = null;
+// Display reviewed template conditions separately from editable parameters.
+// The keys refer to the bundled SpecterOps GUIDs. No user text defines a template.
+const reportFilters = {
+  fcaa5f: ['AD groups', 'Same starting and ending object ID', 'At least two membership links'],
+  b00566: ['Entra groups', 'Same starting and ending object ID', 'At least two membership links'],
+  c1bb10: [
+    'Azure tenant hierarchy',
+    'Management groups, subscriptions or resource groups',
+    'At least one containment link',
+  ],
+  c561c4: ['Directory objects', 'Distinguished name contains CNF:'],
+  '1d75a2': [
+    'Computers',
+    'Policies linked to an ancestor container',
+    'Case-insensitive name fragment',
+  ],
+  '5b7c14': [
+    'Entra users',
+    'Enabled',
+    'Guest UPN contains #EXT#',
+    'Last successful sign-in before cutoff, or no sign-in and created before cutoff',
+  ],
+  '43481d': [
+    'Entra users',
+    'Enabled',
+    'Last successful sign-in before cutoff, or no sign-in and created before cutoff',
+  ],
+  d263e6: [
+    'Computers',
+    'Enabled',
+    'Both logon timestamps and creation before cutoff',
+    'Cluster service name required',
+  ],
+  eeed04: ['Directory objects', 'Creation date after cutoff'],
+  '0768e8': [
+    'Computers',
+    'Enabled',
+    'Both logon timestamps and creation before cutoff',
+    'Excludes AZUREADKERBEROS. and AZUREADSSOACC. names',
+  ],
+  '71972f': [
+    'Users',
+    'Enabled',
+    'Both logon timestamps and creation before cutoff',
+    'Excludes SIDs ending in -500',
+  ],
+};
+function initialDays(item) {
+  return (
+    item.text.match(/^WITH (\d+) as inactive_days/)?.[1] ||
+    item.text.match(/duration\('P(\d+)D'\)/)?.[1] ||
+    item.text.match(/\((\d+) \* 86400\)/)?.[1] ||
+    ''
+  );
+}
+function adjustedReport(item, days) {
+  const start = initialDays(item);
+  check(
+    start && typeof days === 'string' && /^[1-9]\d{0,4}$/.test(days) && Number(days) <= 36500,
+    'Enter a whole number from 1 to 36500 days.',
+  );
+  return item.text
+    .replace('WITH ' + start + ' as inactive_days', 'WITH ' + days + ' as inactive_days')
+    .replaceAll("'P" + start + "D'", "'P" + days + "D'")
+    .replace('(' + start + ' * 86400)', '(' + days + ' * 86400)')
+    .replaceAll(start + '+ days', days + '+ days');
+}
+function describeReport() {
+  const item = reports[activeReport];
+  const original = initialDays(item),
+    days = $('reportDays').value;
+  const title = favourites.find((row) => row[4] === activeReport)[1];
+  const changed = original && original !== days;
+  $('reportName').textContent = changed
+    ? title.replace(original + ' days', (days || '…') + ' days')
+    : title;
+  $('summary').textContent = changed
+    ? 'Edited from “' + title + '”. The time window applies to every cutoff in this report.'
+    : item.summary;
+}
+$('reportDays').oninput = () => {
+  describeReport();
+  update();
+};
+function needsHost(item) {
+  return item.text.includes('"HOSTNAME/FQDN"');
+}
+function closeReport() {
+  activeReport = null;
+  $('output').hidden = false;
+  $('report').hidden = true;
+  $('builder').hidden = false;
+}
+function openReport(guid, host = '', days) {
+  const [, name, category, platform] = favourites.find((row) => row[4] === guid);
+  const item = reports[guid];
+  $('output').hidden = !item;
+  $('criteria').hidden = !item;
+  if (!item) {
+    activeReport = null;
+    query = '';
+    $('preview').replaceChildren();
+    $('report').hidden = false;
+    $('builder').hidden = true;
+    $('hostField').hidden = true;
+    $('reportName').textContent = name;
+    $('byline').textContent =
+      'Source · queries.specterops.io · ' + platform + ' · ' + category + ' · Catalogue details';
+    $('summary').textContent =
+      reviewNotes[guid] || 'This record contains source metadata only. Library ID · ' + guid;
+    $('reportName').focus({ preventScroll: true });
+    $('report').scrollIntoView({ block: 'start' });
+    return;
+  }
+  activeReport = guid;
+  $('report').hidden = false;
+  $('builder').hidden = true;
+  $('reportName').textContent = name;
+  $('byline').textContent =
+    'Source · queries.specterops.io · ' + platform + ' · Revision ' + item.revision;
+  const fixed = [...reportFilters[guid.slice(0, 6)]];
+  const cap = item.text.match(/LIMIT (\d+)/);
+  if (cap) fixed.push('Limit ' + cap[1]);
+  $('fixedFilters').replaceChildren(...fixed.map((x) => el('span', x)));
+  $('dayField').hidden = !initialDays(item);
+  $('dayLabel').textContent = guid.startsWith('eeed04')
+    ? 'Created in the last'
+    : 'Inactive for more than';
+  $('reportDays').value = days ?? initialDays(item);
+  describeReport();
+  $('hostField').hidden = !needsHost(item);
+  $('host').value = host;
+  update();
+  $(needsHost(item) ? 'host' : 'reportName').focus({ preventScroll: true });
+  $('report').scrollIntoView({ block: 'start' });
+}
+$('host').oninput = update;
+$('back').onclick = () => {
+  closeReport();
+  render();
+  $('kind').focus();
+};
+const totals = { all: favourites.length, inventory: 0, reference: 0, fav: 0 };
+for (const [votes, , , , id] of favourites) {
+  totals[Object.hasOwn(reports, id) ? 'inventory' : 'reference']++;
+  if (votes > 0) totals.fav++;
+}
+for (const opt of $('collection').options) opt.textContent += ' (' + totals[opt.value] + ')';
+let limit = 12,
+  browsing = false;
+function renderPopular() {
+  const search = $('findPopular').value.trim().toLowerCase();
+  const filter = $('collection').value;
+  const box = $('popular');
+  box.replaceChildren();
+  const visible = browsing || !!search;
+  $('browse').textContent = visible ? 'Collapse' : 'Browse';
+  $('more').hidden = true;
+  $('status').textContent = '';
+  if (!visible) return;
+  let other = 0;
+  const items = favourites.filter(([votes, name, cat, platform, id]) => {
+    const match =
+      filter === 'all' ||
+      (filter === 'fav' ? votes > 0 : !!reports[id] === (filter === 'inventory'));
+    const haystack = [name, cat, platform, id].join(' ').toLowerCase();
+    const hit = search.split(/\s+/).every((word) => haystack.includes(word));
+    if (hit && !match) other++;
+    return match && hit;
+  });
+  items.sort((a, b) =>
+    filter === 'fav'
+      ? b[0] - a[0]
+      : Number(!!reports[b[4]]) - Number(!!reports[a[4]]) || a[1].localeCompare(b[1]),
+  );
+  for (const [votes, name, category, platform, guid] of items.slice(0, limit)) {
+    const link = el('button'),
+      label = el('span', name);
+    link.onclick = () => openReport(guid);
+    label.append(
+      el('small', 'Source · queries.specterops.io'),
+      el(
+        'small',
+        (reports[guid] ? 'Load Cypher' : 'Catalogue details') + ' · ' + platform + ' · ' + category,
+      ),
+    );
+    link.append(el('b', votes ? '♥ ' + votes : reports[guid] ? '{}' : 'i'), label);
+    box.append(link);
+  }
+  $('status').textContent = items.length
+    ? 'Showing ' + box.children.length + ' of ' + items.length + ' matches'
+    : 'No matches in this filter.';
+  if (!items.length && other) {
+    const show = el('button', 'Show ' + other + ' under All entries');
+    show.onclick = () => {
+      $('collection').value = 'all';
+      $('collection').onchange();
+    };
+    $('status').append(show);
+  }
+  $('more').hidden = items.length <= limit;
+}
+$('more').onclick = () => {
+  limit += 12;
+  renderPopular();
+};
+$('collection').onchange = () => {
+  limit = 12;
+  browsing = true;
+  renderPopular();
+};
+$('findPopular').oninput = () => {
+  limit = 12;
+  browsing = false;
+  renderPopular();
+};
+$('browse').onclick = () => {
+  browsing = !(browsing || $('findPopular').value.trim());
+  $('findPopular').value = '';
+  limit = 12;
+  renderPopular();
+};
+renderPopular();
+load('User', []);
+
+</script></html>
