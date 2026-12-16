@@ -896,7 +896,7 @@ try {
 <div id="criteria" hidden><small>Fixed report filters</small><div id="fixedFilters"></div>
 <label id="dayField" hidden><span id="dayLabel"></span><input id="reportDays" type="number" min="1" max="36500" step="1" required> days</label></div>
 <label id="hostField" hidden style="margin-top:14px;display:block">Computer name contains <input id="host" placeholder="Hostname or FQDN"></label>
-</div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option></select></label>
+</div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option><option>Paths</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option></select></label>
 <label>Sort <select id="sort"><option value="">Unsorted</option><option>ASC</option><option>DESC</option></select> by name</label>
 <label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="rows"></div><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link" aria-controls="picker" aria-expanded="false">＋ Add relationship</button></div>
 <section id="picker" hidden aria-label="Select an edge">
@@ -2248,6 +2248,23 @@ for (const relation of Object.keys(catalogue.edges).filter((r) => !verified.has(
   edge('out_' + relation, 'with outgoing ' + relation, all, relation, '');
   edge('in_' + relation, 'with incoming ' + relation, all, relation, '', true);
 }
+for (const id of Object.keys(edges)) if (!edges[id].target) edges[id].open = true;
+// Imported relationships are registered on demand, e.g. out_DCSync|GoldenCert>Base
+function ensureEdge(id) {
+  if (typeof id !== 'string' || Object.hasOwn(edges, id)) return;
+  const m = id.match(/^(out|in)_([A-Za-z0-9_|]+)(?:>([A-Za-z]+))?$/);
+  if (!m) return;
+  const rels = m[2].split('|'),
+    target = m[3] || '';
+  if (!rels.every((r) => Object.hasOwn(catalogue.edges, r))) return;
+  if (target && !Object.hasOwn(types, target)) return;
+  const text =
+    'with ' + (m[1] === 'out' ? 'outgoing ' : 'incoming ') +
+    (rels.length > 1 ? 'any of ' + rels.length + ' relationships' : rels[0]) +
+    (target ? ' (' + target + ')' : '');
+  edge(id, text, Object.keys(types).join(' '), m[2], target, m[1] === 'in');
+  edges[id].open = true;
+}
 const available = (k) => Object.keys(edges).filter((id) => edges[id].from.includes(k));
 for (const field of ['domain', 'email', 'operatingsystem']) {
   literalOps['literal' + field] = '=';
@@ -2315,7 +2332,7 @@ function results() {
   return { limit: $('cap').value, sort: $('sort').value, columns: $('columns').value };
 }
 function load(k, r, mode = 'Objects', join = 'AND', out = {}) {
-  if (!validPath(k, r) || !['Objects', 'Count'].includes(mode) || !['AND', 'OR'].includes(join)) {
+  if (!validPath(k, r) || !['Objects', 'Count', 'Paths'].includes(mode) || !['AND', 'OR'].includes(join)) {
     kind.value = currentKind;
     $('note').textContent = 'Unknown type or filter. The current draft was retained.';
     return false;
@@ -2396,8 +2413,8 @@ function render() {
       v.type = time ? 'number' : 'text';
       v.min = 1;
       v.max = 36500;
-      v.required = !(edges[r[0]] && !edges[r[0]].target);
-      v.placeholder = edges[r[0]] && !edges[r[0]].target
+      v.required = !edges[r[0]]?.open;
+      v.placeholder = edges[r[0]]?.open
         ? 'Any object, or a name'
         : literalOps[r[0]]
         ? 'Literal name'
@@ -2565,7 +2582,7 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
       return '(' + f + ' > 0 AND ' + f + ' ' + op + ' ' + cutoff + ')';
     }
     v = String(v ?? '');
-    if (edges[id] && !edges[id].target && !v.trim()) {
+    if (edges[id]?.open && !v.trim()) {
       once(id);
       return '';
     }
@@ -2670,6 +2687,10 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
       : patterns.length
         ? '\nRETURN DISTINCT n'
         : '\nRETURN n');
+  if (mode === 'Paths') {
+    if (patterns.length !== 1) error ||= 'Paths needs exactly one relationship condition.';
+    body = body.replace('MATCH ', 'MATCH p=').replace(/RETURN DISTINCT n$/, 'RETURN p');
+  }
   if (out.columns) {
     if (patterns.length) body = body.replace(/RETURN DISTINCT n$/, 'WITH DISTINCT n\nRETURN n');
     body += '.name' + (out.columns === 'both' ? ', n.objectid' : '');
@@ -2687,6 +2708,7 @@ function snapshot() {
   $('resultOptions').hidden = $('mode').value === 'Count';
   if (!activeReport && !$('resultOptions').hidden) {
     const out = results();
+    if ($('mode').value === 'Paths') out.sort = out.columns = '';
     if ($('cap').validity.badInput) out.limit = 'invalid';
     if (Object.values(out).some(Boolean)) base.results = out;
   }
@@ -2732,7 +2754,7 @@ function compileState(s) {
     const out = s.results;
     check(
       !s.report &&
-        s.mode === 'Objects' &&
+        (s.mode === 'Objects' || (s.mode === 'Paths' && !out?.sort && !out?.columns)) &&
         out &&
         Object.keys(out).length === 3 &&
         ['', 'ASC', 'DESC'].includes(out.sort) &&
@@ -2773,10 +2795,11 @@ function compileState(s) {
   }
   check(typeof s.k === 'string' && Object.hasOwn(types, s.k), 'Unknown object type.');
   check(
-    ['Objects', 'Count'].includes(s.mode) && ['AND', 'OR'].includes(s.join),
+    ['Objects', 'Count', 'Paths'].includes(s.mode) && ['AND', 'OR'].includes(s.join),
     'Invalid result mode or filter join.',
   );
   check(Array.isArray(s.r) && s.r.length <= 200, 'Use an array of up to 200 conditions.');
+  s.r.forEach((row) => ensureEdge(row?.[0]));
   s.r.forEach((row, i) => {
     const msg = 'Condition ' + (i + 1) + '. ';
     check(
@@ -2795,7 +2818,7 @@ function compileState(s) {
         msg + 'Enter a whole number between 1 and 36500.',
       );
     } else if (['text', 'prefix', 'exact'].includes(op)) {
-      const blankOk = edges[row[0]] && !edges[row[0]].target && row[1] === '';
+      const blankOk = edges[row[0]]?.open && row[1] === '';
       check(row.length === 2 && (blankOk || textValue(row[1])), msg + 'Enter a single-line value.');
     } else check(row.length === 1, msg + 'Unexpected extra value.');
   });
@@ -2829,6 +2852,7 @@ function sanitize(raw) {
   if (s.report) return s;
   check(typeof s.k === 'string' && Object.hasOwn(types, s.k), 'Unknown object type.');
   check(Array.isArray(s.r) && s.r.length <= 200, 'Invalid condition list.');
+  s.r.forEach((r) => ensureEdge(r?.[0]));
   const allowed = new Set(filters(s.k));
   const unknown = s.r.filter((r) => !Array.isArray(r) || !allowed.has(r[0]));
   check(
@@ -2925,6 +2949,29 @@ function importInventory(raw) {
     .join('\n')
     .trim()
     .replace(/;$/, '');
+  const direct = source.match(
+    /^MATCH\s+(?:([A-Za-z_]\w*)\s*=\s*)?\(\s*(\w*)\s*:\s*(\w+)\s*\)\s*(<?)-\[\s*:\s*([\w\s|:]+?)\s*\]-(>?)\s*\(\s*\w*(?:\s*:\s*(\w+))?\s*\)\s*RETURN\s+(?:DISTINCT\s+)?(\w+)(?:\s+LIMIT\s+(\d+))?$/i,
+  );
+  if (direct) {
+    const [, path, start, k, left, list, right, target, returned, limit] = direct;
+    const rels = list.split('|').map((r) => r.trim().replace(/^:/, ''));
+    check(!left !== !right, 'The relationship needs one direction.');
+    check(Object.hasOwn(types, k) && (!target || Object.hasOwn(types, target)), 'Unknown object label.');
+    const unknown = rels.filter((r) => !Object.hasOwn(catalogue.edges, r));
+    check(!unknown.length, 'Unknown relationship: ' + unknown.join(', '));
+    check(returned === (path || start), 'Return either the path or the first object.');
+    const id = (right ? 'out_' : 'in_') + rels.join('|') + (target ? '>' + target : '');
+    ensureEdge(id);
+    return restore({
+      version,
+      at: timestamp(),
+      k,
+      mode: path ? 'Paths' : 'Objects',
+      join: 'AND',
+      r: [[id, '']],
+      ...(limit ? { results: { limit, sort: '', columns: '' } } : {}),
+    });
+  }
   const unsupported =
     'Unsupported syntax. Use one labelled MATCH, optional property filters, RETURN, optional ORDER BY name and LIMIT. For complex builder queries include the state line. No changes were made.';
   const tokens = [];
