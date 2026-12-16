@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>querykit_0.2.1 - Visual Query Builder for BloodHound</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>querykit_0.3.2 - Visual Query Builder for BloodHound</title>
 <style>
 * {
   box-sizing: border-box;
@@ -695,6 +695,153 @@ pre,
     flex: 1;
   }
 }
+#reader {
+  width: min(850px, 95vw);
+  max-height: 88dvh;
+}
+#reader form {
+  float: right;
+  margin-bottom: 12px;
+}
+#reader p {
+  clear: both;
+}
+#readText {
+  background: #14252e;
+  color: #eef8fc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  border-radius: 10px;
+  padding: 16px;
+}
+#viewText {
+  margin-top: 10px;
+}
+#catalog {
+  width: min(850px, 96vw);
+  max-height: 94dvh;
+  padding: 22px;
+}
+#catalog h2 {
+  margin: 0;
+}
+#catalog .row {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+#catalog [aria-pressed='true'] {
+  background: #087565;
+  color: white;
+}
+#catalog #lookup {
+  margin: 0 0 10px;
+}
+.catalogFilters select {
+  flex: 1;
+  font-size: 14px;
+}
+#catalogCount {
+  font-size: 14px;
+}
+#entries {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.catalogCard {
+  border: 1px solid #87999a66;
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalogCard[open],
+.catalogCard:hover {
+  border-color: #27a98c;
+}
+.catalogCard summary {
+  padding: 14px;
+  cursor: pointer;
+}
+.catalogCard summary code {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.catalogTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.catalogBadge {
+  background: #84939821;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.catalogBadge.supported {
+  background: #dcf6ec;
+  color: #066654;
+}
+.catalogBadge.traversable {
+  background: #efeafd;
+  color: #5a3f96;
+}
+.black .catalogBadge.supported {
+  background: #173830;
+  color: #83ebc7;
+}
+.black .catalogBadge.traversable {
+  background: #35244f;
+  color: #dcc2ff;
+}
+.catalogBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 14px 15px;
+}
+.catalogBody p {
+  font-size: 14px;
+}
+.catalogBody details summary {
+  padding: 6px 0;
+}
+.catalogBody button,
+.catalogBody select {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.catalogBody code {
+  font-size: 12px;
+}
+@media (max-width: 650px) {
+  #catalog {
+    padding: 12px;
+  }
+  #entries {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 42dvh;
+  }
+  .catalogFilters select {
+    flex-basis: 44%;
+  }
+  #catalog .row {
+    gap: 5px;
+  }
+  #catalog select {
+    padding: 9px 5px;
+  }
+}
+#picker {border:1px solid #82979866;border-radius:12px;padding:14px;margin:12px 0}
+#picker input,#picker select{width:100%;margin:8px 0 0}
+#edgeDetails:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px;margin-top:14px;overflow-wrap:anywhere}
+#edgeDetails code{white-space:normal}
 
 </style>
 <script>
@@ -727,13 +874,22 @@ try {
 } catch {}
 
 </script>
-<header><nav><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#007668"/><path d="M10 18L25 9M10 18L25 27" stroke="white" stroke-width="2"/><g fill="white"><circle cx="10" cy="18" r="4"/><circle cx="25" cy="9" r="3.5"/><circle cx="25" cy="27" r="3.5"/></g></svg><strong>querykit_0.2.1 - Visual Query Builder for BloodHound</strong><span class="grow"></span><button id="theme" aria-label="Black mode"></button><button aria-label="Saved queries" id="saved">Saved queries</button></nav></header>
+<header><nav><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#007668"/><path d="M10 18L25 9M10 18L25 27" stroke="white" stroke-width="2"/><g fill="white"><circle cx="10" cy="18" r="4"/><circle cx="25" cy="9" r="3.5"/><circle cx="25" cy="27" r="3.5"/></g></svg><strong>querykit_0.3.2 - Visual Query Builder for BloodHound</strong><span class="grow"></span><button id="theme" aria-label="Black mode"></button><button aria-label="Saved queries" id="saved">Saved queries</button></nav></header>
 <main><div class="row"><h1 class="grow">Query builder</h1><button id="importQuery">Load query</button><button class="plain" id="undo" disabled>Undo</button><button class="plain" id="reset">↺ &nbsp; Reset</button></div><p>Run sends only Cypher. Report copies include editable values. On disk, browser storage may depend on the file path. Export saves before moving or replacing the file. <span id="lifetime"></span></p>
 <div class="row" style="margin-top:18px"><button id="nodes">Node explorer</button><button id="edges">Edge explorer</button></div>
-<dialog id="catalog"><form method="dialog"><button style="float:right">Close</button></form><h2 id="title"></h2>
+<dialog id="catalog" aria-labelledby="title">
+<div class="row"><h2 class="grow" id="title"></h2><form method="dialog"><button>Close</button></form></div>
+<div class="row"><button id="nodeTab">Nodes</button><button id="edgeTab">Edges</button></div>
+<input type="search" id="lookup" aria-label="Search catalogue" placeholder="Search catalogue">
+<div class="row catalogFilters">
 <select id="category" aria-label="Environment"></select>
-<input type="search" id="lookup" aria-label="Search catalogue" placeholder="Search by name or label">
-<div id="entries"></div><a href="https://bloodhound.specterops.io/_llms/blood-hound.txt">SpecterOps documentation index ↗</a><p>Inventory subset · Availability varies by collector and BloodHound version.</p></dialog>
+<select id="traversal" aria-label="Classification"><option value="">All classifications</option><option>Traversable</option><option>Non-traversable</option></select>
+<select id="support" aria-label="Availability"><option value="">All entries</option><option>Builder supported</option></select>
+<button id="clearCatalog">Clear</button></div>
+<p id="catalogCount" role="status"></p>
+<div id="entries"></div>
+<small id="catalogInfo"></small>
+</dialog>
 <section class="panel"><div class="pad" id="report" hidden>
 <div class="row"><small class="grow" id="byline"></small><button id="back">Back to builder</button></div>
 <h2 id="reportName" tabindex="-1" style="margin-top:16px"></h2><p id="summary"></p>
@@ -742,13 +898,18 @@ try {
 <label id="hostField" hidden style="margin-top:14px;display:block">Computer name contains <input id="host" placeholder="Hostname or FQDN"></label>
 </div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option></select></label>
 <label>Sort <select id="sort"><option value="">Unsorted</option><option>ASC</option><option>DESC</option></select> by name</label>
-<label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="rows"></div><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link">＋ Add relationship</button></div><p class="note" id="note"></p></div>
+<label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="rows"></div><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link" aria-controls="picker" aria-expanded="false">＋ Add relationship</button></div>
+<section id="picker" hidden aria-label="Select an edge">
+<div class="row"><b class="grow">Choose a relationship</b><button id="dismissEdge">Close</button></div>
+<input type="search" id="edgeSearch" aria-label="Find an edge" placeholder="Search by name or environment">
+<select id="edgeChoice" aria-label="Select edge"></select>
+<div id="edgeDetails" aria-live="polite"></div></section><p class="note" id="note"></p></div>
 <div class="dark" id="output"><div class="row"><span class="tag grow">CYPHER</span><button id="save">Save</button><button id="copy">Copy query</button><button id="run">Run in BloodHound ↗</button></div><button hidden id="destination"></button><label id="copyOptions"><input type="checkbox" id="includeState" checked> Include editable filter values in copied query</label><pre id="preview"></pre></div></section>
 <div class="row sectionHead"><h2 class="grow">Quick starts</h2><input id="search" type="search" aria-label="Search quick starts" placeholder="Search quick starts…"></div><p hidden id="empty">No matching templates. Try users, computers or groups.</p><div class="grid" id="cards"></div>
 <section id="community"><h2>SpecterOps query library</h2>
-<p>Source · <a href="https://queries.specterops.io/" target="_blank" rel="noopener noreferrer">queries.specterops.io ↗</a></p><p>Select a query to load its Cypher below the builder heading. Choose All entries to also search catalogue records without Cypher.</p>
+<p>Source · <a href="https://queries.specterops.io/" target="_blank" rel="noopener noreferrer">queries.specterops.io ↗</a></p><p>Search all 258 records. The 11 cards marked Load Cypher open a query. The remaining 247 show catalogue details.</p>
 <div class="row" style="margin-top:14px"><input class="grow" id="findPopular" type="search" aria-label="Search library" placeholder="Search SpecterOps…">
-<select id="collection" aria-label="Library filter"><option value="all">All entries</option><option value="inventory" selected>Loads Cypher</option><option value="fav">Community favourites</option><option value="reference">No Cypher included</option></select>
+<select id="collection" aria-label="Library filter"><option value="all" selected>All entries</option><option value="inventory">Loads Cypher</option><option value="fav">Community favourites</option><option value="reference">Catalogue details</option></select>
 <button id="browse">Browse</button></div>
 <p id="status" role="status" style="margin-top:12px"></p>
 <div class="grid" id="popular"></div><button id="more" hidden>Show more</button></section>
@@ -774,6 +935,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </pre></details></footer></main>
+<dialog id="reader" aria-labelledby="readTitle"><form method="dialog"><button>Back to import</button></form>
+<h2 id="readTitle">Read-only text</h2><p>This is the text you supplied. It has not been validated or run. Your builder draft is unchanged.</p>
+<pre id="readText" tabindex="0"></pre></dialog>
 <dialog id="modal"><form method="dialog"><button style="float:right">Close</button></form><h2 id="heading"></h2><div id="content"></div></dialog>
 <script>
 const $ = (id) => document.getElementById(id),
@@ -811,6 +975,1090 @@ for (let [id, d] of [
   ['copy', 'M9 9H21V21H9ZM15 6V3H3V15H6'],
 ])
   $(id).insertAdjacentHTML('afterbegin', icon(d));
+// The offline catalogue describes the documentation. Its entries also feed the builder.
+const catalogue = {
+  "edges": {
+    "ADCSESC1": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc1"
+    },
+    "ADCSESC10a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc10a"
+    },
+    "ADCSESC10b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc10b"
+    },
+    "ADCSESC13": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc13"
+    },
+    "ADCSESC16": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc16"
+    },
+    "ADCSESC3": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc3"
+    },
+    "ADCSESC4": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc4"
+    },
+    "ADCSESC6a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc6a"
+    },
+    "ADCSESC6b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc6b"
+    },
+    "ADCSESC9a": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc9a"
+    },
+    "ADCSESC9b": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/adcs-esc9b"
+    },
+    "AZAddMembers": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-members"
+    },
+    "AZAddOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-owner"
+    },
+    "AZAddSecret": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-add-secret"
+    },
+    "AZAppAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-app-admin"
+    },
+    "AZAutomationContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-automation-contributor"
+    },
+    "AZAvereContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-avere-contributor"
+    },
+    "AZCloudAppAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-cloud-app-admin"
+    },
+    "AZContains": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-contains"
+    },
+    "AZContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-contributor"
+    },
+    "AZExecuteCommand": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-execute-command"
+    },
+    "AZGetCertificates": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-certificates"
+    },
+    "AZGetKeys": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-keys"
+    },
+    "AZGetSecrets": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-get-secrets"
+    },
+    "AZGlobalAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-global-admin"
+    },
+    "AZHasRole": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-has-role"
+    },
+    "AZKeyVaultContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-key-vault-contributor"
+    },
+    "AZLogicAppContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-logic-app-contributor"
+    },
+    "AZMGAddMember": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-member"
+    },
+    "AZMGAddOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-owner"
+    },
+    "AZMGAddSecret": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-add-secret"
+    },
+    "AZMGAppRoleAssignment_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-app-role-assignment-readwrite-all"
+    },
+    "AZMGApplication_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-application-readwrite-all"
+    },
+    "AZMGDirectory_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-directory-readwrite-all"
+    },
+    "AZMGGrantAppRoles": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-grant-app-roles"
+    },
+    "AZMGGrantRole": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-grant-role"
+    },
+    "AZMGGroupMember_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-group-member-readwrite-all"
+    },
+    "AZMGGroup_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-group-readwrite-all"
+    },
+    "AZMGRoleManagement_ReadWrite_Directory": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-role-management-readwrite-directory"
+    },
+    "AZMGServicePrincipalEndpoint_ReadWrite_All": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-mg-service-principal-endpoint-readwrite-all"
+    },
+    "AZManagedIdentity": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-managed-identity"
+    },
+    "AZMemberOf": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-member-of"
+    },
+    "AZNodeResourceGroup": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-node-resource-group"
+    },
+    "AZOwner": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-owner"
+    },
+    "AZOwns": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-owns"
+    },
+    "AZPrivilegedAuthAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-privileged-auth-admin"
+    },
+    "AZPrivilegedRoleAdmin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-privileged-role-admin"
+    },
+    "AZResetPassword": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-reset-password"
+    },
+    "AZRunsAs": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-runs-as"
+    },
+    "AZUserAccessAdministrator": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-user-access-administrator"
+    },
+    "AZVMAdminLogin": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-vm-admin-login"
+    },
+    "AZVMContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-vm-contributor"
+    },
+    "AZWebsiteContributor": {
+      "env": [
+        "Azure"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/az-website-contributor"
+    },
+    "AbuseTGTDelegation": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/abuse-tgt-delegation"
+    },
+    "AddAllowedToAct": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-allowed-to-act"
+    },
+    "AddKeyCredentialLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-key-credential-link"
+    },
+    "AddMember": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-member"
+    },
+    "AddSelf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/add-self"
+    },
+    "AdminTo": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/admin-to"
+    },
+    "AllExtendedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/all-extended-rights"
+    },
+    "AllowedToAct": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/allowed-to-act"
+    },
+    "AllowedToDelegate": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/allowed-to-delegate"
+    },
+    "CanPSRemote": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/can-ps-remote"
+    },
+    "CanRDP": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/can-rdp"
+    },
+    "ClaimSpecialIdentity": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/claim-special-identity"
+    },
+    "CoerceAndRelayNTLMToADCS": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-adcs"
+    },
+    "CoerceAndRelayNTLMToADCSRPC": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-adcs-rpc"
+    },
+    "CoerceAndRelayNTLMToLDAP": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-ldap"
+    },
+    "CoerceAndRelayNTLMToLDAPS": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-ldaps"
+    },
+    "CoerceAndRelayNTLMToSMB": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-and-relay-ntlm-to-smb"
+    },
+    "CoerceToTGT": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/coerce-to-tgt"
+    },
+    "Contains": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/contains"
+    },
+    "CrossForestTrust": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/cross-forest-trust"
+    },
+    "DCFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dc-for"
+    },
+    "DCSync": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dc-sync"
+    },
+    "DelegatedEnrollmentAgent": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/delegated-enrollment-agent"
+    },
+    "DumpSMSAPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/dump-smsa-password"
+    },
+    "Enroll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enroll"
+    },
+    "EnrollOnBehalfOf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enroll-on-behalf-of"
+    },
+    "EnterpriseCAFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/enterprise-ca-for"
+    },
+    "ExecuteDCOM": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/execute-dcom"
+    },
+    "ExtendedByPolicy": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/extended-by-policy"
+    },
+    "ForceChangePassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/force-change-password"
+    },
+    "GPLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/gp-link"
+    },
+    "GenericAll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/generic-all"
+    },
+    "GenericWrite": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/generic-write"
+    },
+    "GetChanges": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes"
+    },
+    "GetChangesAll": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes-all"
+    },
+    "GetChangesInFilteredSet": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/get-changes-in-filtered-set"
+    },
+    "GoldenCert": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/golden-cert"
+    },
+    "HasSIDHistory": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-sid-history"
+    },
+    "HasSession": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-session"
+    },
+    "HasTrustKeys": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/has-trust-keys"
+    },
+    "HostsCAService": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/hosts-ca-service"
+    },
+    "IssuedSignedBy": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/issued-signed-by"
+    },
+    "LocalToComputer": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/local-to-computer"
+    },
+    "ManageCA": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/manage-ca"
+    },
+    "ManageCertificates": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/manage-certificates"
+    },
+    "MemberOf": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of"
+    },
+    "MemberOfLocalGroup": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of-local-group"
+    },
+    "MemberOfZone": {
+      "env": [
+        "Enterprise"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/member-of-zone"
+    },
+    "NTAuthStoreFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/nt-auth-store-for"
+    },
+    "OIDGroupLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/oid-group-link"
+    },
+    "Owns": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns"
+    },
+    "OwnsLimitedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns-limited-rights"
+    },
+    "OwnsRaw": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/owns-raw"
+    },
+    "ProtectAdminGroups": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/protect-admin-groups"
+    },
+    "PublishedTo": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/published-to"
+    },
+    "ReadGMSAPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/read-gmsa-password"
+    },
+    "ReadLAPSPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/read-laps-password"
+    },
+    "RemoteInteractiveLogonRight": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/remote-interactive-logon-right"
+    },
+    "RootCAFor": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/root-ca-for"
+    },
+    "SameForestTrust": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/same-forest-trust"
+    },
+    "ServerIs": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/server-is"
+    },
+    "SpoofSIDHistory": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/spoof-sid-history"
+    },
+    "SyncLAPSPassword": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/sync-laps-password"
+    },
+    "SyncedToADUser": {
+      "env": [
+        "Azure",
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/synced-to-ad-user"
+    },
+    "SyncedToEntraUser": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/synced-to-entra-user"
+    },
+    "TrustedForNTAuth": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/trusted-for-nt-auth"
+    },
+    "WriteAccountRestrictions": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-account-restrictions"
+    },
+    "WriteAltSecurityIdentities": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-alt-security-identities"
+    },
+    "WriteDacl": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-dacl"
+    },
+    "WriteGPLink": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-gp-link"
+    },
+    "WriteOwner": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner"
+    },
+    "WriteOwnerLimitedRights": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner-limited-rights"
+    },
+    "WriteOwnerRaw": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-owner-raw"
+    },
+    "WritePKIEnrollmentFlag": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-pki-enrollment-flag"
+    },
+    "WritePKINameFlag": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": false,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-pki-name-flag"
+    },
+    "WritePublicInformation": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-public-information"
+    },
+    "WriteSPN": {
+      "env": [
+        "Active Directory"
+      ],
+      "traversable": true,
+      "url": "https://bloodhound.specterops.io/resources/edges/write-spn"
+    }
+  },
+  "nodes": {
+    "ADLocalGroup": {
+      "description": "The ADLocalGroup node represents a local group on a domain computer in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/ad-local-group"
+    },
+    "AIACA": {
+      "description": "Certification authority listed in the authority information access store.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/aiaca"
+    },
+    "AZApp": {
+      "description": "The AZApp node represents an application registration in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-app"
+    },
+    "AZAutomationAccount": {
+      "description": "The AZAutomationAccount node represents an Azure Automation account in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-automation-account"
+    },
+    "AZBase": {
+      "description": "The AZBase node represents the basis for all other Microsoft Entra ID or Azure Resource Manager nodes.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-base"
+    },
+    "AZContainerRegistry": {
+      "description": "The AZContainerRegistry node represents an Azure Container Registry in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-container-registry"
+    },
+    "AZDevice": {
+      "description": "The AZDevice node represents a device identity in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-device"
+    },
+    "AZFederatedIdentityCredential": {
+      "description": "The AZFederatedIdentityCredential node represents a Federated Identity Credential configured on an application registration in Microsoft Entra ID, which allows an external identity provider to authenticate as the application without a password or certificate.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-federated-identity-credential"
+    },
+    "AZFunctionApp": {
+      "description": "The AZFunctionApp node represents an Azure Function App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-function-app"
+    },
+    "AZGroup": {
+      "description": "The AZGroup node represents a group in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-group"
+    },
+    "AZKeyVault": {
+      "description": "The AZKeyVault node represents an Azure Key Vault in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-key-vault"
+    },
+    "AZLogicApp": {
+      "description": "The AZLogicApp node represents an Azure Logic App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-logic-app"
+    },
+    "AZManagedCluster": {
+      "description": "The AZManagedCluster node represents an Azure Kubernetes Service managed cluster in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-managed-cluster"
+    },
+    "AZManagementGroup": {
+      "description": "The AZManagementGroup node represents an Azure management group in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-management-group"
+    },
+    "AZResourceGroup": {
+      "description": "The AZResourceGroup node represents an Azure resource group in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-resource-group"
+    },
+    "AZRole": {
+      "description": "The AZRole node represents a directory role in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-role"
+    },
+    "AZServicePrincipal": {
+      "description": "The AZServicePrincipal node represents a service principal in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-service-principal"
+    },
+    "AZSubscription": {
+      "description": "The AZSubscription node represents an Azure subscription in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-subscription"
+    },
+    "AZTenant": {
+      "description": "The AZTenant node represents a Microsoft Entra tenant.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-tenant"
+    },
+    "AZUser": {
+      "description": "The AZUser node represents a user account in Microsoft Entra ID.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-user"
+    },
+    "AZVM": {
+      "description": "The AZVM node represents an Azure virtual machine in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-vm"
+    },
+    "AZVMScaleSet": {
+      "description": "The AZVMScaleSet node represents an Azure Virtual Machine Scale Set in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-vm-scale-set"
+    },
+    "AZWebApp": {
+      "description": "The AZWebApp node represents an Azure Web App in Azure Resource Manager.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/az-web-app"
+    },
+    "Base": {
+      "description": "Shared label on Active Directory objects.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/base"
+    },
+    "CertTemplate": {
+      "description": "A template describing certificate settings.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/cert-template"
+    },
+    "Computer": {
+      "description": "The Computer node represents a computer in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/computer"
+    },
+    "Container": {
+      "description": "The Container node represents a container in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/container"
+    },
+    "Domain": {
+      "description": "The Domain node represents a domain in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/domain"
+    },
+    "EnterpriseCA": {
+      "description": "A certificate authority integrated with Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/enterprise-ca"
+    },
+    "GPO": {
+      "description": "The GPO node represents a Group Policy Object in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/gpo"
+    },
+    "Group": {
+      "description": "The Group node represents a group in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/group"
+    },
+    "IssuancePolicy": {
+      "description": "A policy associated with certificate issuance.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/issuance-policy"
+    },
+    "Meta": {
+      "description": "Nodes generated and used by analysis",
+      "url": "https://bloodhound.specterops.io/resources/nodes/meta"
+    },
+    "NTAuthStore": {
+      "description": "Directory store of certification authorities trusted for authentication.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/nt-auth-store"
+    },
+    "OU": {
+      "description": "The OU node represents an organizational unit in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/ou"
+    },
+    "RootCA": {
+      "description": "A root certification authority.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/root-ca"
+    },
+    "Site": {
+      "description": "An Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site"
+    },
+    "SiteServer": {
+      "description": "A server associated with an Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site-server"
+    },
+    "SiteSubnet": {
+      "description": "A subnet associated with an Active Directory site.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/site-subnet"
+    },
+    "User": {
+      "description": "The User node represents a user account in Active Directory.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/user"
+    },
+    "Zone": {
+      "description": "Synthetic nodes that represent privilege zones in BloodHound Enterprise graph data.",
+      "url": "https://bloodhound.specterops.io/resources/nodes/zone"
+    }
+  },
+  "source": "https://bloodhound.specterops.io/resources/edges/traversable-edges",
+  "version": "0.3"
+};
 const types = {
   Computer: 'Computers',
   User: 'Users',
@@ -872,11 +2120,29 @@ Object.assign(types, {
   AZManagedCluster: 'Managed clusters',
   AZKeyVault: 'Key vaults',
 });
+Object.assign(types, {
+  ADLocalGroup: 'Local groups',
+  AZBase: 'Azure base objects',
+  AZRole: 'Entra roles',
+  AZFederatedIdentityCredential: 'Federated identity credentials',
+  Base: 'Directory base objects',
+  Meta: 'Analysis metadata',
+  Zone: 'Privilege zones',
+  Site: 'Sites',
+  SiteServer: 'Site servers',
+  SiteSubnet: 'Site subnets',
+});
 // Preserve plain Cypher's literal, case-sensitive name operations on import.
-const literalOps = { literalName: '=', literalPart: 'CONTAINS', literalStart: 'STARTS WITH' };
+const literalOps = {
+  literalName: '=',
+  literalPart: 'CONTAINS',
+  literalEnd: 'ENDS WITH',
+  literalStart: 'STARTS WITH',
+};
 const defs = {
   literalName: ['name equals (case-sensitive)', 'name', 'exact'],
   literalPart: ['name contains (case-sensitive)', 'name', 'text'],
+  literalEnd: ['name ends with (case-sensitive)', 'name', 'text'],
   literalStart: ['name starts with (case-sensitive)', 'name', 'prefix'],
   old: ['with last logon more than', 'lastlogontimestamp', '<'],
   recent: ['with a logon in the last', 'lastlogontimestamp', '>='],
@@ -951,6 +2217,37 @@ edge(
   'CertTemplate',
   true,
 );
+// Inventory relationships verified against the SpecterOps edge definitions.
+// Reverse views change which object is returned, never the stored edge direction.
+function certificatePair(relation, from, to, forward, reverse) {
+  const id = relation + '_' + from + '_' + to;
+  edge(id, forward, from, relation, to);
+  edge(id + '_reverse', reverse, to, relation, from, true);
+}
+certificatePair('ExtendedByPolicy', 'CertTemplate', 'IssuancePolicy',
+  'including issuance policy', 'included in certificate template');
+certificatePair('HostsCAService', 'Computer', 'EnterpriseCA',
+  'hosting enterprise CA', 'hosted on computer');
+certificatePair('RootCAFor', 'RootCA', 'Domain',
+  'trusted as a root by domain', 'trusting root CA');
+certificatePair('NTAuthStoreFor', 'NTAuthStore', 'Domain',
+  'serving domain', 'using NTAuth store');
+certificatePair('TrustedForNTAuth', 'EnterpriseCA', 'NTAuthStore',
+  'listed in NTAuth store', 'listing enterprise CA');
+const caLabels = { AIACA: 'AIA CA', EnterpriseCA: 'enterprise CA', RootCA: 'root CA' };
+for (const from of ['AIACA', 'EnterpriseCA']) {
+  for (const to of Object.keys(caLabels)) {
+    certificatePair('IssuedSignedBy', from, to,
+      'signed by ' + caLabels[to], 'signing certificate of ' + caLabels[from]);
+  }
+}
+// Every other catalogued edge: either direction, with any object at the far end.
+const verified = new Set(Object.values(edges).map((e) => e.relation));
+for (const relation of Object.keys(catalogue.edges).filter((r) => !verified.has(r))) {
+  const all = Object.keys(types).join(' ');
+  edge('out_' + relation, 'with outgoing ' + relation, all, relation, '');
+  edge('in_' + relation, 'with incoming ' + relation, all, relation, '', true);
+}
 const available = (k) => Object.keys(edges).filter((id) => edges[id].from.includes(k));
 for (const field of ['domain', 'email', 'operatingsystem']) {
   literalOps['literal' + field] = '=';
@@ -1051,7 +2348,7 @@ function render() {
   }
   $('date60').hidden = kind.value !== 'Computer' || rules.some((r) => r[0] === 'created');
 
-  $('link').hidden = !available(kind.value).length;
+  togglePicker(false);
   $('rows').replaceChildren();
   rules.forEach((r, j) => {
     let line = el('div'),
@@ -1099,8 +2396,10 @@ function render() {
       v.type = time ? 'number' : 'text';
       v.min = 1;
       v.max = 36500;
-      v.required = true;
-      v.placeholder = literalOps[r[0]]
+      v.required = !(edges[r[0]] && !edges[r[0]].target);
+      v.placeholder = edges[r[0]] && !edges[r[0]].target
+        ? 'Any object, or a name'
+        : literalOps[r[0]]
         ? 'Literal name'
         : op === 'exact'
           ? 'Exact value or pattern'
@@ -1205,7 +2504,7 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
       let { target, reverse, relation } = edges[id],
         alias = 'related' + j;
       let arrow = reverse ? '<-[:' + relation + ']-' : '-[:' + relation + ']->';
-      patterns.push('(n:' + kindId + ')' + arrow + '(' + alias + ':' + target + ')');
+      patterns.push('(n:' + kindId + ')' + arrow + '(' + alias + (target ? ':' + target : '') + ')');
       f = alias + '.name';
       notes.add(
         'Each relationship matches one direct edge. Use Finance* to include domain suffixes across domains.',
@@ -1266,6 +2565,10 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
       return '(' + f + ' > 0 AND ' + f + ' ' + op + ' ' + cutoff + ')';
     }
     v = String(v ?? '');
+    if (edges[id] && !edges[id].target && !v.trim()) {
+      once(id);
+      return '';
+    }
     if (!v.trim())
       error ||= edges[id]
         ? 'Enter a name or pattern for the relationship.'
@@ -1282,10 +2585,13 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
               ? x === y
               : key === 'literalStart'
                 ? x.startsWith(y)
-                : x.includes(y);
+                : key === 'literalEnd'
+                  ? x.endsWith(y)
+                  : x.includes(y);
           if (
             (id === 'literalName' && !fits(v, other, val)) ||
             (other === 'literalName' && !fits(val, id, v)) ||
+            (id === 'literalEnd' && other === id && !v.endsWith(val) && !val.endsWith(v)) ||
             (id === 'literalStart' && other === id && !v.startsWith(val) && !val.startsWith(v))
           )
             error ||=
@@ -1352,7 +2658,7 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
   const note =
     [...notes].join(' ') || 'Results depend on the directory properties collected in BloodHound.';
   const properties = conditions.filter((_, i) => !edges[rules[i][0]]);
-  conditions = conditions.filter((_, i) => edges[rules[i][0]]);
+  conditions = conditions.filter((c, i) => c && edges[rules[i][0]]);
   if (properties.length)
     conditions.push(any ? '(' + properties.join(' OR ') + ')' : properties.join('\n  AND '));
   let body =
@@ -1489,7 +2795,8 @@ function compileState(s) {
         msg + 'Enter a whole number between 1 and 36500.',
       );
     } else if (['text', 'prefix', 'exact'].includes(op)) {
-      check(row.length === 2 && textValue(row[1]), msg + 'Enter a single-line value.');
+      const blankOk = edges[row[0]] && !edges[row[0]].target && row[1] === '';
+      check(row.length === 2 && (blankOk || textValue(row[1])), msg + 'Enter a single-line value.');
     } else check(row.length === 1, msg + 'Unexpected extra value.');
   });
   const result = compileBuilder(s, s.at);
@@ -1659,16 +2966,18 @@ function importInventory(raw) {
   let join;
   function condition() {
     const grouped = take('(');
+    const negate = take('NOT');
     check(identifier() === variable, unsupported);
     expect('.');
     const field = identifier();
+    check(!negate || field === 'enabled', unsupported);
     if (field === 'enabled') {
-      expect('=');
-      if (take('TRUE')) rows.push(['on']);
-      else {
+      let enabled = true;
+      if (take('=') && !take('TRUE')) {
         expect('FALSE');
-        rows.push(['off']);
+        enabled = false;
       }
+      rows.push([enabled !== negate ? 'on' : 'off']);
     } else if (['domain', 'email', 'operatingsystem'].includes(field)) {
       expect('=');
       const str = tokens[i++];
@@ -1679,9 +2988,12 @@ function importInventory(raw) {
       if (take('=')) id = 'literalName';
       else if (take('CONTAINS')) id = 'literalPart';
       else {
-        expect('STARTS');
+        if (take('ENDS')) id = 'literalEnd';
+        else {
+          expect('STARTS');
+          id = 'literalStart';
+        }
         expect('WITH');
-        id = 'literalStart';
       }
       const str = tokens[i++];
       check(str && /^['"]/.test(str), 'Enter a quoted name.');
@@ -1722,14 +3034,20 @@ function importInventory(raw) {
   expect('RETURN');
   if (take('COUNT')) {
     expect('(');
-    take('DISTINCT');
-    check(identifier() === variable, unsupported);
+    const distinct = take('DISTINCT');
+    if (distinct || !take('*')) check(identifier() === variable, unsupported);
     expect(')');
     if (take('AS')) identifier();
     check(i === tokens.length, unsupported);
     return restore({ version, at: timestamp(), k, mode: 'Count', join: join || 'AND', r: rows });
   }
+  // A single node MATCH already returns unique objects. A distinct projection is different.
+  const distinctObject = take('DISTINCT');
   check(identifier() === variable, unsupported);
+  check(
+    !distinctObject || tokens[i] !== '.',
+    'DISTINCT columns cannot be preserved by this builder.',
+  );
   const out = { columns: '', limit: '', sort: '' };
   if (take('.')) {
     check(identifier() === 'name', unsupported);
@@ -1805,6 +3123,20 @@ $('importQuery').onclick = () => {
     file = el('input'),
     apply = el('button', 'Load and edit'),
     error = el('p');
+  const view = el('button', 'View text');
+  view.id = 'viewText';
+  // This viewer never supplies text to the builder, clipboard, storage or server.
+  const showText = () => {
+    if (!area.value.trim()) {
+      error.textContent = 'Paste text or select a file first.';
+      return;
+    }
+    const reader = $('reader');
+    $('readText').textContent = area.value;
+    reader.showModal();
+    reader.scrollTop = 0;
+  };
+  view.onclick = showText;
   area.id = 'paste';
   area.rows = 7;
   area.ariaLabel = 'Paste Cypher or a QueryKit copy';
@@ -1821,32 +3153,33 @@ $('importQuery').onclick = () => {
     el('code', area.placeholder),
     el(
       'p',
-      'Paste a QueryKit copy, an original bundled inventory report, or a single labelled MATCH returning its object. Plain filters support enabled = true or false, literal name comparisons (=, CONTAINS, STARTS WITH), and relative creation dates in days. Also supported are exact domain, email or operatingsystem comparisons, ORDER BY name and LIMIT. Use only AND or only OR.',
+      'Paste a QueryKit copy, an original bundled inventory report, or a single labelled MATCH returning its object. Plain filters support enabled = true or false, literal name comparisons (=, CONTAINS, STARTS WITH, ENDS WITH), and relative creation dates in days. Also supported are exact domain, email or operatingsystem comparisons, ORDER BY name, LIMIT, RETURN DISTINCT of a single object, and COUNT(*). Use only AND or only OR.',
     ),
   );
   box.append(
     el(
       'p',
-      'Paste Cypher or choose a text file. Loading restores controls without running the query. Relative dates refresh.',
+      'Load supported filters into the builder, or choose View text to read a pasted statement without running it.',
     ),
     help,
     area,
     file,
     error,
     apply,
+    view,
   );
   // Late file reads must never replace a newer paste or file selection.
   let readId = 0;
   area.oninput = () => {
     readId++;
-    apply.disabled = false;
+    view.disabled = apply.disabled = false;
     error.textContent = '';
     file.value = '';
   };
   file.onchange = async () => {
     if (!file.files.length) return;
     const id = ++readId;
-    apply.disabled = true;
+    view.disabled = apply.disabled = true;
     try {
       const text = await file.files[0].text();
       if (id === readId) {
@@ -1859,7 +3192,7 @@ $('importQuery').onclick = () => {
         error.textContent = 'Unable to read this file.';
       }
     } finally {
-      if (id === readId) apply.disabled = false;
+      if (id === readId) view.disabled = apply.disabled = false;
     }
   };
   apply.onclick = () => {
@@ -1869,6 +3202,11 @@ $('importQuery').onclick = () => {
       $(activeReport ? 'reportName' : 'kind').focus();
     } catch (e) {
       error.textContent = e.message;
+      if (/^Unsupported syntax/.test(e.message) && area.value.trim()) {
+        error.textContent =
+          'The visual builder cannot represent this statement. Your draft is unchanged.';
+        showText();
+      }
     }
   };
   area.focus();
@@ -1882,11 +3220,80 @@ function switchKind(k) {
 }
 let currentKind = kind.value;
 kind.onchange = () => switchKind(kind.value);
-$('link').onclick = () => {
-  rules.push([available(kind.value)[0]]);
-  render();
-  $('rows').querySelector('.line:last-child input').focus();
+// Browse the full catalogue independently of the executable rule list.
+function togglePicker(open) {
+  $('picker').hidden = !open;
+  $('link').setAttribute('aria-expanded', String(open));
+  if (open) {
+    $('edgeSearch').value = '';
+    filterPicker();
+    $('edgeSearch').focus();
+  }
+}
+$('link').onclick = () => togglePicker($('picker').hidden);
+$('dismissEdge').onclick = () => {
+  togglePicker(false);
+  $('link').focus();
 };
+$('picker').onkeydown = event => {
+  if (event.key === 'Escape') $('dismissEdge').click();
+};
+function filterPicker() {
+  const term = $('edgeSearch').value.toLowerCase().trim();
+  const select = $('edgeChoice');
+  select.replaceChildren();
+  const matches = edgeRows.filter(r => [r.id,r.title,r.description,...r.env].join(' ').toLowerCase().includes(term));
+  const sections = ['Available for '+types[kind.value], 'Other object types', 'Reference only'];
+  const groups = sections.map(label => {
+    const group = el('optgroup');
+    group.label = label;
+    return group;
+  });
+  for (const row of matches.sort((a,b)=>a.id.localeCompare(b.id))) {
+    const group = row.supported ? (row.related.some(r=>r.k===kind.value)?0:1) : 2;
+    groups[group].append(new Option(row.id,row.id));
+  }
+  select.append(new Option(matches.length?'Choose an edge ('+matches.length+')':'No matches',''));
+  for(const group of groups) if(group.children.length) select.append(group);
+  select.value=matches.length===1?matches[0].id:'';
+  select.disabled=!matches.length;
+  describeChoice();
+}
+function describeChoice(){
+  const row = edgeRows.find(r=>r.id===$('edgeChoice').value);
+  const info=$('edgeDetails');
+  info.replaceChildren();
+  if(!row)return;
+  info.append(el('b', row.id),el('small',row.env.join(' / ')+' · '+row.classification));
+  if(row.supported){
+    const paths = [...row.related].sort((a,b)=>Number(b.k===kind.value)-Number(a.k===kind.value));
+    const select=el('select');
+    select.ariaLabel='Relationship direction';
+    for (const [i,r] of paths.entries()) select.add(new Option(r.label,i));
+    const path=el('code'),add=el('button');
+    select.onchange=()=>{
+      const route=paths[select.selectedIndex];
+      path.textContent=route.path;
+      add.textContent=route.k===kind.value?'Add to query':'Switch to '+types[route.k]+' and add';
+    };
+    select.onchange();
+    add.onclick=()=>{
+      const route=paths[select.selectedIndex];
+      remember();
+      selectRoute(route.k,route.id);
+    };
+    info.append(el('p',row.description),select,path,add);
+  } else {
+    info.append(el('p','Reference only. This selection leaves the query unchanged. Copy, Save and Run still use the existing filters.'));
+  }
+  const doc=el('a','SpecterOps documentation ↗');
+  doc.href=row.url;
+  doc.target='_blank';
+  doc.rel='noopener noreferrer';
+  info.append(doc);
+}
+$('edgeSearch').oninput=filterPicker;
+$('edgeChoice').onchange=describeChoice;
 $('add').onclick = () => {
   rules.push(['name']);
   render();
@@ -2298,59 +3705,256 @@ function drawSaved() {
     box.append(row);
   });
 }
-options(
-  $('category'),
-  Object.fromEntries(['All environments', ...Object.keys(groups)].map((g) => [g, g])),
-  'All environments',
+
+const explanations = {
+  ExtendedByPolicy: 'An issuance policy included in a certificate template.',
+  HostsCAService: 'The computer hosting an enterprise certification authority.',
+  RootCAFor: 'A root certification authority trusted by a domain.',
+  NTAuthStoreFor: 'The enterprise NTAuth store for a domain.',
+  TrustedForNTAuth: 'An enterprise CA whose certificate is in the NTAuth store.',
+  IssuedSignedBy: 'A single link from a certificate authority to its issuer.',
+  MemberOf: 'Direct membership in an Active Directory group.',
+  Contains: 'A directory object and its immediate child.',
+  GPLink:
+    'A policy linked to a domain or organizational unit. A link alone does not establish effective policy.',
+  AZMemberOf: 'Direct membership in an Entra group.',
+  AZContains: 'A parent and child in the Azure resource hierarchy.',
+  PublishedTo: 'A certificate template published by an enterprise certification authority.',
+};
+const names = {
+  ADLocalGroup: 'Local groups',
+  AZBase: 'Azure base objects',
+  AZRole: 'Entra roles',
+  AZFederatedIdentityCredential: 'Federated identity credentials',
+  Base: 'Directory base objects',
+  Meta: 'Analysis metadata',
+  Zone: 'Privilege zones',
+  Site: 'Sites',
+  SiteServer: 'Site servers',
+  SiteSubnet: 'Site subnets',
+};
+const routes = Object.keys(types).flatMap((k) =>
+  available(k).map((id) => {
+    const e = edges[id];
+    const other = e.target || 'any object';
+    const [src, dest] = e.reverse ? [other, k] : [k, other];
+    return {
+      k,
+      id,
+      relation: e.relation,
+      path: src + ' → ' + dest,
+      label: types[k] + ' ' + defs[id][0],
+    };
+  }),
 );
+const nodeRows = Object.entries(catalogue.nodes).map(([id, node]) => {
+  const env =
+    Object.keys(groups).find((g) => groups[g].includes(id)) ||
+    (id === 'Zone'
+      ? 'Enterprise'
+      : id === 'Meta'
+        ? 'Analysis'
+        : id === 'AZBase'
+          ? 'Azure resources'
+          : id.startsWith('AZ')
+            ? 'Entra ID'
+            : 'Active Directory');
+  const supported = Object.hasOwn(types, id);
+  const props = supported ? filters(id).filter((f) => !edges[f]) : [];
+  const related = routes.filter((r) => r.k === id);
+  return {
+    id,
+    ...node,
+    env: [env],
+    supported,
+    title: types[id] || names[id] || id,
+    props,
+    related,
+  };
+});
+const edgeRows = Object.entries(catalogue.edges).map(([id, edge]) => {
+  const related = routes.filter((r) => r.relation === id);
+  const title = id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^AZ(?=[A-Z])/, 'AZ ');
+  return {
+    id,
+    ...edge,
+    title,
+    related,
+    supported: related.length > 0,
+    description: explanations[id],
+    classification: edge.traversable ? 'Traversable' : 'Non-traversable',
+  };
+});
 let exploringEdges = false;
+const capability = (row) => (row.supported ? 'Builder supported' : 'Reference');
+function selectRoute(k, id) {
+  $('catalog').close();
+  closeReport();
+  if (k !== kind.value) switchKind(k);
+  else render();
+  if (id) {
+    rules.push([id]);
+    render();
+    const line = $('rows').lastElementChild;
+    (line.querySelector('input') || line.querySelector('select')).focus();
+  } else $('kind').focus();
+}
+function badge(text, style = '') {
+  const tag = el('span', text);
+  tag.className = 'catalogBadge ' + style;
+  return tag;
+}
+function catalogCard(row) {
+  const card = el('details'),
+    head = el('summary');
+  card.className = 'catalogCard';
+  const label = el('b', exploringEdges ? row.id : row.title);
+  head.append(label);
+  if (!exploringEdges && row.title !== row.id) head.append(el('code', row.id));
+  const tags = el('div');
+  tags.className = 'catalogTags';
+  tags.append(badge(capability(row), row.supported ? 'supported' : ''));
+  for (const env of row.env) tags.append(badge(env));
+  if (row.classification)
+    tags.append(badge(row.classification, row.traversable ? 'traversable' : ''));
+  head.append(tags);
+  card.append(head);
+  const inside = el('div');
+  inside.className = 'catalogBody';
+  if (row.description) inside.append(el('p', row.description));
+  if (!exploringEdges && row.supported) {
+    const use = el('button', 'Show ' + row.title.toLowerCase());
+    use.onclick = () => selectRoute(row.id);
+    inside.append(use);
+    const props = el('details'),
+      list = el('div');
+    props.append(el('summary', row.props.length + ' property filters'));
+    for (const id of row.props) {
+      const b = el('button', defs[id][0] + ' · ' + defs[id][1]);
+      b.onclick = () => selectRoute(row.id, id);
+      list.append(b);
+    }
+    props.append(list);
+    inside.append(props);
+  }
+  if (row.related.length) {
+    const caption = el(
+      'small',
+      exploringEdges ? 'Source → destination · Choose a builder view' : 'Available relationships',
+    );
+    inside.append(caption);
+    const paths = el('select');
+    paths.ariaLabel = 'Relationship for ' + row.id;
+    const sorted = [...row.related].sort(
+      (a, b) => Number(b.k === kind.value) - Number(a.k === kind.value),
+    );
+    for (const [i, r] of sorted.entries()) paths.add(new Option(r.label, i));
+    const path = el('code');
+    paths.onchange = () => {
+      const r = sorted[paths.selectedIndex];
+      path.textContent = r.relation + ' · ' + r.path;
+    };
+    paths.onchange();
+    const add = el('button', 'Add relationship');
+    add.onclick = () => {
+      const r = sorted[paths.selectedIndex];
+      selectRoute(r.k, r.id);
+    };
+    inside.append(paths, path, add);
+  }
+  if (!row.supported)
+    inside.append(el('small', 'Documentation only. No builder action is available.'));
+  const a = el('a', 'SpecterOps documentation ↗');
+  a.href = row.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  inside.append(a);
+  card.append(inside);
+  return card;
+}
 function listCatalog() {
   const box = $('entries'),
-    q = $('lookup').value.trim().toLowerCase();
-  box.replaceChildren();
-  for (const [group, keys] of Object.entries(groups)) {
-    if ($('category').selectedIndex && $('category').value !== group) continue;
-    for (const k of keys)
-      for (const id of exploringEdges ? available(k) : [null]) {
-        const e = edges[id];
-        const label = types[k] + (e ? ' ' + defs[id][0] : '');
-        const info =
-          group +
-          ' · ' +
-          k +
-          (e
-            ? (e.reverse ? ' ← ' : ' → ') + e.relation + (e.reverse ? ' ← ' : ' → ') + e.target
-            : '');
-        if (!(label + ' ' + info).toLowerCase().includes(q)) continue;
-        const b = el('button', label);
-        b.append(el('small', info));
-        b.onclick = () => {
-          $('catalog').close();
-          closeReport();
-          render();
-          if (k !== kind.value) switchKind(k);
-          if (id) {
-            rules.push([id]);
-            render();
-            $('rows').querySelector('.line:last-child input').focus();
-          } else $('kind').focus();
-        };
-        box.append(b);
-      }
-  }
-  if (!box.children.length) box.append(el('p', 'No matches in this environment.'));
+    terms = $('lookup').value.toLowerCase().trim().split(/\s+/);
+  const all = exploringEdges ? edgeRows : nodeRows;
+  const hits = all.filter((row) => {
+    if ($('category').value && !row.env.includes($('category').value)) return false;
+    if ($('support').value && capability(row) !== $('support').value) return false;
+    if (exploringEdges && $('traversal').value && row.classification !== $('traversal').value)
+      return false;
+    const text = [
+      row.title,
+      row.id,
+      row.description,
+      ...row.env,
+      ...row.related.flatMap((r) => [r.label, r.path, r.relation]),
+      ...(row.props || []).flatMap((id) => defs[id].slice(0, 2)),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return terms.every((t) => text.includes(t));
+  });
+  hits.sort(
+    (a, b) =>
+      Number(b.id.toLowerCase() === terms[0]) - Number(a.id.toLowerCase() === terms[0]) ||
+      Number(b.supported) - Number(a.supported) ||
+      a.title.localeCompare(b.title),
+  );
+  $('catalogCount').textContent =
+    hits.length +
+    ' of ' +
+    all.length +
+    (exploringEdges ? ' edge types' : ' node types') +
+    ' · ' +
+    hits.filter((r) => r.supported).length +
+    ' builder supported';
+  box.replaceChildren(...hits.map(catalogCard));
+  if (!hits.length)
+    box.append(el('p', 'No matches. Clear filters or search by the BloodHound label.'));
+  box.scrollTop = 0;
 }
-for (const tab of ['nodes', 'edges'])
-  $(tab).onclick = () => {
-    exploringEdges = tab === 'edges';
-    $('title').textContent = $(tab).textContent;
-    $('lookup').value = '';
-    $('category').selectedIndex = 0;
-    listCatalog();
-    $('catalog').showModal();
-    $('lookup').focus();
-  };
-$('lookup').oninput = $('category').onchange = listCatalog;
+function showCatalog(edge) {
+  exploringEdges = edge;
+  $('nodeTab').setAttribute('aria-pressed', String(!edge));
+  $('edgeTab').setAttribute('aria-pressed', String(edge));
+  $('title').textContent = edge ? 'Edge explorer' : 'Node explorer';
+  $('lookup').placeholder = edge
+    ? 'Search edges or supported endpoints'
+    : 'Search names, properties or relationships';
+  $('category').replaceChildren(new Option('All environments', ''));
+  const rows = edge ? edgeRows : nodeRows;
+  for (const name of [...new Set(rows.flatMap((r) => r.env))].sort())
+    $('category').add(new Option(name, name));
+  $('traversal').hidden = !edge;
+  $('catalogInfo').textContent =
+    'Offline catalogue v' + catalogue.version + ' · Links require internet. ';
+  if (edge) {
+    const link = el('a', 'About traversal ↗');
+    link.href = catalogue.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    $('catalogInfo').append(link);
+  }
+  $('clearCatalog').click();
+  if (!$('catalog').open) $('catalog').showModal();
+  $('catalog').scrollTop = 0;
+  $('lookup').focus();
+}
+$('clearCatalog').onclick = () => {
+  for (const id of ['lookup', 'category', 'support', 'traversal']) $(id).value = '';
+  listCatalog();
+};
+for (const [tab, button, rows] of [
+  ['nodes', 'nodeTab', nodeRows],
+  ['edges', 'edgeTab', edgeRows],
+]) {
+  $(button).append(' · ' + rows.length);
+  $(tab).onclick = $(button).onclick = () => showCatalog(tab === 'edges');
+}
+$('lookup').oninput =
+  $('category').onchange =
+  $('support').onchange =
+  $('traversal').onchange =
+    listCatalog;
 $('search').oninput = () => {
   const term = $('search').value.toLowerCase().trim();
   const cards = [...$('cards').children];
@@ -4363,10 +5967,9 @@ function openReport(guid, host = '', days) {
     $('hostField').hidden = true;
     $('reportName').textContent = name;
     $('byline').textContent =
-      'Source · queries.specterops.io · ' + platform + ' · ' + category + ' · No Cypher included';
+      'Source · queries.specterops.io · ' + platform + ' · ' + category + ' · Catalogue details';
     $('summary').textContent =
-      reviewNotes[guid] ||
-      'Catalogue entry only. Cypher is unavailable in this edition of QueryKit.';
+      reviewNotes[guid] || 'This record contains source metadata only. Library ID · ' + guid;
     $('reportName').focus({ preventScroll: true });
     $('report').scrollIntoView({ block: 'start' });
     return;
@@ -4440,11 +6043,7 @@ function renderPopular() {
       el('small', 'Source · queries.specterops.io'),
       el(
         'small',
-        (reports[guid] ? 'Load Cypher' : 'No Cypher included') +
-          ' · ' +
-          platform +
-          ' · ' +
-          category,
+        (reports[guid] ? 'Load Cypher' : 'Catalogue details') + ' · ' + platform + ' · ' + category,
       ),
     );
     link.append(el('b', votes ? '♥ ' + votes : reports[guid] ? '{}' : 'i'), label);
