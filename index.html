@@ -878,11 +878,6 @@ nav strong small { font-weight: normal; margin-left: 4px; }
   .builderHeading #importQuery {margin-right:auto}
   .editRelationship {width:100%}
 }
-#cePanel {padding:12px 0 18px;overflow-wrap:anywhere}
-#projection {display:block;width:100%;margin:7px 0;font:15px/1.5 monospace}
-#cePanel summary {cursor:pointer;margin-top:8px;font-size:14px;font-weight:600}
-#cePanel .row {flex-wrap:wrap;margin-top:10px}
-#cePanel p {font-size:14px}
 </style>
 <script>
 // QA: do not touch browser storage in frames or opaque sandbox previews.
@@ -936,19 +931,9 @@ try {
 <div id="criteria" hidden><small>Fixed report filters</small><div id="fixedFilters"></div>
 <label id="dayField" hidden><span id="dayLabel"></span><input id="reportDays" type="number" min="1" max="36500" step="1" required> days</label></div>
 <label id="hostField" hidden style="margin-top:14px;display:block">Computer name contains <input id="host" placeholder="Hostname or FQDN"></label>
-</div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option><option>Paths</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option><option value="custom">CE columns…</option></select></label>
+</div><div class="pad" id="builder"><div class="line"><b>Show</b><select aria-label="Object type" id="kind"></select><select id="mode" aria-label="Result format"><option>Objects</option><option>Count</option><option>Paths</option></select><select id="join" aria-label="Property filters"><option value="AND">All property filters</option><option value="OR">Any property filter</option></select></div><div id="resultOptions" class="line"><label>Return <select id="columns"><option value="">Objects</option><option value="name">Name</option><option value="both">Name and object ID</option></select></label>
 <label>Sort <select id="sort"><option value="">Unsorted</option><option>ASC</option><option>DESC</option></select> by name</label>
-<small id="pathInfo" hidden>Paths return complete paths without sorting.</small><label id="skipField">Skip <input id="skip" type="number" min="0" max="2147483647" placeholder="0"></label><label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="cePanel" hidden>
-<label for="projection">Return columns</label>
-<input id="projection" type="text" autocomplete="off" spellcheck="false" aria-describedby="ceHelp">
-<small id="ceHelp">Use n for the current object. Enter columns and optional ORDER BY. Set Skip and Limit above.</small>
-<details><summary>CE syntax and examples</summary>
-<p>Choose an example to replace the columns. Undo restores your previous expression.</p>
-<div class="row"><button id="ceNames">Sorted names</button><button id="ceTotals">Totals by status</button><button id="ceUnique">Distinct domains</button></div>
-<p>Columns include name, objectid, domain, enabled, email, description, operatingsystem and whencreated. Availability depends on your data.</p>
-<p>Use AS for aliases, backticks for spaces and DISTINCT for unique results. Sort by returned expressions or aliases. Aggregate with count, collect, min, max, sum or avg. Other functions include toLower, toUpper, toString, toInteger, labels and size.</p>
-<p>These expressions project one row per matched object before aggregation. This editor supports a subset of <a target="_blank" rel="noopener noreferrer" href="https://bloodhound.specterops.io/analyze-data/explore/cypher-supported">BloodHound CE 9.10+ syntax ↗</a></p>
-</details></div><div id="rows"></div><small role="status" id="ruleLimit"></small><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link" aria-controls="picker" aria-expanded="false">＋ Add relationship</button></div>
+<small id="pathInfo" hidden>Paths return complete paths without sorting.</small><label>Limit <input type="number" min="1" max="100000" id="cap" placeholder="All"></label></div><div id="rows"></div><small role="status" id="ruleLimit"></small><div class="row"><button class="plain add" id="add">＋ Add filter</button><button class="plain add" id="date60" hidden>＋ Created in last 60 days</button><button class="plain add" id="link" aria-controls="picker" aria-expanded="false">＋ Add relationship</button></div>
 <section id="picker" hidden aria-label="Select an edge">
 <div class="row"><b class="grow">Choose a relationship</b><button id="dismissEdge">Close</button></div>
 <input type="search" id="edgeSearch" aria-label="Find an edge" placeholder="Search by name or environment">
@@ -959,7 +944,7 @@ try {
 <section id="community"><h2>SpecterOps query library</h2>
 <p>Source · <a href="https://queries.specterops.io/" target="_blank" rel="noopener noreferrer">queries.specterops.io ↗</a></p><p id="libraryTotals"></p>
 <div class="row" style="margin-top:14px"><input class="grow" id="findPopular" type="search" aria-label="Search library" placeholder="Search SpecterOps…">
-<select id="collection" aria-label="Library filter"><option value="all" selected>All entries</option><option value="inventory">Loads Cypher</option><option value="fav">Community favourites</option><option value="reference">Catalogue details</option></select>
+<select id="collection" aria-label="Library filter"><option value="all" selected>All entries</option><option value="inventory">Loads Cypher</option><option value="fav">Community favourites</option></select>
 <button id="browse" aria-controls="popular">Browse</button><button id="clearLibrary" hidden>Clear</button>
 <select id="layout" aria-label="Library layout"><option value="cards">Cards</option><option value="compact">Compact</option><option value="groups">By category</option></select></div>
 <p id="status" role="status" style="margin-top:12px"></p>
@@ -2321,150 +2306,6 @@ for (const field of ['domain', 'email', 'operatingsystem']) {
   literalOps['literal' + field] = '=';
   defs['literal' + field] = [field + ' equals (case-sensitive)', field, 'exact'];
 }
-// CE 9.10+ single-object inventory results. Parse the entire expression and
-// regenerate from allowed tokens. Never concatenate pasted clauses into output.
-const ceFields = new Set(['name','objectid','description','enabled','domain','email','operatingsystem','whencreated']);
-const ceFunctions = new Map(['toLower','toUpper','toString','toInteger','size','labels','count','collect','min','max','avg','sum'].map(f=>[f.toUpperCase(),f]));
-const ceAggregate = new Set(['count','collect','min','max','avg','sum']);
-function ceTokens(source) {
-  const tokens=[];
-  const scan=/\s+|\/\/[^\r\n]*|`(?:[^`\r\n]|``)+`|[A-Za-z_][A-Za-z_0-9]*|\d+|>=|<>|[\[\](),:.=*\-;]|'(?:[^'\\\r\n]|\\['"\\])*'|"(?:[^"\\\r\n]|\\['"\\])*"/gy;
-  while(scan.lastIndex<source.length){
-    const offset=scan.lastIndex;
-    const token=scan.exec(source)?.[0];
-    check(token,'Unsupported syntax at character '+(offset+1)+'.');
-    if(token.trim() && !token.startsWith('//')) tokens.push(token);
-    check(tokens.length<6000,'Query too long. Import a smaller selection.');
-  }
-  return tokens;
-}
-function ceIdentifier(token) {
-  check(typeof token==='string' && (/^[A-Za-z_]\w*$/.test(token)||token.startsWith('`')),'Expected an identifier.');
-  const value=token.startsWith('`') ? token.slice(1,-1).replaceAll('``','`') : token;
-  check(textValue(value) && !value.includes('\\'),'Invalid identifier.');
-  return value;
-}
-function ceProjection(tokens, variable='n') {
-  let pos=0;
-  const fail=msg=>{throw Error('Return columns · '+msg);};
-  const take=word=>tokens[pos]?.toUpperCase()===word && (++pos>0);
-  const expect=word=>{if(!take(word)) fail('Expected '+word+'.');};
-  const ident=()=>ceIdentifier(tokens[pos++]);
-  const projections=[], sorts=[], aliases=new Map(), expressions=new Set();
-  const distinct=take('DISTINCT');
-  let grouped=false;
-  function expression(depth=0,insideAggregate=false) {
-    if(depth>6) fail('Use fewer nested functions.');
-    const first=tokens[pos], name=ident();
-    if(take('(')){
-      const fn=ceFunctions.get(first.toUpperCase());
-      if(!fn) fail('Unsupported function '+name+'.');
-      const aggregate=ceAggregate.has(fn);
-      if(aggregate && (insideAggregate || depth)) fail('Place aggregates at the top level.');
-      if(aggregate) grouped=true;
-      const unique=take('DISTINCT');
-      if(unique && !['count','collect','sum'].includes(fn)) fail('DISTINCT is unavailable for this function.');
-      let arg;
-      if(fn==='count' && !unique && take('*')) arg={text:'*'};
-      else arg=expression(depth+1,insideAggregate||aggregate);
-      expect(')');
-      if(fn==='labels' && arg.type!=='node') fail('Use labels(n).');
-      if(['toUpper','toLower','size'].includes(fn) && !['text','unknown'].includes(arg.type) && !(fn==='size' && arg.type==='list')) fail('Check the argument to '+fn+'.');
-      if(['sum','avg'].includes(fn) && arg.type!=='number') fail('Use a numeric expression, such as size(n.name).');
-      if(arg.type==='node' && !['labels','count','collect'].includes(fn)) fail('Choose a property for '+fn+'.');
-      const type=['size','toInteger','count','avg','sum'].includes(fn)?'number':
-        ['labels','collect'].includes(fn)?'list':['min','max'].includes(fn)?arg.type:'text';
-      return {text:fn+'('+(unique?'DISTINCT ':'')+arg.text+')',type};
-    }
-    if(name!==variable) fail('Use the matched variable '+variable+'.');
-    if(!take('.')) return {text:'n',type:'node'};
-    const field=ident();
-    if(!ceFields.has(field)) fail('Unsupported inventory column '+field+'.');
-    return {text:'n.'+field,type:field==='enabled'?'boolean':field==='whencreated'?'unknown':'text'};
-  }
-  do {
-    if(projections.length>=24) fail('Choose up to 24 columns.');
-    const expr=expression();
-    expressions.add(expr.text);
-    let output=expr.text;
-    if(take('AS')){
-      const token=tokens[pos], alias=ident();
-      if(aliases.has(alias) || alias==='n' || alias===variable) fail('Choose a unique alias separate from the node variable.');
-      // Quoted names are restricted to ordinary display text, including doubled backticks.
-      if(!/^[\p{L}\p{N}_ .\-`]+$/u.test(alias)) fail('Use letters, digits, spaces, dots, underscores or hyphens in aliases.');
-      const safe=token.startsWith('`') || /^(RETURN|AS|BY|SKIP|LIMIT|DISTINCT|ORDER|MATCH|WHERE|WITH|NULL|TRUE|FALSE|AND|OR|NOT|ASC|DESC)$/i.test(alias)
-        ? '`'+alias.replaceAll('`','``')+'`' : alias;
-      aliases.set(alias,safe);
-      output+=' AS '+safe;
-    }
-    if(projections.includes(output)) fail('Duplicate column. Give it a unique alias.');
-    projections.push(output);
-  } while(take(','));
-  if(take('ORDER')){
-    expect('BY');
-    do {
-      const key=ceIdentifier(tokens[pos]);
-      let value;
-      if(aliases.has(key) && !['.','('].includes(tokens[pos+1])){
-        value=aliases.get(key); pos++;
-      } else {
-        const before=grouped;
-        value=expression().text;
-        if((distinct || grouped || before) && !expressions.has(value)) fail('Sort by a returned column or its alias.');
-      }
-      const dir=take('DESC')?' DESC':take('ASC')?' ASC':'';
-      sorts.push(value+dir);
-    } while(take(','));
-  }
-  if(pos!==tokens.length) fail('Unexpected token '+tokens[pos]+'. Set Skip and Limit separately.');
-  return (distinct?'DISTINCT ':'')+projections.join(', ')+(sorts.length?' ORDER BY '+sorts.join(', '):'');
-}
-function compileProjection(raw) {
-  check(textValue(raw) && raw.length<=4096,'Enter up to 4096 characters of return columns.');
-  const tokens=ceTokens(raw);
-  // A line comment would hide part of a typed result expression.
-  check(!raw.includes('//'),'Remove comments from the return columns field.');
-  return ceProjection(tokens);
-}
-function ceList(raw) {
-  let entries;
-  try { entries=JSON.parse(raw); } catch {}
-  check(Array.isArray(entries) && entries.length>0 && entries.length<=100 && entries.every(textValue),
-    'Enter a JSON list of 1–100 nonempty strings, such as ["A","B"].');
-  return JSON.stringify(entries);
-}
-
-// Scalar text predicates preserve the exact case of the literal.
-function ceTextTest(tokens,variable='n') {
-  let i=0;
-  const take=word=>tokens[i]?.toUpperCase()===word && (++i>0);
-  const requireToken=word=>check(take(word),'Expected '+word+' in text comparison.');
-  const fn=take('TOUPPER')?'toUpper':take('TOLOWER')?'toLower':'';
-  if(fn) requireToken('(');
-  check(ceIdentifier(tokens[i++])===variable,'Use the matched object in the text comparison.');
-  requireToken('.');
-  const field=ceIdentifier(tokens[i++]);
-  check(['name','objectid','email','domain','operatingsystem','description'].includes(field),'Choose a text property.');
-  if(fn) requireToken(')');
-  const op=tokens[i++]?.toUpperCase();
-  check(['=','<>','CONTAINS','STARTS','ENDS'].includes(op),'Choose a literal string comparison.');
-  const withWord=op==='STARTS'||op==='ENDS';
-  if(withWord) requireToken('WITH');
-  const str=tokens[i++];
-  check(i===tokens.length && str && /^['"]/.test(str),'Use one quoted value for the text comparison.');
-  const value=str.slice(1,-1).replace(/\\(.)/g,'$1');
-  return (fn?fn+'(n.'+field+')':'n.'+field)+' '+op+(withWord?' WITH ':' ')+JSON.stringify(value);
-}
-const cePredicates = {ceText:'textTest'};
-defs.ceText=['CE text comparison','text comparison','exact'];
-for(const field of ceFields) {
-  for(const [suffix,op] of [['Null','IS NULL'],['Set','IS NOT NULL'],['List','IN'],['NotEqual','<>']]){
-    if(['enabled','whencreated'].includes(field) && ['IN','<>'].includes(op)) continue;
-    const id='ce_'+field+suffix;
-    cePredicates[id]=op;
-    defs[id]=[field+' '+op+(op==='IN'?' (list)':''),field,op.startsWith('IS')?'nullTest':'exact'];
-  }
-}
 const standardFilters = (k) =>
   !groups['Active Directory'].includes(k)
     ? [...available(k), 'wild', 'name', 'starts']
@@ -2486,7 +2327,6 @@ const standardFilters = (k) =>
       ];
 const filters = (k) => [
   ...standardFilters(k),
-  ...Object.keys(cePredicates),
   ...(['AZUser', 'AZDevice'].includes(k) ? ['on', 'off'] : []),
   ...(['AZUser', 'AZGroup', 'AZApp', 'AZServicePrincipal'].includes(k)
     ? ['created', 'before']
@@ -2525,10 +2365,7 @@ function validPath(k, rows) {
   );
 }
 function results() {
-  const out = {limit:$('cap').value,sort:$('sort').value,columns:$('columns').value};
-  if ($('skip').value!=='') out.skip=$('skip').value;
-  if(out.columns==='custom') out.projection=$('projection').value;
-  return out;
+  return { limit: $('cap').value, sort: $('sort').value, columns: $('columns').value };
 }
 function load(k, r, mode = 'Objects', join = 'AND', out = {}) {
   if (!validPath(k, r) || !['Objects', 'Count', 'Paths'].includes(mode) || !['AND', 'OR'].includes(join)) {
@@ -2544,8 +2381,6 @@ function load(k, r, mode = 'Objects', join = 'AND', out = {}) {
   if (currentKind !== k)
     drafts.set(currentKind, [structuredClone(rules), previousMode, previousJoin, results()]);
   $('cap').value = out.limit || '';
-  $('skip').value = out.skip || '';
-  $('projection').value = out.projection ?? 'n.name AS displayName ORDER BY displayName';
   $('sort').value = out.sort || '';
   $('columns').value = out.columns || '';
   currentKind = k;
@@ -2674,16 +2509,10 @@ function render() {
     line.append(el('b', connector), s);
     if (!edges[r[0]]) {
       s.ariaLabel = 'Condition ' + (j + 1);
-      const extra=el('optgroup');
-      extra.label='CE inventory filters';
-      for(const id of filters(kind.value).filter(key=>!edges[key])) {
-        (cePredicates[id]?extra:s).append(new Option(defs[id][0],id));
-      }
-      s.append(extra);
-      s.value=r[0];
+      options(s,Object.fromEntries(filters(kind.value).filter(k=>!edges[k]).map(k=>[k,defs[k][0]])),r[0]);
       s.onchange = () => {
         const next = s.value;
-        const keep = !cePredicates[next] && !cePredicates[r[0]] && !!literalOps[next] === !!literalOps[r[0]] &&
+        const keep = !!literalOps[next] === !!literalOps[r[0]] &&
           defs[next][1] === defs[r[0]][1] &&
           (time ? ['<', '>='].includes(defs[next][2])
             : ['text','prefix','exact'].includes(op) && ['text','prefix','exact'].includes(defs[next][2]));
@@ -2707,9 +2536,6 @@ function render() {
         : op === 'exact'
           ? 'Exact value or pattern'
           : 'Enter value';
-      if(r[0]==='ceText') v.placeholder='n.description CONTAINS "demo"';
-      if(cePredicates[r[0]]==='IN') v.placeholder='["A","B"]';
-      if(cePredicates[r[0]]==='<>') v.placeholder='Literal text';
       v.ariaLabel = (time ? 'Duration' : 'Filter value') + ' for condition ' + (j+1);
       v.value = r[1] ?? (time ? 60 : '');
       r[1] = v.value;
@@ -2750,9 +2576,6 @@ function render() {
       if (op === 'exact') hint.append(' Without * the whole value must match.');
       if (literalOps[r[0]])
         hint.textContent = 'Case-sensitive. Stars and question marks are literal characters.';
-      if(r[0]==='ceText') hint.textContent='Use one comparison, for example toLower(n.name) STARTS WITH "demo".';
-      else if(cePredicates[r[0]]) hint.textContent=cePredicates[r[0]]==='IN'
-        ? 'Case-sensitive JSON list, for example ["A","B"].' : 'Case-sensitive inequality. Null values are excluded.';
       line.querySelector('input').setAttribute('aria-describedby', hint.id);
       line.append(hint);
     }
@@ -2818,17 +2641,6 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
       notes.add(
         'Each relationship matches one direct edge. Use Finance* to include domain suffixes across domains.',
       );
-    }
-    if (Object.hasOwn(cePredicates,id)) {
-      const opName=cePredicates[id];
-      once(JSON.stringify([id,v]));
-      if (opName==='IS NULL' && !any && rules.some(([other])=>defs[other][1]===field &&
-          (cePredicates[other]==='IS NOT NULL'||['IN','<>'].includes(cePredicates[other])||literalOps[other])))
-        error ||= 'Conflicting null filters for '+field+'.';
-      if(opName==='textTest') return ceTextTest(ceTokens(v));
-      if(opName==='IN') return f+' IN '+ceList(v);
-      if(opName==='<>') return f+' <> '+JSON.stringify(v);
-      return f+' '+opName;
     }
     if (field === 'lastlogontimestamp')
       notes.add('LastLogonTimestamp can lag by days and does not indicate live connectivity.');
@@ -2994,15 +2806,11 @@ function compileBuilder({ k: kindId, r: rules, mode, join, results: out = {} }, 
     if (patterns.length !== 1) error ||= 'Paths needs exactly one relationship condition.';
     body = body.replace('MATCH ', 'MATCH p=').replace(/RETURN DISTINCT n$/, 'RETURN p');
   }
-  if (out.columns==='custom') {
-    const projection=compileProjection(out.projection);
-    body=body.replace(/RETURN (?:DISTINCT )?n$/,()=> (patterns.length?'WITH DISTINCT n\n':'')+'RETURN '+projection);
-  } else if (out.columns) {
+  if (out.columns) {
     if (patterns.length) body = body.replace(/RETURN DISTINCT n$/, 'WITH DISTINCT n\nRETURN n');
     body += '.name' + (out.columns === 'both' ? ', n.objectid' : '');
   }
   if (out.sort) body += '\nORDER BY n.name ' + out.sort;
-  if (out.skip) body += '\nSKIP ' + out.skip;
   if (out.limit) body += '\nLIMIT ' + out.limit;
   return { body, note, error };
 }
@@ -3014,14 +2822,7 @@ function snapshot() {
   const base = { version, at: timestamp() };
   if (!activeReport && $('mode').value !== 'Count') {
     const out = results();
-    if ($('mode').value === 'Paths') {
-      out.sort = out.columns = '';
-      delete out.projection;
-      delete out.skip;
-    } else {
-      if(out.columns==='custom') out.sort='';
-      if($('skip').validity.badInput) out.skip='invalid';
-    }
+    if ($('mode').value === 'Paths') out.sort = out.columns = '';
     if ($('cap').validity.badInput) out.limit = 'invalid';
     if (Object.values(out).some(Boolean)) base.results = out;
   }
@@ -3065,17 +2866,13 @@ function compileState(s) {
   if (Object.hasOwn(s, 'results')) {
     shape.push('results');
     const out = s.results;
-    if(out && Object.hasOwn(out,'skip')) check(s.mode==='Objects' && typeof out.skip==='string'
-      && /^(0|[1-9]\d{0,9})$/.test(out.skip) && +out.skip<=2147483647,'Choose a whole Skip value from 0 to 2147483647.');
     check(
       !s.report &&
         (s.mode === 'Objects' || (s.mode === 'Paths' && !out?.sort && !out?.columns)) &&
         out &&
-        !Array.isArray(out) &&
-        Object.keys(out).every(key=>['columns','limit','sort','skip','projection'].includes(key)) &&
-        (out.columns==='custom' ? !out.sort && typeof out.projection==='string' : !Object.hasOwn(out,'projection')) &&
+        Object.keys(out).length === 3 &&
         ['', 'ASC', 'DESC'].includes(out.sort) &&
-        ['', 'name', 'both','custom'].includes(out.columns),
+        ['', 'name', 'both'].includes(out.columns),
       'Invalid result format.',
     );
     check(
@@ -3146,7 +2943,7 @@ function compileState(s) {
 // Only tokenize the generated body. Quoted values and comments are opaque.
 function highlight(out, body) {
   const tokens =
-    /\/\/[^\n]*|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:MATCH|WHERE|AND|OR|RETURN|IS|NULL|NOT|CONTAINS|STARTS WITH|ENDS WITH|DISTINCT|AS|WITH|ORDER BY|ASC|DESC|SKIP|LIMIT|IN|TRUE|FALSE|COUNT|COLLECT|AVG|MIN|MAX|SUM|SIZE|TOLOWER|TOUPPER|TOINTEGER|TOSTRING|LABELS)\b|\b\d+\b/gi;
+    /\/\/[^\n]*|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:MATCH|WHERE|AND|OR|RETURN|IS|NULL|NOT|CONTAINS|STARTS WITH|ENDS WITH|DISTINCT|AS|WITH|LIMIT|TRUE|FALSE|COUNT)\b|\b\d+\b/gi;
   let start = 0;
   for (const m of body.matchAll(tokens)) {
     const token = m[0];
@@ -3199,10 +2996,6 @@ function update(event) {
   const pathMode = $('mode').value === 'Paths';
   $('resultOptions').hidden = $('mode').value === 'Count';
   for (const id of ['sort','columns']) $(id).closest('label').hidden = pathMode;
-  const custom=$('mode').value==='Objects' && $('columns').value==='custom';
-  $('cePanel').hidden=!custom;
-  $('sort').closest('label').hidden=pathMode||custom;
-  $('skipField').hidden=pathMode;
   $('pathInfo').hidden = !pathMode;
   $('copyOptions').hidden = !!activeReport;
   const s = snapshot(),
@@ -3231,8 +3024,6 @@ function update(event) {
     const message = out.textContent;
     const index = Number(message.match(/^Condition (\d+)/)?.[1]) - 1;
     const field = activeReport ? ($('hostField').hidden ? $('reportDays') : $('host'))
-      : custom && /Return columns|identifier|comments|Unsupported syntax/i.test(message) ? $('projection')
-      : /Skip value/.test(message) ? $('skip')
       : /limit/i.test(message) ? $('cap')
       : /Paths needs/.test(message) ? $('mode')
       : $('rows').children[index]?.querySelector('input,select:last-child')
@@ -3328,9 +3119,16 @@ function importInventory(raw) {
     });
   }
   const unsupported =
-    'Unsupported syntax. Use one labelled MATCH, optional property filters, RETURN, ORDER BY, SKIP and LIMIT. Your draft is unchanged.';
-  const tokens=ceTokens(source);
-  if(tokens.at(-1)===';') tokens.pop();
+    'Unsupported syntax. Use one labelled MATCH, optional property filters, RETURN, optional ORDER BY name and LIMIT. For complex builder queries include the state line. No changes were made.';
+  const tokens = [];
+  const scan =
+    /\s+|[A-Za-z_][A-Za-z_0-9]*|\d+|>=|[(),:.=*\-]|'(?:[^'\\\r\n]|\\['\\])*'|"(?:[^"\\\r\n]|\\["\\])*"/gy;
+  while (scan.lastIndex < source.length) {
+    const token = scan.exec(source);
+    check(token, unsupported);
+    if (token[0].trim()) tokens.push(token[0]);
+    check(tokens.length < 6000, 'Query too long. Import a smaller selection.');
+  }
   let i = 0;
   function take(t) {
     if (tokens[i]?.toUpperCase() === t) {
@@ -3342,7 +3140,11 @@ function importInventory(raw) {
   function expect(t) {
     check(take(t), unsupported);
   }
-  const identifier=()=>ceIdentifier(tokens[i++]);
+  const identifier = () => {
+    const t = tokens[i++];
+    check(/^[A-Za-z_][A-Za-z_0-9]*$/.test(t || ''), unsupported);
+    return t;
+  };
   expect('MATCH');
   expect('(');
   const variable = identifier();
@@ -3356,41 +3158,13 @@ function importInventory(raw) {
   const rows = [];
   let join;
   function condition() {
-    const start=i;
+    const grouped = take('(');
     const negate = take('NOT');
-    const folded=/^(TOUPPER|TOLOWER)$/i.test(tokens[i]) && tokens[i+1]==='(';
-    if(folded) i+=2;
     check(identifier() === variable, unsupported);
     expect('.');
     const field = identifier();
     check(!negate || field === 'enabled', unsupported);
-    if(folded) expect(')');
-    const op=tokens[i]?.toUpperCase();
-    if(folded || (!negate && field!=='name' && (['STARTS','ENDS','CONTAINS'].includes(op) ||
-         (op==='=' && ['description','objectid'].includes(field))))) {
-      check(!negate,unsupported);
-      const end=i+(['STARTS','ENDS'].includes(op)?3:2);
-      rows.push(['ceText',ceTextTest(tokens.slice(start,end),variable)]);
-      i=end;
-    } else if (!negate && ceFields.has(field) && take('IS')) {
-      const present=take('NOT');
-      expect('NULL');
-      rows.push(['ce_'+field+(present?'Set':'Null')]);
-    } else if(!negate && Object.hasOwn(cePredicates,'ce_'+field+'List') && take('IN')) {
-      expect('[');
-      const values=[];
-      do {
-        const str=tokens[i++];
-        check(str && /^['"]/.test(str),'Use quoted strings in IN lists.');
-        values.push(str.slice(1,-1).replace(/\\(.)/g,'$1'));
-      } while(take(','));
-      expect(']');
-      rows.push(['ce_'+field+'List',JSON.stringify(values)]);
-    } else if(!negate && Object.hasOwn(cePredicates,'ce_'+field+'NotEqual') && take('<>')) {
-      const str=tokens[i++];
-      check(str && /^['"]/.test(str),'Enter a quoted comparison value.');
-      rows.push(['ce_'+field+'NotEqual',str.slice(1,-1).replace(/\\(.)/g,'$1')]);
-    } else if (field === 'enabled') {
+    if (field === 'enabled') {
       let enabled = true;
       if (take('=') && !take('TRUE')) {
         expect('FALSE');
@@ -3439,39 +3213,61 @@ function importInventory(raw) {
           field +
           '”. No conditions were dropped. Your existing query is unchanged.',
       );
+    if (grouped) expect(')');
   }
-  function group(depth) {
-    check(depth<=24,'Too many nested groups.');
-    do {
-      if(take('(')){ group(depth+1); expect(')'); }
-      else condition();
-      if(!take('AND') && !take('OR')) break;
-      const next=tokens[i-1].toUpperCase();
-      check(!join || next===join,'Mixed AND and OR cannot be flattened safely. Use View text.');
-      join=next;
-    } while(true);
-  }
-  if(take('WHERE')) group(0);
-  expect('RETURN');
-  const out={columns:'',limit:'',sort:''};
-  let end=tokens.length;
-  for(const suffix of ['LIMIT','SKIP']){
-    if(end-i>=3 && tokens[end-2].toUpperCase()===suffix && /^\d+$/.test(tokens[end-1])){
-      out[suffix.toLowerCase()]=tokens[end-1];
-      end-=2;
+  if (take('WHERE')) {
+    condition();
+    while (take('AND') || take('OR')) {
+      const next = tokens[i - 1].toUpperCase();
+      check(!join || next === join, 'Mixed AND and OR need a Cypherlicious state line.');
+      join = next;
+      condition();
     }
   }
-  const projection=ceProjection(tokens.slice(i,end),variable);
-  const simple=projection.match(/^(n|n\.name|n\.name, n\.objectid)(?: ORDER BY n\.name(?: (ASC|DESC))?)?$/);
-  if(simple) {
-    out.columns=simple[1]==='n'?'':simple[1]==='n.name'?'name':'both';
-    if(projection.includes(' ORDER BY ')) out.sort=simple[2]||'ASC';
-  } else if(projection==='count(DISTINCT n) AS total' && !out.limit && !out.skip){
-    return restore({version,at:timestamp(),k,mode:'Count',join:join||'AND',r:rows});
-  } else {
-    out.columns='custom';
-    out.projection=projection;
+  expect('RETURN');
+  if (take('COUNT')) {
+    expect('(');
+    const distinct = take('DISTINCT');
+    if (distinct || !take('*')) check(identifier() === variable, unsupported);
+    expect(')');
+    if (take('AS')) identifier();
+    check(i === tokens.length, unsupported);
+    return restore({ version, at: timestamp(), k, mode: 'Count', join: join || 'AND', r: rows });
   }
+  // A single node MATCH already returns unique objects. A distinct projection is different.
+  const distinctObject = take('DISTINCT');
+  check(identifier() === variable, unsupported);
+  check(
+    !distinctObject || tokens[i] !== '.',
+    'DISTINCT columns cannot be preserved by this builder.',
+  );
+  const out = { columns: '', limit: '', sort: '' };
+  if (take('.')) {
+    check(identifier() === 'name', unsupported);
+    out.columns = 'name';
+    if (take(',')) {
+      check(identifier() === variable, unsupported);
+      expect('.');
+      check(identifier() === 'objectid', unsupported);
+      out.columns = 'both';
+    }
+  }
+  if (take('ORDER')) {
+    expect('BY');
+    check(identifier() === variable, unsupported);
+    expect('.');
+    check(identifier() === 'name', unsupported);
+    if (take('DESC')) out.sort = 'DESC';
+    else {
+      take('ASC');
+      out.sort = 'ASC';
+    }
+  }
+  if (take('LIMIT')) {
+    out.limit = tokens[i++];
+    check(out.limit, 'Missing LIMIT value.');
+  }
+  check(i === tokens.length, unsupported);
   restore({
     version,
     at: timestamp(),
@@ -3538,7 +3334,7 @@ $('importQuery').onclick = () => {
   area.id = 'paste';
   area.rows = 7;
   area.ariaLabel = 'Paste Cypher or a Cypherlicious copy';
-  area.placeholder = 'MATCH (n:Computer) RETURN n.name AS item ORDER BY item SKIP 10 LIMIT 25';
+  area.placeholder = 'MATCH (n:Computer) WHERE n.enabled = true RETURN n';
   file.type = 'file';
   file.accept = '.txt,.cypher,.cql,text/plain';
   file.ariaLabel = 'Load query file';
@@ -3551,7 +3347,7 @@ $('importQuery').onclick = () => {
     el('code', area.placeholder),
     el(
       'p',
-      'Load a Cypherlicious copy, bundled report or single labelled inventory MATCH. Use one AND or OR group, enabled flags, literal text comparisons including toLower and toUpper, selected property comparisons, IS NULL, IS NOT NULL, string IN lists and relative creation dates. RETURN supports aliases, DISTINCT, selected functions and aggregates, ORDER BY, SKIP and LIMIT. The builder normalizes the variable to n. Multi-stage queries and unsupported expressions remain available in View text.',
+      'Paste a Cypherlicious copy, an original bundled inventory report, or a single labelled MATCH returning its object. Plain filters support enabled = true or false, literal name comparisons (=, CONTAINS, STARTS WITH, ENDS WITH), and relative creation dates in days. Also supported are exact domain, email or operatingsystem comparisons, ORDER BY name, LIMIT, RETURN DISTINCT of a single object, and COUNT(*). Use only AND or only OR.',
     ),
   );
   box.append(
@@ -3613,14 +3409,7 @@ $('importQuery').onclick = () => {
   };
   area.focus();
 };
-for(const [id,value] of [
-  ['ceNames','n.name AS displayName ORDER BY displayName'],
-  ['ceTotals','n.enabled AS status, count(*) AS total ORDER BY total DESC'],
-  ['ceUnique','DISTINCT n.domain AS domain ORDER BY domain']
-]){
-  $(id).onclick=()=>{ $('projection').value=value; update(); $('projection').focus(); };
-}
-$('projection').oninput=$('skip').oninput=$('cap').oninput = $('sort').onchange = $('columns').onchange = $('mode').onchange = update;
+$('cap').oninput = $('sort').onchange = $('columns').onchange = $('mode').onchange = update;
 $('join').onchange = render;
 const drafts = new Map();
 // Inherit on first visit. Later visits restore the complete per-type draft.
@@ -3859,7 +3648,7 @@ document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey) ||
       e.key.toLowerCase() !== 'z' || document.querySelector('dialog[open]')) return;
   if (e.target.matches('textarea,[contenteditable],input') &&
-      !e.target.matches('#rows input,#host,#reportDays,#cap,#skip,#projection')) return;
+      !e.target.matches('#rows input,#host,#reportDays,#cap')) return;
   e.preventDefault();
   (e.shiftKey ? $('redo') : $('undo')).click();
 });
@@ -3902,8 +3691,7 @@ function validateDraft(data) {
     const [k,rows,mode,join,out] = entry;
     valid(typeof k==='string' && Object.hasOwn(types,k) && Array.isArray(rows) && rows.length<=maxRules);
     valid(['Objects','Count','Paths'].includes(mode) && ['AND','OR'].includes(join));
-    valid(out && text(out.limit) && ['','ASC','DESC'].includes(out.sort) && ['','name','both','custom'].includes(out.columns) &&
-      (out.columns!=='custom'||text(out.projection)) && (out.skip===undefined||text(out.skip)));
+    valid(out && text(out.limit) && ['','ASC','DESC'].includes(out.sort) && ['','name','both'].includes(out.columns));
     for (const row of rows) {
       valid(Array.isArray(row) && row.length>0 && row.length<=3 && row.every(text));
       ensureEdge(row[0]);
@@ -6573,6 +6361,1488 @@ const reports = {
     "text": "WITH 180 as inactive_days\nMATCH (n:User)\nWHERE n.enabled = true\nAND n.lastlogontimestamp \u003c (datetime().epochseconds - (inactive_days * 86400)) // Replicated value\nAND n.lastlogon \u003c (datetime().epochseconds - (inactive_days * 86400)) // Non-replicated value\nAND n.whencreated \u003c (datetime().epochseconds - (inactive_days * 86400)) // Exclude recently created principals\nAND NOT n.objectid ENDS WITH '-500' // Removes false positive, built-in Administrator\nRETURN n\nLIMIT 1000",
     "summary": null,
     "revision": 1
+  },
+  "c902d3b4-1a75-4335-acd7-28246dab746d": {
+    "text": "MATCH p=(trustedDomainPrincipal:Base)-[r]->(trustingDomainPrincipal:Base)\nWHERE trustedDomainPrincipal.domainsid \u003c> trustingDomainPrincipal.domainsid\nAND r.isacl\nRETURN p\nLIMIT 1000",
+    "summary": "ACEs granted across a trust, the ACEs are set on trusting objects and the rights are granted to objects from trusted domains.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "252ab5f8-0c96-470e-932a-66840914bdf6": {
+    "text": "MATCH p = (:Group)-[:MemberOf*3..]->(:Group)\n// Matches groups with 3 or more MemberOf hops to another group\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies Active Directory groups nested more than 3 levels deep. Excessive nesting complexity reduces auditability and increases the risk of misconfigured permissions.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "6d51e4dc-e1ad-477a-b6c6-324f18f03120": {
+    "text": "MATCH (n:Base)\nWHERE (n:Tag_Tier_Zero)\nAND n.dontreqpreauth = true\nRETURN n",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "2570e359-dec1-419d-b0dc-a204bd64ee42": {
+    "text": "MATCH (u:User)\nWHERE u.dontreqpreauth = true\nAND u.enabled = true\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "52490ad1-42b8-416b-ac38-4a45cbe4d73c": {
+    "text": "MATCH p=()-[:MemberOf*0..]->()-[:AdminTo]->(n:Computer)\nWHERE (n:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5993208e-6189-40e6-be03-c23c872d0ca4": {
+    "text": "MATCH (u) \nWHERE (u:User OR u:AZUser) \nAND (u.name =~ '(?i)^MSOL_|.*AADConnect.*|.*ADSyncMSA.*|.*AAD_.*|.*PROVAGENTGMSA.*' \nOR u.userprincipalname =~ '(?i)^sync_.*') \nRETURN u",
+    "summary": "Query to start reconnaissance about AADConnect / Entra Connect related accounts",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "2710401a-c4c2-4d2c-9edb-d7625045f2e8": {
+    "text": "MATCH (d:Domain)\nWITH collect(d.objectid) AS domainSIDs\nMATCH p=(n:Base)-[:HasSIDHistory]->(m:Base)\nWHERE NOT m.domainsid IN domainSIDs\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "275d2d58-0cad-4cad-8103-e0874cece666": {
+    "text": "MATCH p=(n:Base)-[:HasSIDHistory]->(m:Base)\nWHERE n.domainsid = m.domainsid\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8172d52c-a975-49bd-9180-5b6efc59c9ab": {
+    "text": "MATCH p=(:Base)-[:HasSIDHistory]->(:Base)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "e303498f-e3d4-489d-8a34-b68e187bc4e7": {
+    "text": "MATCH (n:Base)\nWHERE n.userpassword IS NOT NULL\nOR n.unixpassword IS NOT NULL\nOR n.unicodepwd IS NOT NULL\nOR n.msSFU30Password IS NOT NULL\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ad716465-61d5-4d29-a63c-572021d46c65": {
+    "text": "MATCH (n:Base)\nWHERE (n:User OR n:Computer)\nAND ANY(target IN n.allowedtodelegate WHERE toUpper(head(split(target, '/'))) = 'KRBTGT')\nRETURN n",
+    "summary": "Finds user and computer accounts whose msDS-AllowedToDelegateTo contains the krbtgt service. Checks the raw allowedtodelegate property because AllowedToDelegate edges resolve computer targets and do not reliably represent delegation to this service. Requires SharpHound ObjectProps collection.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "370e66f8-d85d-4856-9dc6-f86be1d26119": {
+    "text": "MATCH (n:Base)\nWHERE (n:User OR n:Computer)\nAND ANY(spn IN n.serviceprincipalnames WHERE spn =~ '(?s).*[\\\\u200B\\\\u200C\\\\u200D\\\\uFEFF\\\\u200E\\\\u200F\\\\u202A\\\\u202B\\\\u202C\\\\u202D\\\\u202E\\\\uFFFC\\\\uFFF9\\\\uFFFA\\\\uFFFB].*')\nRETURN n",
+    "summary": "Finds user and computer accounts with SPNs containing invisible Unicode characters. This is an indicator of attack for a patched vulnerability named KerberLoss / CVE-2026-25177",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b1c2fc7d-61fd-4047-81dc-42e75bea35b1": {
+    "text": "MATCH (n)\nWHERE (n:User OR n:Computer)\n  AND n.description IS NOT NULL\n  AND n.description =~ '(?i).*(\\\\bpass(word|wd|phrase|code)?s?\\\\b|\\\\bpwd\\\\b|\\\\bpw\\\\b|p[@a]ssw[o0]rd|\\\\bcred(ential)?s?\\\\b|\\\\bsecret\\\\b|\\\\bpsk\\\\b|\\\\bpin\\\\b|temp(orary)?\\\\s?(pw|pass)|initial\\\\s?(pw|pass)|default\\\\s?(pw|pass)|reset\\\\s?to).*'\nRETURN n\nLIMIT 1000",
+    "summary": "Users and computers whose description contains secret/password-related keywords. Broad match, so expect false positives.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "bba7985e-f32a-4c62-b1b0-0365bf1455e6": {
+    "text": "MATCH p=(s:Domain)-[:Contains*1..]->(t:Base)\nWHERE s.expirepasswordsonsmartcardonlyaccounts = false\nAND t.enabled = true\nAND t.smartcardrequired = true\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8bd6fcf2-3f3c-414c-857a-4caf28e49def": {
+    "text": "MATCH (n:Base)\n// Password was set before AES keys could be generated\nWHERE (\n  n.pwdlastset \u003c 1204070400 // Windows Server 2008 release date\n  AND NOT n.pwdlastset IN [-1.0, 0.0]\n)\n// Password was never reset since creation, and creation predates AES support\nOR (\n  n.pwdlastset IN [-1.0, 0.0]\n  AND n.whencreated \u003c 1204070400 // Windows Server 2008 release date\n  AND NOT n.whencreated IN [-1.0, 0.0]\n)\nRETURN n\nLIMIT 1000",
+    "summary": "Accounts whose password was set before the existence of Windows Server 2008 Domain Controllers, either explicitly or at account creation, and which therefore lack the AES encryption keys required for Kerberos authentication after RC4 disablement enforcement. The Windows Server 2008 release date is the earliest date AES keys can exist in any domain, so accounts in domains that promoted their first AES-capable Domain Controller later are not returned. The creation date of the Read-only Domain Controllers group provides the exact per-domain threshold.",
+    "revision": 5,
+    "fixedDays": true
+  },
+  "f4b3243f-2a3c-497d-832f-352abde9b0a2": {
+    "text": "MATCH p=(n:Base)-[:ProtectAdminGroups]->(m:Base)\nWHERE m.admincount = false\nRETURN p\nLIMIT 1000",
+    "summary": "The lack of the 'Admin Count' flag on objects protected by AdminSDHolder could signal an issue with SDProp.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "c751f95c-8bb0-4be4-b027-84f5709c91d2": {
+    "text": "MATCH p=(n)-[:ProtectAdminGroups]->(m)\nRETURN p\nLIMIT 1000",
+    "summary": "Objects whose permissions are set by SDProp to the template AdminSDHolder object as per MS-ADTS 3.1.1.6.1.2 Protected Objects.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "fd32470e-a57e-4056-9383-7a0e2802194f": {
+    "text": "MATCH (n:Container)\nWHERE n.name STARTS WITH \"ADMINSDHOLDER@\"\nAND n.isaclprotected = false\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "49db8edc-8421-438f-b97b-23c042959bef": {
+    "text": "MATCH p=(:Base)-[:ADCSESC1|ADCSESC3|ADCSESC4|ADCSESC6a|ADCSESC6b|ADCSESC9a|ADCSESC9b|ADCSESC10a|ADCSESC10b|ADCSESC13|ADCSESC16|GoldenCert|CoerceAndRelayNTLMToADCS|CoerceAndRelayNTLMToADCSRPC]->(:Base)\nRETURN p",
+    "summary": "GoldenCert is DPERSIST1, CoerceAndRelayNTLMToADCS is ESC8, CoerceAndRelayNTLMToADCSRPC is ESC11.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "3ceca01a-226e-4e61-8692-a4b4611f2af0": {
+    "text": "MATCH p=(:AZVM)-[:AZManagedIdentity]->(n) \nRETURN p",
+    "summary": "Return all Azure VMs with a tied Managed Identity.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "183fb320-f3ae-4ab3-a090-3f9a7db692e1": {
+    "text": "MATCH p=(n:Base)-[:MemberOf*1..]->(g:Group) \nWHERE g.name STARTS WITH \"DNSADMINS@\"\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "0596dba7-9180-49a0-aa54-00243240037c": {
+    "text": "MATCH p = (t:Group)\u003c-[:MemberOf*1..]-(a)\nWHERE (a:User or a:Computer) and t.objectid ENDS WITH '-512'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b6c75830-f4d1-4c9d-b1ad-105687ee6990": {
+    "text": "MATCH p = (g:Group)\u003c-[:MemberOf*1..]-(:Computer)\nWHERE g.objectid ENDS WITH '-516' // (Writeable) Domain Controllers\nOR g.objectid ENDS WITH '-521' // Read-Only Domain Controllers\nRETURN p\nLIMIT 1000",
+    "summary": "Displays all Domain Controllers (Writeable and Read-only) connected to their domain-specific Domain Controllers group.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "94d7d765-6837-4eb8-aa33-e1c9ef262cdc": {
+    "text": "MATCH p=(:AZBase)-[:AZHasRole*1..]->(t:AZRole)\nWHERE t.name =~ '(?i)Global Administrator.*'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "14ab4eaa-b73b-49c4-b2d1-1e020757c995": {
+    "text": "MATCH (u:User)\nWHERE u.hasspn=true\nAND u.enabled = true\nAND NOT u.objectid ENDS WITH '-502'\nAND NOT COALESCE(u.gmsa, false) = true\nAND NOT COALESCE(u.msa, false) = true\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "76d8e61d-7a86-40ff-8a85-fd37f1e2563f": {
+    "text": "MATCH p=(n:Base)-[:MemberOf*1..]->(m:Group)\nWHERE (n:User OR n:Computer)\nAND m.objectid ENDS WITH \"-518\" // Schema Admins\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "15c5ff3b-856c-44d1-a731-a8cb72512dd1": {
+    "text": "MATCH p = (n:Base)-[:CoerceAndRelayNTLMToLDAP|CoerceAndRelayNTLMToLDAPS|CoerceAndRelayNTLMToADCS|CoerceAndRelayNTLMToSMB]->(:Base)\nRETURN p LIMIT 500",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "45f949ca-ab69-43a4-adb2-796f9548beff": {
+    "text": "MATCH p = (n)-[r:AZAddOwner|AZAddSecret|AZAppAdmin|AZCloudAppAdmin|AZMGAddOwner|AZMGAddSecret|AZOwns]->(g:AZServicePrincipal)\nWHERE g.displayname = \"MICROSOFT GRAPH\"\nRETURN p",
+    "summary": "Return all direct Controllers of MS Graph.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "0fc16935-14b7-4859-9a2a-a191daa4c081": {
+    "text": "MATCH (g:Base)\nWHERE g.gmsa = true\nAND g.enabled = true\nRETURN g\nLIMIT 1000",
+    "summary": "List all enabled Group Managed Service Accounts (gMSAs).",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "1f67e538-19d4-4020-89c8-5b39b31571bd": {
+    "text": "// Replace 'HOSTNAME' with the computer's shortname eg. 'SRV01', not FQDN\nMATCH p=(n:Base)-[:RemoteInteractiveLogonRight|AdminTo|CanRDP|LocalToComputer|MemberOfLocalGroup]-(m:Base)\nWHERE m.name CONTAINS 'HOSTNAME'\nAND m.name CONTAINS '.' // Only see computer-related objects (eg. not AD Groups)\nRETURN p",
+    "summary": "All incoming and local paths for a specific computer; incoming from domain objects and paths local inside the computer. This query contains example values: edit them as its comment describes before running it.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "3dfd0843-1ff9-4c21-aa67-feae08d109de": {
+    "text": "MATCH p=(:Base)-[:MemberOf*1..]->(n:Group)\nWHERE (\n  n.objectid ENDS WITH 'S-1-5-32-551' OR // Backup Operators\n  n.objectid ENDS WITH 'S-1-5-32-556' OR // Network Configuration Operators\n  n.objectid ENDS WITH 'S-1-5-32-549' OR // Server Operators\n  n.objectid ENDS WITH 'S-1-5-32-579' OR // Access Control Assistance Operators\n  n.objectid ENDS WITH 'S-1-5-32-548' OR // Account Operators\n  n.objectid ENDS WITH 'S-1-5-32-569' OR // Cryptographic Operators\n  n.objectid ENDS WITH 'S-1-5-32-550' // Print Operators\n)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "a26372f4-2e92-49f6-8993-6657fbc1569a": {
+    "text": "MATCH p = (:Base)-[:MemberOf*1..]->(g:Group)\nWHERE g.objectid ENDS WITH '-525'\nRETURN p LIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "3df24d92-dd12-4125-811b-e696b098f60e": {
+    "text": "MATCH p=(t:AZRole)\u003c-[:AZHasRole|AZMemberOf*1..2]-(:AZBase)\nWHERE t.name =~ '(?i)^(Global Administrator|User Administrator|Cloud Application Administrator|Authentication Policy Administrator|Exchange Administrator|Helpdesk Administrator|Privileged Authentication Administrator|Privileged Role Administrator).*$'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "251fc893-7a6b-4a0a-8650-9d5408d38c3c": {
+    "text": "// Replace the TRUSTED domain SID\n// Replace the TRUSTING domain SID\nMATCH p=(Trusted:Base)-[:AD_ATTACK_PATHS]->(Trusting:Base)\nWHERE Trusted.domainsid = 'S-1-5-21-1111111111-1111111111-1111111111'\nAND Trusting.domainsid = 'S-1-5-21-2222222222-2222222222-2222222222'\nRETURN p\nLIMIT 1000",
+    "summary": "All paths crossing a specific trust from a trusted to a trusting domain. This query contains example values: edit them as its comment describes before running it.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "92f269ee-3727-4ffa-947b-aad492ac0fa2": {
+    "text": "MATCH (n:AZServicePrincipal)\nOPTIONAL MATCH p1=(n)-[:AZHasRole]->(:AZRole)\nOPTIONAL MATCH p2=(n)-[:AZMemberOf*1..]->(:AZGroup)-[:AZHasRole]->(:AZRole)\nRETURN p1, p2",
+    "summary": "Return all privileged Azure Service Principals.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "74440269-eb41-476b-8dec-b4095569b029": {
+    "text": "MATCH p=(:AZServicePrincipal)-[:AZMGAppRoleAssignment_ReadWrite_All|AZMGApplication_ReadWrite_All|AZMGDirectory_ReadWrite_All|AZMGGroupMember_ReadWrite_All|AZMGGroup_ReadWrite_All|AZMGRoleManagement_ReadWrite_Directory|AZMGServicePrincipalEndpoint_ReadWrite_All]->(:AZServicePrincipal)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "e6d6b5da-89da-4514-a409-2d6e368397da": {
+    "text": "MATCH p=(:AZServicePrincipal)-[:AZMGGrantAppRoles]->(:AZTenant)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d819b346-b285-4e82-8d8d-2798d34716e2": {
+    "text": "MATCH p = (:AZGroup)-[:AZMemberOf*3..]->(:AZGroup)\n// Matches Azure groups with 3 or more MemberOf hops to another Azure group\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies Azure AD groups nested more than 3 levels deep. Excessive nesting complexity reduces auditability and increases the risk of misconfigured permissions.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "10b363f9-09c0-4317-9040-083ebbbf8e71": {
+    "text": "MATCH (m:AZBase)-[:AZHasRole|AZRoleEligible]->(r:AZRole)\nWHERE r.objectid STARTS WITH '62E90394-69F5-4237-9190-012177145E10' // Global Administrator role\nWITH r, COUNT(m) AS gaCount\nWHERE gaCount \u003c 2 // fewer than 2 members assigned\nRETURN r",
+    "summary": "Global Administrator role with fewer than 2 assigned members, creating a single point of failure for Entra ID tenant administration and emergency access.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d527c445-aa1b-41cb-9a19-98cb24854528": {
+    "text": "MATCH (m:AZBase)-[:AZHasRole|AZRoleEligible]->(r:AZRole)\nWHERE r.objectid STARTS WITH '62E90394-69F5-4237-9190-012177145E10' // Global Administrator role\nWITH r, COUNT(m) AS gaCount\nWHERE gaCount > 5 // exceeds recommended maximum of 5\nRETURN r",
+    "summary": "Global Administrator role with more than 5 assigned members, exceeding Microsoft's recommended maximum and unnecessarily expanding the blast radius of a tenant compromise.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "77a708b8-962e-4c3d-ad70-e994126aaeba": {
+    "text": "MATCH p = (:Base)-[:ManageCertificates|ManageCA]->(:EnterpriseCA)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "c8dd3479-8063-450a-9456-557bc5f39e10": {
+    "text": "MATCH p=(eca:EnterpriseCA)\u003c-[:HostsCAService]-(c:Computer)\nWHERE (\n  NOT eca.casecuritycollected = true\n  OR NOT eca.enrollmentagentrestrictionscollected = true\n  OR NOT eca.isuserspecifiessanenabledcollected = true\n  OR NOT eca.roleseparationenabledcollected = true\n)\n// Exclude inactive CAs\nAND c.enabled = true\nAND c.lastlogontimestamp > (datetime().epochseconds - (30 * 86400))\nRETURN p",
+    "summary": "BloodHound's ADCS analysis requires collecting CA registry data to increase accuracy/enable more edges. Collection by default requires SharpHound has Administrators membership. Requires SharpHound v2.3.5 or above. It only requires one misconfigured CA to potentially a full forest compromise by any principal. EnterpriseCAs returned by this query have an incomplete collection for one or more of the queried attributes.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "3f0fa2f3-fbdf-42c0-9e7d-97e689009161": {
+    "text": "MATCH p=(:Domain)\u003c-[:DCFor]-(c:Computer)\nWHERE (\n  c.strongcertificatebindingenforcementraw IS NULL\n  OR c.vulnerablenetlogonsecuritydescriptorcollected IS NULL\n  OR c.vulnerablenetlogonsecuritydescriptorcollected = false\n)\n// Exclude inactive DCs\nAND c.enabled = true\nAND c.lastlogontimestamp > (datetime().epochseconds - (30 * 86400))\nRETURN p",
+    "summary": "Returns active DCs with incomplete collection of certificate binding enforcement or the Netlogon security descriptor. DC registry data supports BloodHound's ADCS analysis and assessment of Netlogon secure channel exceptions. Collection requires Administrators membership on the DC by default. Requires SharpHound v2.3.5 or above for certificate binding enforcement; Netlogon collection requires SharpHound v2.8.0 or above and BloodHound v8.3.0 or above.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "396c7b67-fb5d-4c04-bb13-8007f0dfc9b1": {
+    "text": "MATCH p = (n:Base)-[:Owns|WriteOwner|WriteDacl|GenericAll|GenericWrite]->(m:Base)\nWHERE m.distinguishedname CONTAINS \"PUBLIC KEY SERVICES\"\nAND NOT n.objectid ENDS WITH \"-512\" // Domain Admins\nAND NOT n.objectid ENDS WITH \"-519\" // Enterprise Admins\nAND NOT n.objectid ENDS WITH \"-544\" // Administrators\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "92aa81d6-b08e-4abb-ae39-ecbe5735a74c": {
+    "text": "MATCH p=(c:Computer)\u003c-[r:Owns|OwnsLimitedRights]-(n:User)\nWHERE c.haslaps = true\nAND c.enabled = true\nAND (\n  type(r) = 'Owns'\n  OR ANY(privilege IN r.privileges WHERE privilege IN ['ReadLAPSPassword', 'AllExtendedRights', 'GenericAll', 'WriteDacl'])\n)\nRETURN p",
+    "summary": "Owners of enabled LAPS-managed computers whose ownership rights allow reading LAPS passwords or modifying the DACL to grant that access.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "6b1fcfb6-b010-41a2-9d31-f9872fe994ff": {
+    "text": "MATCH (n:Computer)\nWHERE n.smbsigning = False\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d43a7bdc-33c6-4a39-a3bb-24115749e595": {
+    "text": "MATCH p=(s:Group)-[:AdminTo]->(:Computer)\nWHERE s.objectid ENDS WITH '-513'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "aa4bfa95-e7b9-4d56-8f35-f34f04d7b6f4": {
+    "text": "MATCH p=(s:Group)-[:AllExtendedRights|ReadLAPSPassword]->(:Computer)\nWHERE s.objectid ENDS WITH '-513'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "093a8e04-4f79-4264-a64b-4e52a630cd0d": {
+    "text": "MATCH p = (s:Computer)-[:MemberOf*0..]->()-[:AdminTo]->(d:Computer)\nWHERE s \u003c> d\nRETURN p\nLIMIT 1000",
+    "summary": "Finds computers with AdminTo edges over other computers, including rights derived through nested group memberships.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "622bf05c-b34b-4538-9a1e-524a2f6f58b0": {
+    "text": "MATCH p=(c:Computer)-[:MemberOf*1..]->(g:Group)\nWHERE g.objectid ENDS WITH 'S-1-5-32-544' // Administrators\nOR g.objectid ENDS WITH 'S-1-5-32-551' // Backup Operators\nOR g.objectid ENDS WITH '-512' // Domain Admins\nOR g.objectid ENDS WITH '-519' // Enterprise Admins\nOR g.objectid ENDS WITH '-527' // Enterprise Key Admins\nOR g.objectid ENDS WITH '-526' // Key Admins\nOR g.objectid ENDS WITH '-518' // Schema Admins\nOR g.objectid ENDS WITH 'S-1-5-32-548' // Account Operators\nOR g.objectid ENDS WITH 'S-1-5-32-569' // Cryptographic Operators\nOR g.objectid ENDS WITH 'S-1-5-32-562' // Distributed COM Users\nOR g.name STARTS WITH 'DNSADMINS@' // DNS Admins\nOR g.objectid ENDS WITH '-557' // Incoming Forest Trust Builders\nOR g.objectid ENDS WITH 'S-1-5-32-559' // Performance Log Users\nOR g.objectid ENDS WITH 'S-1-5-32-550' // Print Operators\nOR g.objectid ENDS WITH 'S-1-5-32-549' // Server Operators\nOR g.objectid ENDS WITH 'S-1-5-32-552' // Replicators\nOR (g.objectid ENDS WITH '-516' AND NOT c.isdc = true) // Domain Controllers (excludes legitimate DCs)\nRETURN p",
+    "summary": "Finds computers that are members of builtin privileged groups, which is uncommon and possibly bad practice.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5862dc4e-6f6f-4321-9474-d838968495ed": {
+    "text": "MATCH p=(n:Computer)-[r:MemberOf]->(g:Group)\nWHERE r.isprimarygroup = true\nAND (\n  (\n    n.isreadonlydc = true\n    AND NOT g.objectid ENDS WITH \"-521\" // Read-Only Domain Controllers\n  )\n  OR\n  (\n    n.isdc = true\n    AND coalesce(n.isreadonlydc, false) = false\n    AND NOT g.objectid ENDS WITH \"-516\" // Domain Controllers\n  )\n  OR\n  (\n    coalesce(n.isdc, false) = false\n    AND coalesce(n.isreadonlydc, false) = false\n    AND NOT g.objectid ENDS WITH \"-515\" // Domain Computers\n  )\n)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "8fbb372e-f3fd-4fc8-a362-06d6315812c9": {
+    "text": "WITH 60 AS password_age_days\nMATCH (n:Computer)\nWHERE n.enabled = true\nAND n.whencreated \u003c (datetime().epochseconds - (password_age_days * 86400))\nAND n.lastlogontimestamp > (datetime().epochseconds - (60 * 86400))\nAND n.lastlogon > (datetime().epochseconds - (60 * 86400))\nAND n.pwdlastset \u003c (datetime().epochseconds - (password_age_days * 86400))\nAND ANY(spn IN n.serviceprincipalnames WHERE\n  toLower(spn) CONTAINS 'mssqlservercluster' OR\n  toLower(spn) CONTAINS 'mssqlserverclustermgmtapi' OR\n  toLower(spn) CONTAINS 'msclustervirtualserver')\nRETURN n\nLIMIT 1000",
+    "summary": "Identifies enabled MSSQL failover cluster computer accounts whose password has not changed in the last 60 days and have logged on recently.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "185c5010-8d4f-4f9b-b24e-831707dddfca": {
+    "text": "WITH 60 as rotation_period\nMATCH (n:Computer)\nWHERE n.pwdlastset \u003c (datetime().epochseconds - (rotation_period * 86400)) // password not rotated\nAND n.enabled = true // enabled computers\nAND n.whencreated \u003c (datetime().epochseconds - (rotation_period * 86400)) // exclude recently created computers\nAND n.lastlogontimestamp > (datetime().epochseconds - (rotation_period * 86400)) // active computers (Replicated value)\nAND n.lastlogon > (datetime().epochseconds - (rotation_period * 86400)) // active computers (Non-replicated value)\nRETURN n",
+    "summary": "Machine account passwords are regularly changed for security purposes. Starting with Windows 2000-based computers, the machine account password automatically changes every 30 days.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "51107ad1-f0bc-43d3-a561-5cee471ca196": {
+    "text": "MATCH (c:Computer)\nWHERE c.webclientrunning = True\nRETURN c LIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a9ddca74-feeb-4dbf-8b0f-de08b3cfa8a6": {
+    "text": "MATCH (c:Computer)\nWHERE c.restrictoutboundntlm = True\nRETURN c LIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d06d3b14-0318-4fa9-9639-4b79ccaf3c2c": {
+    "text": "MATCH (c:Computer)\nWHERE c.operatingsystem =~ '(?i).*Windows.* (2000|2003|2008|2012|xp|vista|7|8|me|nt).*'\nRETURN c\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "7c50f724-c467-4005-8e3f-9a6ce1461db0": {
+    "text": "MATCH (c:Computer)\nWHERE c.operatingsystem =~ '(?i).*WINDOWS (SERVER)? ?(10|11|2019|2022|2025).*'\nAND c.haslaps = false\nAND c.enabled = true\nRETURN c\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5cf1f354-80d4-420e-bc4b-424fabc21a56": {
+    "text": "MATCH p=(n:Domain)-[:CrossForestTrust|SpoofSIDHistory|AbuseTGTDelegation]-(m:Domain)\nWHERE (n)-[:SpoofSIDHistory|AbuseTGTDelegation]-(m)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "3f87e0b0-fc06-4986-a94c-e08781253dc8": {
+    "text": "MATCH p = (dc:Computer)-[:DCFor]->(:Domain)\nWHERE (dc.ldapavailable = True AND dc.ldapsigning = False)\nOR (dc.ldapsavailable = True AND dc.ldapsepa = False)\nOR (dc.ldapavailable = True AND dc.ldapsavailable = True AND dc.ldapsigning = False and dc.ldapsepa = True)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "9b8b9c18-f8c6-4c54-a20f-de0f7a7edbe0": {
+    "text": "MATCH p=(s:Group)-[r:AD_ATTACK_PATHS]->(:Base)\nWHERE s.objectid ENDS WITH '-513'\nAND NOT r:MemberOf\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "e3f2b53a-7ce6-4e52-9c74-68b69338288b": {
+    "text": "MATCH (n:AZDevice)\nWHERE n.operatingsystem CONTAINS 'WINDOWS'\nAND n.operatingsystemversion =~ '(10.0.19044|10.0.22000|10.0.19043|10.0.19042|10.0.19041|10.0.18363|10.0.18362|10.0.17763|10.0.17134|10.0.16299|10.0.15063|10.0.14393|10.0.10586|10.0.10240|6.3.9600|6.2.9200|6.1.7601|6.0.6200|5.1.2600|6.0.6003|5.2.3790|5.0.2195).?.*'\nRETURN n\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "e2f3fd0a-1df2-4089-b0a4-272ad6e369a9": {
+    "text": "MATCH (s)-[:MemberOf*0..]->(g:Group)\nWHERE g.objectid ENDS WITH '-516'\nWITH COLLECT(s) AS exclude\nMATCH p = (c:Computer)-[:HasSession]->(:User)-[:MemberOf*1..]->(g:Group)\nWHERE g.objectid ENDS WITH '-512' AND NOT c IN exclude\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "4b42513c-f89d-47ff-8d98-908af49d2b48": {
+    "text": "MATCH (dc:Computer)\nWHERE dc.isdc = true\nAND (dc.lmcompatibilitylevel IS NOT NULL AND NOT dc.lmcompatibilitylevel = 5)\nRETURN dc",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "799ea3ce-572b-4594-98c4-041aa2ae6176": {
+    "text": "MATCH p = (s:Computer)-[:DCFor]->(:Domain)\nWHERE s.certificatemappingmethodsraw IN [4, 5, 6, 7, 12, 13, 14, 15, 20, 21, 22, 23, 28, 29, 30, 31]\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a2444d99-10b5-412d-8fea-4b063cfddd2c": {
+    "text": "MATCH p = (s:Computer)-[:DCFor]->(:Domain)\nWHERE s.strongcertificatebindingenforcementraw = 0 OR s.strongcertificatebindingenforcementraw = 1\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "f39c4953-ae92-4d67-bb50-eb1a161d4d3f": {
+    "text": "MATCH (n:Group)\nWHERE n.name CONTAINS \"$$$@\"\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "815ff190-f6f3-4757-a516-2f4bf589b705": {
+    "text": "MATCH p=(n:Group)-[r:GenericAll]->(m:Domain)\nWHERE n.objectid ENDS WITH \"-527\" // Enterprise Key Admins\nRETURN p",
+    "summary": "Finds cases where the Enterprise Key Admins group holds a GenericAll (Full Control) ACE on a Domain node. This condition indicates the adprep/domainprep bug from affected Windows Server 2016 builds, where instead of being scoped to WriteProperty on msDS-KeyCredentialLink, the group was inadvertently granted unrestricted control over the domain naming context and all descendant objects — enabling any member to perform a DCSync attack and harvest credential material from the entire domain.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "f2d09c94-b6f2-4901-9a2d-f8bacd61edc7": {
+    "text": "MATCH p=(n:Group)-[r:WriteDacl|ForceChangePassword|AddMember]->(m:Base)\nWHERE n.name STARTS WITH \"EXCHANGE \"\nAND (m:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "1e1e6fdd-6973-4547-906c-a494b5fbdcba": {
+    "text": "MATCH p=(n:Group)-[:MemberOf]->(m:Group)\nWHERE n.objectid ENDS WITH \"S-1-5-11\" // Authenticated Users\nAND m.objectid ENDS WITH \"S-1-5-32-554\" // Pre-Windows 2000 Compatible Access\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a950fdab-5934-4c69-a88b-e2e0e3da9d52": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^.{7}[^0].*\"\nRETURN n",
+    "summary": "Checks the fAllowAnonNSPI flag of dSHeuristics.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "41a08d76-f8a5-4296-ad19-464c4c5c69fe": {
+    "text": "MATCH p=(n:Group)-[:MemberOf]->(m:Group)\nWHERE (n.objectid ENDS WITH \"S-1-5-7\" // Anonymous\nOR n.objectid ENDS WITH \"S-1-1-0\") // Everyone\nAND m.objectid ENDS WITH \"S-1-5-32-554\" // Pre-Windows 2000 Compatible Access\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ebc79aa4-e816-4be8-93fe-a0b30dbc771d": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^.{6}2.*\"\nRETURN n",
+    "summary": "Checks the fLDAPBlockAnonOps flag of dSHeuristics.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "79f8d8f9-8291-4bf7-a13a-15989018075f": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^.{15}[^0].*\"\nRETURN n",
+    "summary": "Checks the dwAdminSDExMask flag of dSHeuristics.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "02202726-d86d-46c2-891c-9770c635f76f": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^(.{0,27}|.{27}[^1].*)$\"\nRETURN n",
+    "summary": "Checks the AttributeAuthorizationOnLDAPAdd flag of dSHeuristics.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "cb0b1591-5c3e-45f1-afb7-984e5ad865d0": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^.{20}[^0].*\"\nRETURN n",
+    "summary": "Checks the DoNotVerifyUPNAndOrSPNUniqueness flag of dSHeuristics.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "421921fa-bc0f-4659-9680-b7481adcb132": {
+    "text": "MATCH (d:Domain)\nWHERE (\n  d.machineaccountquota IS NULL // NULL = no limit is set\n  OR d.machineaccountquota > 0)\nAND d.collected = true\nRETURN d",
+    "summary": "Identifies domains where authenticated users can create machine accounts (machineaccountquota > 0 or unlimited). Does not check the \"Add workstations to domain\" security policy on Domain Controllers.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "05e2a94b-5ee6-47ec-b715-3982f30af01b": {
+    "text": "MATCH (n:Domain)\nWHERE n.dsheuristics =~ \"^.{2}1.*\"\nRETURN n",
+    "summary": "Checks the fDoListObject flag of dSHeuristics.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "7d258d2d-a43d-4a90-85d7-71c946ae5fd7": {
+    "text": "MATCH (n:Domain)\nWHERE n.minpwdlength \u003c 15\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "3359a295-7cfd-491f-976b-c5a68647431c": {
+    "text": "MATCH (n:Group)\u003c-[:MemberOf]-(:Computer)\nWHERE n.objectid ENDS WITH '-516'\nWITH n, COUNT(n) AS dcCount\nWHERE dcCount = 1\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "3da9d14a-f1cb-4df7-b3da-8d73ff5c401b": {
+    "text": "MATCH (n:Domain)\nWHERE toString(n.functionallevel) IN ['2016', '2012 R2', '2012', '2008','2003','2003 Interim','2000 Mixed/Native']\nRETURN  n",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "f046e95a-5f84-4e83-bcda-6e83f3d8e21a": {
+    "text": "MATCH (d:Domain)-[:Contains*1..]->(n:Base)\nWHERE (n:Tag_Tier_Zero)\nWITH d, COUNT(n) AS adminCount\nWHERE adminCount > 50\nRETURN d",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "97e05e67-5961-4aba-a8e7-fe5f92334035": {
+    "text": "MATCH (s:Domain)-[:Contains*1..]->(t:Base)\nWHERE s.expirepasswordsonsmartcardonlyaccounts = false\nAND t.enabled = true\nAND t.smartcardrequired = true\nRETURN s",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "86b0e862-88d6-4202-9fc1-009746d313f7": {
+    "text": "MATCH (domain:Domain)\nOPTIONAL MATCH (gmsa:User)\nWHERE gmsa.domainsid = domain.objectid AND gmsa.gmsa = true\nWITH domain, COLLECT(gmsa) AS domaingmsa\nWHERE SIZE(domaingmsa) = 0\nRETURN domain",
+    "summary": "Returns domains that do not use Group Managed Service Accounts (gMSAs)",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "f9b440b5-732c-4ed3-b6d2-83857db17e1a": {
+    "text": "MATCH (d:Domain)\nOPTIONAL MATCH (c:Computer)\nWHERE c.domainsid = d.objectid AND c.haslaps = true\nWITH d, COLLECT(c) AS computers\nWHERE SIZE(computers) = 0\nRETURN d",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8c3e0811-a31b-45b4-a29d-1dce80fa2c5f": {
+    "text": "MATCH (n:Domain)\nWHERE n.collected = true\nOPTIONAL MATCH (m:Group)\nWHERE m.name ENDS WITH n.name\nAND m.objectid ENDS WITH '-525'\nWITH n, m\nWHERE m IS NULL\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "60881923-296c-4702-adf7-a4f059dc9bb8": {
+    "text": "MATCH (n:EnterpriseCA)\nWHERE n.hasvulnerableendpoint=true\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "08c20218-f4bc-49be-bad7-498b1053b302": {
+    "text": "MATCH (n:AZBase)\nWHERE (n:Tag_Tier_Zero)\nAND n.enabled = true\nAND (\n  // never signed in AND created more than 60+ days\n  (\n    coalesce(n.lastsuccessfulsignindatetime, '') = ''\n    AND n.whencreated \u003c tostring(datetime() - duration('P60D'))\n  )\n\n  // OR not signed-in for more than 60+ days\n  OR n.lastsuccessfulsignindatetime \u003c tostring(datetime() - duration('P60D'))\n)\nRETURN n",
+    "summary": "Enabled Entra ID Tier Zero principals with no sign-in activity in 60 days, or that have never signed in. Stale privileged accounts should be reviewed and removed to reduce the attack surface.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "bb0f620d-6a55-4413-ac74-4c82905e8598": {
+    "text": "MATCH (n:User)\nWHERE n.objectid ENDS WITH \"-501\"\nAND n.enabled = true\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "140a68eb-d21c-4b75-971f-309225fb2d75": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(:CertTemplate)-[:ExtendedByPolicy]->(:IssuancePolicy)-[:OIDGroupLink]->(:Group)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "96e70597-2d74-4503-a624-f1e30b642894": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(eca:EnterpriseCA)\nWHERE eca.isuserspecifiessanenabled = True\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "1c1435b1-bad0-49f2-ba7d-932e047c0af4": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(eca:EnterpriseCA)\nWHERE eca.hasvulnerableendpoint = True\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "2af855bc-f48f-4b22-9839-627d8231e425": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nWHERE ct.enrolleesuppliessubject = True\nAND ct.authenticationenabled = True\nAND ct.requiresmanagerapproval = False\nAND (ct.authorizedsignatures = 0 OR ct.schemaversion = 1)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "78d59fe1-e1a0-4813-adc9-c3c96ac08b66": {
+    "text": "MATCH p=(:Base)-[:Enroll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)-[:TrustedForNTAuth]->(:NTAuthStore)-[:NTAuthStoreFor]->(:Domain)\nWHERE ct.enrolleesuppliessubject = True\nAND ct.authenticationenabled = False\nAND ct.requiresmanagerapproval = False\nAND ct.schemaversion = 1\nRETURN p",
+    "summary": "Enrollment rights on certificate templates that meet the requirements for the ADCS ESC15 (EKUwu) attack, addressed by CVE-2024-49019.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "37d9fc78-0c4c-4ef8-bf01-0722a8458ae9": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nWHERE ct.enrolleesuppliessubject = True\nAND ct.requiresmanagerapproval = False\nAND (ct.authorizedsignatures = 0 OR ct.schemaversion = 1)\nAND (\n  '1.3.6.1.5.5.7.3.1' IN ct.effectiveekus\n  OR '2.5.29.37.0' IN ct.effectiveekus\n  OR SIZE(ct.effectiveekus) = 0\n)\nRETURN p\nLIMIT 1000",
+    "summary": "Enrollment rights on published certificate templates that allow an enrollee to supply an arbitrary subject and issue certificates suitable for server authentication, meeting the certificate template requirements for ADCS ESC17.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ebc77984-1ceb-4ed2-a395-ce1067847941": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(c:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nWHERE c.requiresmanagerapproval = false\nAND (c.effectiveekus = [''] OR '2.5.29.37.0' IN c.effectiveekus OR c.effectiveekus IS NULL)\nAND (c.authorizedsignatures = 0 OR c.schemaversion = 1)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "0677b70c-4e04-4e89-a6a2-f5764604a6a7": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nWHERE ct.nosecurityextension = true\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a4ae2e54-aad3-4bfd-a12d-90cb8a9cbc86": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8483bf5b-89f1-4723-abb2-c48295f6393e": {
+    "text": "MATCH p = (:Base)-[:Enroll|GenericAll|AllExtendedRights]->(ct:CertTemplate)-[:PublishedTo]->(:EnterpriseCA)\nWHERE '1.3.6.1.4.1.311.20.2.1' IN ct.effectiveekus\nOR '2.5.29.37.0' IN ct.effectiveekus\nOR SIZE(ct.effectiveekus) = 0\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "1867abf8-08e3-4ea8-8f65-8366079d35c4": {
+    "text": "MATCH (n:Computer)\nWHERE n.name STARTS WITH \"AZUREADSSOACC.\"\nAND n.pwdlastset \u003c (datetime().epochseconds - (30 * 86400))\nRETURN n",
+    "summary": "Microsoft highly recommends that you roll over the Entra ID SSO Kerberos decryption key at least every 30 days.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "62722d5f-bd93-4d11-beeb-9be261827e4e": {
+    "text": "MATCH p = (:AZUser)-[:SyncedToADUser]->(:User)-[:MemberOf]->(t:Group)\nWHERE t.objectid ENDS WITH '-512'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "74d7993c-24af-4df7-8402-5c6fb22d088c": {
+    "text": "MATCH p = (:AZUser)-[:AZRoleApprover]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b70a6512-21e1-4d6e-926a-fba44646085d": {
+    "text": "MATCH p = (:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZRoleApprover]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b87899ce-3a51-401a-ae39-ef271b566e3d": {
+    "text": "MATCH p = (:AZUser)-[:AZRoleEligible]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "2e36c81b-25ed-40ba-afec-5f5f6443e095": {
+    "text": "MATCH p = (:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZRoleEligible]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "327ef6a5-bfa8-4c92-b35a-d3df85264a24": {
+    "text": "MATCH p = (sp:AZServicePrincipal)-[:AZMemberOf]->(g:AZGroup)\nWHERE toUpper(sp.appownerorganizationid) \u003c> toUpper(g.tenantid)\n// Ensure AZServicePrincipal has a valid appownerorganizationid\nAND sp.appownerorganizationid CONTAINS \"-\"\nRETURN p\nLIMIT 1000",
+    "summary": "Review each to validate whether their presence is expected and whether the assigned group memberships are appropriate for the foreign service principal.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b6235820-4e0d-4dfa-af5b-729b5644feb5": {
+    "text": "MATCH p = (sp:AZServicePrincipal)-[:AZHasRole]->(r:AZRole)\nWHERE toUpper(sp.appownerorganizationid) \u003c> toUpper(sp.tenantid)\n// Ensure AZServicePrincipal has a valid appownerorganizationid\nAND sp.appownerorganizationid CONTAINS \"-\"\nRETURN p\nLIMIT 1000",
+    "summary": "Entra ID admin roles grant significant control over a tenant environment, even if the role is not a default Tier Zero / High Value role",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d7a180c8-5624-4fc1-a407-deeb2ad3054c": {
+    "text": "MATCH p = (sp1:AZServicePrincipal)-[r:AZMGGroupMember_ReadWrite_All|AZMGServicePrincipalEndpoint_ReadWrite_All|AZMGAppRoleAssignment_ReadWrite_All|AZMGGroup_ReadWrite_All|AZMGDirectory_ReadWrite_All|AZMGRoleManagement_ReadWrite_Directory]->(sp2:AZServicePrincipal)\nWHERE toUpper(sp1.appownerorganizationid) \u003c> toUpper(sp1.tenantid)\n// Ensure AZServicePrincipal has a valid appownerorganizationid\nAND sp1.appownerorganizationid CONTAINS \"-\"\nRETURN p\nLIMIT 1000",
+    "summary": "MS Graph app role assignments provide significant power within an Entra ID tenant, similar to an Admin role.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "bf8701bb-964f-484e-98e9-6a5dc9a0b35f": {
+    "text": "MATCH p=(s:Base)-[:MemberOf]->(t:Group)\nWHERE s.domainsid \u003c> t.domainsid\nAND (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies foreign domain principals that are direct members of Tier Zero groups.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "82191294-bc75-4053-8646-f5be4ceb2a24": {
+    "text": "MATCH p = (g:GPO)-[:GPLink]->(:Domain)-[:Contains*1..]->(c:Computer)\nWHERE toString(g.gpostatusraw) = '2' // computer configuration disabled\n  AND c.enabled = true\nRETURN p\nLIMIT 1000",
+    "summary": "Shows GPOs with computer configuration disabled (status 2) linked at the domain level with descendant enabled computers. Returns up to 1000 GPLink and Contains paths to those computers. Linked scope does not establish effective policy application and does not account for blocked inheritance, enforcement, security filtering, or WMI filtering.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "361c044c-e76b-4969-a27c-c08ca588f1b1": {
+    "text": "MATCH (g:GPO)\nWHERE g.gpcpath IS NOT NULL\n  AND NOT (toUpper(g.gpcpath) CONTAINS (\n    head(tail(split(toUpper(g.name), '@'))) + '\\\\SYSVOL\\\\'\n  ))\nRETURN g\nLIMIT 1000",
+    "summary": "Finds GPOs whose collected GPC path does not contain \u003cdomain>\\SYSVOL\\",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a1afd8a8-bdb2-466f-b876-c470521f5055": {
+    "text": "MATCH p = (g:GPO)-[:GPLink]->(:Domain)-[:Contains*1..]->(u:User)\nWHERE toString(g.gpostatusraw) = '1' // user configuration disabled\n  AND u.enabled = true\nRETURN p\nLIMIT 1000",
+    "summary": "Shows GPOs with user configuration disabled (status 1) linked at the domain level with descendant enabled users. Returns up to 1000 GPLink and Contains paths to those users. Linked scope does not establish effective policy application and does not account for blocked inheritance, enforcement, security filtering, or WMI filtering.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "a9a78633-0cf1-4ab1-9152-dbfc8aab362f": {
+    "text": "MATCH p=(m:AZBase)-[:AZHasRole|AZRoleEligible]->(n:AZRole)\nWHERE n.objectid STARTS WITH '62E90394-69F5-4237-9190-012177145E10' // Global Administrator role\nAND coalesce(m.lastsuccessfulsignindatetime, '') \u003c> '' // sign-in data must be present\nAND m.lastsuccessfulsignindatetime > date() - duration('P14D') // signed in within last 14 days\nRETURN p",
+    "summary": "Entra ID principals assigned the Global Administrator role with sign-in activity in the past 14 days. Frequent use of the Global Administrator role indicates it is not being reserved for emergency access only.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "372579b2-a671-4697-a771-a9d32c5c61da": {
+    "text": "MATCH p = (:Tag_Tier_Zero)-[:SyncedToADUser|SyncedToEntraUser]->(:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "1b3ae310-ffa7-4ce5-a37f-6111aef600c8": {
+    "text": "MATCH (n:User)\nWHERE (n.objectid ENDS WITH '-502'\nOR n.name STARTS WITH 'AZUREADKERBEROS.'\nOR n.name STARTS WITH 'KRBTGT_AZUREAD@')\nAND n.pwdlastset \u003c (datetime().epochseconds - (365 * 86400))\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "9907b208-494c-4ba6-846d-485e6de14e17": {
+    "text": "MATCH (u:User)\nWHERE u.hasspn = true\n  AND u.enabled = true\n  AND NOT u.objectid ENDS WITH '-502'\n  AND NOT COALESCE(u.gmsa, false) = true\n  AND NOT COALESCE(u.msa, false) = true\nMATCH (u)-[:MemberOf|AdminTo*1..]->(c:Computer)\nWITH DISTINCT u, COUNT(c) AS adminCount\nRETURN u\nORDER BY adminCount DESC\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "42a856fc-257a-4142-9592-ca95fd49e579": {
+    "text": "MATCH p=(n:Base)-[:MemberOf*1..]->(g:Group)\nWHERE (\n  g.objectid ENDS WITH '-512' // Domain Admins\n  OR g.objectid ENDS WITH '-519' // Enterprise Admins\n  OR g.objectid ENDS WITH '-518' // Schema Admins\n  OR g.objectid ENDS WITH 'S-1-5-32-544' // Administrators\n)\nAND n.hasspn = true\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "cb8cf96e-21c9-422b-9439-390a13446ca6": {
+    "text": "MATCH (n:Base)\nWHERE n.hasspn = true\nAND ANY(encryption_type IN n.supportedencryptiontypes WHERE encryption_type CONTAINS 'RC4') // RC4 explicitly permitted\nRETURN n\nLIMIT 100",
+    "summary": "Service accounts with RC4 explicitly permitted in msDS-SupportedEncryptionTypes, which are therefore still issued RC4-encrypted service tickets after RC4 disablement enforcement and remain exposed to offline password recovery through Kerberoasting.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "8ff729ab-74e2-44a7-b02b-e9a81137c44b": {
+    "text": "MATCH (n:Base)\nWHERE n.hasspn = true\nAND ANY(encryption_type IN n.supportedencryptiontypes\n  WHERE encryption_type \u003c> 'Not defined')\nAND NONE(encryption_type IN n.supportedencryptiontypes WHERE encryption_type IN [\n  'AES128-CTS-HMAC-SHA1-96',\n  'AES256-CTS-HMAC-SHA1-96'\n])\nRETURN n\nLIMIT 1000",
+    "summary": "SPN accounts with an explicit supported encryption type configuration that excludes AES128 and AES256 ticket encryption. Unset and empty configurations are excluded because updated domain controllers default to AES under CVE-2026-20833 enforcement. Assumes default KDC settings and available AES keys; does not inspect effective KDC policy or key material.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "dde133d2-b4d2-4de9-a656-905f3bf066f3": {
+    "text": "MATCH p=(n:Group)-[:MemberOfLocalGroup]->(m:ADLocalGroup)-[:LocalToComputer]->(:Computer)\nWHERE n.objectid =~ \".*-(S-1-5-11|S-1-1-0|S-1-5-32-545|S-1-5-7|-513|-515)$\" // Authenticated Users, Everyone, Users, Anonymous, Domain Users, Domain Computers\nAND NOT m.objectid =~ \".*-(545|574|554)$\" // Users, Certificate Service DCOM Access, Pre-Windows 2000 Compatible Access\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "a334f21a-3d7f-448e-b7ea-1465a3127bce": {
+    "text": "MATCH p=(n:Group)-[:MemberOf*0..]->(:Group)-[r:AD_ATTACK_PATHS]->(:Base)\nWHERE (\n    n.objectid ENDS WITH \"-513\"        // DOMAIN USERS\n    OR n.objectid ENDS WITH \"-515\"     // DOMAIN COMPUTERS\n    OR n.objectid ENDS WITH \"-S-1-5-11\" // AUTHENTICATED USERS\n    OR n.objectid ENDS WITH \"-S-1-1-0\"  // EVERYONE\n    OR n.objectid ENDS WITH \"S-1-5-32-545\" // USERS\n    OR n.objectid ENDS WITH \"S-1-5-32-546\" // GUESTS\n    OR n.objectid ENDS WITH \"S-1-5-7\"   // ANONYMOUS\n)\nAND NOT type(r) IN [\"MemberOf\", \"ClaimSpecialIdentity\"]\nRETURN p",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "3408ccaf-1f42-4c10-b09a-e986661f84d7": {
+    "text": "MATCH p = (n:Base)\u003c-[:Contains*1..]-(:Domain)\nWHERE n.adminsdholderprotected = True\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "c88bfab4-3da0-4b36-b71d-7b324ebd2243": {
+    "text": "MATCH p = (t:Base)\u003c-[:Contains*1..]-(:Domain)\nWHERE (t:Tag_Owned)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "350b8b8a-ea4c-44f3-874b-c9316de6c41b": {
+    "text": "MATCH p = (t:AZBase)\u003c-[:AZContains*1..]-(:AZTenant)\nWHERE (t:Tag_Owned)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "e1ec8c3d-14c4-425a-b6fb-d401633b915d": {
+    "text": "WITH 60 as rotation_period\nMATCH (n:Base)\nWHERE (n.gmsa = true OR n.msa = true)\nAND n.pwdlastset \u003c (datetime().epochseconds - (rotation_period * 86400)) // password not rotated\nAND n.enabled = true // enabled principals\nAND n.whencreated \u003c (datetime().epochseconds - (rotation_period * 86400)) // exclude recently created computers\nAND n.lastlogontimestamp > (datetime().epochseconds - (rotation_period * 86400)) // active computers (Replicated value)\nAND n.lastlogon > (datetime().epochseconds - (rotation_period * 86400)) // active computers (Non-replicated value)\nRETURN n",
+    "summary": "Managed Service Account (gMSA / sMSA) passwords are automatically changed by AD every 30 days for security purposes.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "23665310-99fc-4a14-b00c-1739cad3a6be": {
+    "text": "MATCH p = (:Site)-[:Contains]->(n:Base)\nWHERE n:SiteServer OR n:SiteSubnet\nRETURN p\nLIMIT 1000",
+    "summary": "Shows sites and the site-server or site-subnet objects they contain.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8f14084b-5065-43d8-865a-a6ac52da25d1": {
+    "text": "MATCH p = (:Domain)-[:Contains*1..]->(:OU)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "4dabcb63-f521-47ae-ab19-63c728e3d0ec": {
+    "text": "MATCH (config:Container)\nWHERE config.distinguishedname STARTS WITH 'CN=CONFIGURATION,DC'\nMATCH p=(root:Domain)-[:Contains]->(config)\n// Optionally also find any other domains in that forest\nOPTIONAL MATCH t = (child:Domain)-[:SameForestTrust*..]->(root)\nOPTIONAL MATCH boundary=(:Domain)-[:AbuseTGTDelegation|SpoofSIDHistory]->(:Domain)\nRETURN p,t,boundary\nLIMIT 1000",
+    "summary": "Maps domain trusts while identifying each forest root (the domain holding the Configuration container) and highlighting the abusable trust boundaries between forests, where an attacker can traverse from one forest to another via TGT delegation abuse or SID history spoofing.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "268d3d26-5bc2-4820-a6ed-09d20f3d5413": {
+    "text": "MATCH p = (:Domain)-[:SameForestTrust|CrossForestTrust]->(:Domain)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d7d7e8c6-971c-48ca-a77e-92228ed01402": {
+    "text": "MATCH p = (:Base)-[:Owns|WriteOwner|WriteDacl|GenericAll|GenericWrite|WriteGPLink]->(:Site)-[:Contains]->(n:Base)\nWHERE n:SiteServer OR n:SiteSubnet\nRETURN p\nLIMIT 1000",
+    "summary": "Shows sites, their controllers, and the site-server or site-subnet objects they contain.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "aacb8a10-e2ab-4ba1-a6c5-f2896502299e": {
+    "text": "MATCH p = (:Site)-[:Contains]->(:SiteServer)-[:ServerIs]->(:Computer)\nRETURN p\nLIMIT 1000",
+    "summary": "Shows SiteServer nodes and the Computer objects they resolve to through ServerIs.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "3fa47036-3999-410a-834c-680ec8dfdd0b": {
+    "text": "MATCH p = (:Base)-[:Owns|WriteOwner|WriteDacl|GenericAll|GenericWrite]->(:GPO)-[:GPLink]->(:Site)-[:Contains]->(n:Base)\nWHERE n:SiteServer OR n:SiteSubnet\nRETURN p\nLIMIT 1000",
+    "summary": "Shows site-linked GPO controllers and affected site-servers and site-subnets",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5bd38b39-bdc9-4f4c-9463-fe0631904fe7": {
+    "text": "MATCH p = (:GPO)-[:GPLink]->(:Site)-[:Contains]->(n:Base)\nWHERE n:SiteServer OR n:SiteSubnet\nRETURN p\nLIMIT 1000",
+    "summary": "Shows site-linked GPOs and affected site-servers and site-subnets",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "19fc5acd-e30a-4038-a5b5-2e0494f93373": {
+    "text": "MATCH p=(:Base)-[:MemberOf*1..]->(m:Group)\nWHERE m.objectid ENDS WITH \"-571\"\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "97fb1310-d15d-4d63-82a2-8788056250f1": {
+    "text": "WITH 90 as days_since_change\nMATCH (u:User)\nWHERE u.name STARTS WITH \"MSOL_\"\nAND u.pwdlastset \u003c (datetime().epochseconds - (days_since_change * 86400))\nAND NOT u.pwdlastset IN [-1.0, 0.0]\nRETURN u",
+    "summary": "Micosoft recommends to change the password of MSOL accounts every 90 days to prevent attackers from allowing use of the high privileges",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "f906e689-7d04-4051-b726-4ef45213d82c": {
+    "text": "WITH 365 as maximum_days\nMATCH (n:User)\nWHERE n.objectid ENDS WITH \"-500\" // Built-in domain Administrator (RID 500)\nAND n.enabled = true\nAND n.whencreated \u003c (datetime().epochseconds - (maximum_days * 86400)) // Account created more than 365 days ago\nAND (\n  n.lastlogontimestamp \u003c (datetime().epochseconds - (maximum_days * 86400))\n  AND n.lastlogon \u003c (datetime().epochseconds - (maximum_days * 86400))\n)\nRETURN n\nLIMIT 1000",
+    "summary": "Identifies enabled built-in domain Administrator accounts (RID 500) with no logon activity in the past year, indicating break-glass testing is not being performed. Regular break-glass tests are critical to ensuring disaster recovery procedures are operational.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "dbe1220a-2f30-4af1-8090-a79f347cb5ba": {
+    "text": "MATCH p = (source)-[r:GenericAll|GenericWrite|WriteDacl|WriteAccountRestrictions|WriteOwner|Owns|OwnsLimitedRights|WriteOwnerLimitedRights]->(target)\nWHERE (source:User OR source:Group OR source:Computer)\nAND NOT (source:Tag_Tier_Zero)\nAND (target:User OR target:Computer)\nAND target.enabled = false\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies non-Tier Zero users, groups, or computers with dangerous control permissions over disabled user or computer objects.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "2aeefd57-cbe7-4f0e-907f-86a97d7b723c": {
+    "text": "MATCH p1=(n:Base)-[:ExecuteDCOM]->(c:Computer)\nWHERE NOT (n:Tag_Tier_Zero)\nAND c.isdc\nMATCH p2=(n)-[:MemberOf]->(g:Group)\nWHERE g.objectid ENDS WITH \"S-1-5-32-562\" // Distributed COM Users \nOR g.objectid ENDS WITH \"S-1-5-32-559\" // Performance Log Users\nRETURN p1,p2\nLIMIT 1000",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "e7f703b3-5dba-4aef-8346-4d589be2c828": {
+    "text": "MATCH (n:Base)\nWHERE (n:User OR n:Computer)\nAND n.admincount = true\nAND NOT (n:Tag_Tier_Zero)\nAND NOT n.objectid ENDS WITH '-502' // KRBTGT user\nAND NOT n.objectid ENDS WITH '-500' // Administrator user\nOPTIONAL MATCH (n)-[:MemberOf]->(g:Group)\nWHERE g.objectid ENDS WITH '-512' // Domain Admins\nOR g.objectid ENDS WITH '-548' // Account Operators\nOR g.objectid ENDS WITH '-544' // Administrators\nOR g.objectid ENDS WITH '-551' // Backup Operators\nOR g.objectid ENDS WITH '-516' // Domain Controllers\nOR g.objectid ENDS WITH '-519' // Enterprise Admins\nOR g.objectid ENDS WITH '-527' // Enterprise Key Admins\nOR g.objectid ENDS WITH '-526' // Key Admins\nOR g.objectid ENDS WITH '-550' // Print Operators\nOR g.objectid ENDS WITH '-521' // Read-Only Domain Controllers\nOR g.objectid ENDS WITH '-552' // Replicators\nOR g.objectid ENDS WITH '-518' // Schema Admins\nOR g.objectid ENDS WITH '-549' // Server Operators\nWITH n, g\nWHERE g IS NULL\nRETURN n",
+    "summary": "Accounts that were members of AD's built-in administrative groups, thus had the 'AdminCount' flag set, but are not currently in those groups and not tagged as Tier Zero. These accounts could still be highly privileged by other means.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "e7e9a927-3f34-42c7-b921-d8bcf626011e": {
+    "text": "MATCH (n:Base)\nWHERE n.unconstraineddelegation = true\n\n// The query excludes all Tier Zero objects by default\n// Exclude only DCs by removing the line below and uncomment the 'NOT n.isdc' line after\nAND NOT (n:Tag_Tier_Zero)\n//AND NOT n.isdc = true\n\nRETURN n",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "59744dfe-9411-4daf-b342-1203dc62acd4": {
+    "text": "MATCH p=(n:Base)-[:HasSIDHistory]->(m:Base)\nWHERE (m:Tag_Tier_Zero)\nAND NOT (n:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "d9e80a24-93a8-4847-b354-762b7ac7510d": {
+    "text": "MATCH p=(n:Base)-[:WriteDacl]->(g:Group)\nWHERE NOT (n:Tag_Tier_Zero)\nAND (g:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5ba7ad73-b6a3-4f18-8818-74e2088beb39": {
+    "text": "MATCH p = (m:Base)-[:AllowedToAct]->(n:Computer)\nWHERE NOT (n:Tag_Tier_Zero)\nRETURN p",
+    "summary": "Computers outside of Tier Zero where another principal has been granted the ability to impersonate users via resource-based constrained delegation (RBCD).",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "f02f57b9-ac94-4954-a698-4584457962eb": {
+    "text": "MATCH p=(n:AZBase)-[:AZOwns]->(g:AZGroup)\nWHERE NOT (n:Tag_Tier_Zero)\nAND (g:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "944cecfe-519b-4318-b226-e8520161b454": {
+    "text": "MATCH (n:Base)-[r:AD_ATTACK_PATHS]->(m:Base)\nWHERE NOT r:MemberOf\nAND NOT (n:Tag_Tier_Zero)\nWITH n, COLLECT(DISTINCT(m)) AS endNodes\nWHERE SIZE(endNodes) >= 1000\nRETURN n",
+    "summary": "Returns non-Tier Zero principals with >= 1000 direct rights to other principals. This does not include rights from group memberships.",
+    "revision": 6,
+    "fixedDays": true
+  },
+  "2b9fb71e-73ad-4061-a2df-40c7132b044d": {
+    "text": "// Find OU control\nMATCH p = (ou:OU)\u003c-[:WriteDacl|Owns|GenericAll|WriteOwner]-(n:Base)\n// Exclude Tier Zero\nWHERE NOT (n:Tag_Tier_Zero)\nRETURN p LIMIT 1000",
+    "summary": "Finds non-Tier Zero principals with BadSuccessor rights with no prerequisites check (DC2025 & KDC key).",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "74daaebe-6040-4f7a-9c9a-416faf73dcc3": {
+    "text": "// Find 2025 DCs\nMATCH (dc:Computer)\nWHERE dc.isdc = true AND dc.operatingsystem CONTAINS '2025'\n// Find gMSAs\nMATCH (m:User)\nWHERE m.gmsa = true\n// Find OU control\nMATCH p = (ou:OU)\u003c-[:WriteDacl|Owns|GenericAll|WriteOwner]-(n:Base)\n// Confirm domain has a 2025 DC\nWHERE ou.domain = dc.domain\n// Confirm domain KDC key\nAND ou.domain = m.domain\n// Exclude Tier Zero\nAND NOT (n:Tag_Tier_Zero)\nRETURN p LIMIT 1000",
+    "summary": "Finds non-Tier Zero principals with BadSuccessor rights after checking prerequisites check (DC2025 & KDC key).",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "41a9df23-99ab-40dd-a965-2ea89db96823": {
+    "text": "MATCH p = (n:Base)-[r:WriteGPLink|GenericAll|GenericWrite|WriteDacl|WriteOwner|Owns]->(t:Base)\nWHERE (t:Domain OR t:OU)\nAND (t:Tag_Tier_Zero)\nAND NOT (n:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "Non-Tier Zero principals that can link, or gain the ability to link, GPOs on Tier Zero containers such as the domain head or Domain Controllers OU. This grants indirect control over all objects within those containers.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "10d0ee8e-17ec-4f6c-9b94-8dffe548f9d4": {
+    "text": "MATCH p = (s:Base)-[:MemberOf*0..]->()-[:ReadGMSAPassword|GenericAll|GenericWrite|WriteOwner|WriteDacl]->(d:Base)\nWHERE s \u003c> d\nAND d.gmsa = true\nAND d.enabled = true\nAND NOT (s:Tag_Tier_Zero)\nRETURN p",
+    "summary": "Finds non-Tier Zero principals that can read Group Managed Service Account (gMSA) passwords, or modify the msDS-GroupMSAMembership property controlling read access. Unauthorized access to gMSA passwords allows an attacker to authenticate as the service account and access any resource it manages.",
+    "revision": 4,
+    "fixedDays": true
+  },
+  "4c1e0137-5b7f-48d8-bd09-9db7674bca61": {
+    "text": "MATCH p=(n:Group)-[r:AD_ATTACK_PATHS]->(m:Container)\nWHERE NOT (n:Tag_Tier_Zero)\nAND m.name STARTS WITH \"ADMINSDHOLDER@\"\nRETURN p",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "d1779573-7ad5-4a78-a5e5-9dd53a1eb1a1": {
+    "text": "MATCH p=(n:Base)-[:ReadLAPSPassword|AllExtendedRights|GenericAll|SyncLAPSPassword]->(c:Computer)\nWHERE c.haslaps = true\nAND c.enabled = true\nAND NOT (n:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "Non-Tier Zero principals with direct LAPS password read capability present a lateral movement risk through local administrator credential exposure.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "008792c0-4458-46a1-a10d-50cdaf95af1e": {
+    "text": "MATCH p=(n:Base)-[r]->(m:Container)\nWHERE m.distinguishedname STARTS WITH \"CN=MICROSOFTDNS,CN=SYSTEM,DC=\"\nAND NOT n.name STARTS WITH \"DNSADMINS@\"\nAND NOT n.objectid =~ \"-(512|544|519|9)$\"\nAND r.isacl\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "091995b9-7254-473a-996f-6b8368d20431": {
+    "text": "MATCH p=(n:Group)-[:MemberOf]->(m:Group)\nWHERE NOT n.objectid ENDS WITH \"S-1-5-11\" // Authenticated Users\nAND NOT (n.objectid ENDS WITH \"S-1-5-7\" // Anonymous\nAND NOT n.objectid ENDS WITH \"S-1-1-0\") // Everyone\nAND m.objectid ENDS WITH \"S-1-5-32-554\" // Pre-Windows 2000 Compatible Access\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b2280665-c91b-448c-8c0f-97d1f38b6f59": {
+    "text": "MATCH p = (s:Base)-[:GenericAll|GenericWrite|Owns|WriteOwner|WriteDacl]->(:IssuancePolicy)\nWHERE NOT s.objectid ENDS WITH '-512' AND NOT s.objectid ENDS WITH '-519'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "4baf1026-e64c-4e31-afeb-2090b8090130": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZOwns]->(:AZBase)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8569113b-e42e-49b0-a968-53bcf0ccd970": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZOwner|AZUserAccessAdministrator|AZGetCertificates|AZGetKeys|AZGetSecrets|AZAvereContributor|AZKeyVaultContributor|AZContributor|AZVMAdminLogin|AZVMContributor|AZAKSContributor|AZAutomationContributor|AZLogicAppContributor|AZWebsiteContributor]->(:AZBase)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "e4f2eada-8a89-4ba9-89eb-abbee4efbc7a": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZOwner|AZUserAccessAdministrator|AZGetCertificates|AZGetKeys|AZGetSecrets|AZAvereContributor|AZKeyVaultContributor|AZContributor|AZVMAdminLogin|AZVMContributor|AZAKSContributor|AZAutomationContributor|AZLogicAppContributor|AZWebsiteContributor]->(:AZBase)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "de717635-d31f-4fbd-930b-b4dac0f22118": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZHasRole]->(:AZRole)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "609d648f-7fb8-42d3-ad99-626f9ce1f121": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZHasRole]->(:AZRole)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "edb575df-2048-4ef0-a0e4-168544a496e9": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZMemberOf]->(:AZGroup)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "9e6e75b4-9ecc-45d4-a39b-b6427b813f0a": {
+    "text": "MATCH p=(n:User)-[:MemberOf*1..]->(g:Group)\nWHERE n.name STARTS WITH \"MSOL_\"\nAND (g.objectid ENDS WITH \"-512\" // Domain Admins\nOR g.objectid ENDS WITH \"-519\") // Entterprise Admins\nRETURN p",
+    "summary": "Legacy MSOL accounts were by default deployed with Domain Admins or Enterprise Admins membership.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "3beb1260-61ad-42b5-819f-e1b619d28e22": {
+    "text": "MATCH p = (n)-[r:AZOwns]->(g:AZApp) \nRETURN p",
+    "summary": "Return all Owners of Azure Applications to search for possible attack paths. Low privileged users should not be owners of applications.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "bd0daafd-4256-4ce6-9b7f-a9e38509d81c": {
+    "text": "MATCH p=shortestPath((s:AZBase)-[:AZOwner*1..]->(t:AZSubscription))\nWHERE s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "Return all Owners of Azure Subscriptions to search for possible attack paths. Low privileged users should not be owners of Subscriptions.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "928acc23-ee4c-40a5-bde7-64c05cc1491d": {
+    "text": "MATCH p=()-[:HostsCAService|IssuedSignedBy|EnterpriseCAFor|RootCAFor|TrustedForNTAuth|NTAuthStoreFor*..]->(:Domain)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "5cdb7f28-37c4-4f12-9d3a-2e80f6b19ac7": {
+    "text": "// Replace the example hostnames with your server FQDNs, one per line.\nWITH split(toUpper('\nweb01.example.com\nweb02.example.com\nweb03.example.com\n'), '\\n') AS serverFqdns\n\nMATCH (c:Computer)\nWHERE toUpper(c.name) IN serverFqdns\n  AND c.enabled = true\n\nMATCH p = (c)-[:ALL_ATTACK_PATHS*1..3]->(:Tag_Tier_Zero)\nRETURN p",
+    "summary": "Shows one, two, and three-hop graph paths from a supplied list of enabled Windows servers to Tier Zero assets and identities, including hybrid paths. For NemesIIS (CVE-2026-142748), use this query to identify attack paths to Tier Zero originating from known IIS servers. Paste one FQDN per line and review the returned edge types for traversability. This query contains example values: edit them as its comment describes before running it.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "d449c4f1-f807-45a8-91c5-0ffa2e1e8188": {
+    "text": "MATCH (c:Computer)\nWHERE c.enabled = true\n  AND toUpper(c.operatingsystem) CONTAINS 'WINDOWS SERVER'\n\nOPTIONAL MATCH (ou:OU)-[:Contains*1..]->(c)\nOPTIONAL MATCH (c)-[:MemberOf*1..]->(g:Group)\n   WHERE toUpper(g.name) STARTS WITH 'EXCHANGE SERVERS@'  \nWITH c, ou, g\nWHERE c.name =~ '(?i).*(IIS|WEB|WWW|HTTP|PORTAL|INTRANET).*'\n   OR c.description =~ '(?i).*(IIS|WEB|WWW|HTTP|PORTAL|INTRANET).*'\n   OR ou.name =~ '(?i).*(IIS|WEB|WWW|HTTP|PORTAL|INTRANET).*'\n   OR ou.description =~ '(?i).*(IIS|WEB|WWW|HTTP|PORTAL|INTRANET).*'\n   OR any(spn IN c.serviceprincipalnames WHERE toUpper(spn) STARTS WITH 'HTTP/')\n\nWITH DISTINCT c\nMATCH p = (c)-[:ALL_ATTACK_PATHS*1..2]->(:Tag_Tier_Zero)\nRETURN p",
+    "summary": "Shows one- and two-hop attack paths from enabled Windows servers that may run IIS to Tier Zero assets and identities, including hybrid paths. Candidates are inferred from computer and ancestor OU names and descriptions, or from HTTP SPNs on the computer account. For NemesIIS (CVE-2026-142748) response, verify candidates against your IIS inventory and vulnerability assessment, then review their downstream exposure. Check the returned edge types to confirm which paths are traversable in BloodHound.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "dac68fb7-ed87-4095-aaa8-d0d39e72ceff": {
+    "text": "MATCH (g:ADLocalGroup)-[:LocalToComputer]->(c:Computer)\n  WHERE g.name STARTS WITH \"IIS_IUSRS\"\n  AND c.enabled = true\nWITH DISTINCT c\nMATCH p = (c)-[:ALL_ATTACK_PATHS*1..3]->(:Tag_Tier_Zero)\nRETURN p",
+    "summary": "Shows one-, two-, and three-hop attack paths from enabled computers that may run IIS to Tier Zero assets and identities, including hybrid paths. Candidates are inferred from the existence of the local IIS_IUSRS group.  For NemesIIS (CVE-2026-142748) response, verify candidates against your IIS inventory and vulnerability assessment, then review their downstream exposure. Check the returned edge types to confirm which paths are traversable in BloodHound.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "f5f2455e-afdc-4708-9a34-98f539ce52d8": {
+    "text": "MATCH p=(n:Base)-[:GenericAll|GenericWrite]->(g:GPO)\n\n// Exclude Enterprise Admins and Domain Admins\nWHERE NOT n.objectid =~ \".*-(519|512)$\"\n\n// Exclude unresolved SIDs\nAND NOT (n.distinguishedname IS NULL)\n\n// Asset description may reveal if it's a delegation group (false-positive) or a filter group (true-positive)\n//AND n.description is not null\n//AND n.description =~ \"(?i)apply\"\n\nRETURN p\nLIMIT 1000",
+    "summary": "In Active Directory, GPO's are applied to objects in the Group Policy Management Console by ticking \"Allow - Apply group policy\", but administrators can mistakenly tick \"Allow - Write\" or \"Allow - Full Control\" resulting in a misconfigured GPO that allows a principal to compromise other principals the GPO also applies to. Results are potential risks and should be verified.",
+    "revision": 4,
+    "fixedDays": true
+  },
+  "38a9c4c9-3d70-453f-a017-cbfd35ed9917": {
+    "text": "// Replace keyword with a service type or server name (not FQDN)\nWITH \"KEYWORD\" as SPNKeyword\nMATCH (n:User)\nWHERE ANY(keyword IN n.serviceprincipalnames WHERE toUpper(keyword) CONTAINS toUpper(SPNKeyword))\nRETURN n",
+    "summary": "Finds service accounts used with a specific Kerberos-enabled service or all service accounts running on a Kerberos-enabled service on a specific server. This query contains example values: edit them as its comment describes before running it.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "1d9c6ae3-38fc-4089-b5ad-fc3be0fa8eec": {
+    "text": "MATCH p=(s:Base)-[r:AD_ATTACK_PATHS]->(t:Base)\nWHERE (s:User OR s:Computer)\nAND NOT type(r) IN [\"MemberOf\"]\n\n// Uncomment the below to only search enabled principals.\n// AND s.enabled = true\n\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies principals with rights assigned directly to them instead of to groups they are a member of. Active Directory best practice requires granting rights to groups, then adding users as group members. This role-based access control (RBAC) approach ensures permissions are easily auditable and manageable. Results include inherited rights, which must be modified at the parent container level.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "96e86fb9-4cd6-4df3-81a6-e36fd7a34614": {
+    "text": "MATCH p=(n:Base)-[:AddKeyCredentialLink]->(m:Base)\nWHERE (n:User or n:Computer)\nAND (m:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "Principals with the ability to write to the 'msds-KeyCredentialLink' property on a Tier Zero principal.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "6e9beb8a-ad14-43de-bda1-644d174a5906": {
+    "text": "MATCH p=(:Base)-[:DCSync|AllExtendedRights|GenericAll]->(:Domain)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d03ea1ef-70f0-439b-b1ef-d7f94ceb2af3": {
+    "text": "MATCH (n:Base)\nWHERE n.enabled = true\nAND n.usedeskeyonly = true\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "c3f91e8b-4a72-4d5e-b6c1-9f3e2a8d7b04": {
+    "text": "MATCH p=(m:AZBase)-[:AZHasRole|AZRoleEligible]->(n:AZRole)\nWHERE n.objectid STARTS WITH 'D29B2B05-8046-44BA-8758-1E26182FCF32' // Directory Synchronization Accounts role\nRETURN p",
+    "summary": "The Directory Synchronization Accounts role is reserved for Entra Connect service accounts. Any principal holding this role gains highly privileged directory synchronization capabilities that can be abused for credential access, privilege escalation, and persistence.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "37854ce4-5ae3-4005-a2a7-40a729b316cf": {
+    "text": "MATCH p=(n:Base)-[:AD_ATTACK_PATHS]->(dc:Computer)\nWHERE dc.isdc = true\nAND (n:Computer OR n:User)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "215b98e2-14db-4d37-ba97-1467b42c5910": {
+    "text": "MATCH p=(n:Base)-[:AD_ATTACK_PATHS]->(sso:Computer)\nWHERE sso.name STARTS WITH \"AZUREADSSOACC.\"\nAND NOT (n:Computer OR n:User)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ef2eae0c-20e2-4c29-998f-faab9eb03b41": {
+    "text": "MATCH p=(n:Base)-[:AD_ATTACK_PATHS]->(krbtgt:User)\nWHERE (krbtgt.objectid ENDS WITH '-502'\nOR krbtgt.name STARTS WITH 'AZUREADKERBEROS.'\nOR krbtgt.name STARTS WITH 'KRBTGT_AZUREAD@')\nAND (n:Computer OR n:User)\nRETURN p",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "adca90da-4298-4d05-92e0-2fc22676cd05": {
+    "text": "MATCH p = (m:AZBase)-[:AZHasRole|AZRoleEligible|AZMemberOf*1..2]->(r:AZRole)\nWHERE r.roledefinitionid =~ '(?i)9C094953-4995-41C8-84C8-3EBB9B32C93F' // Deprecated: Device Join\nOR r.roledefinitionid =~ '(?i)9F06204D-73C1-4D4C-880A-6EDB90606FD8' // Deprecated: Azure AD Joined Device Local Administrator\nOR r.roledefinitionid =~ '(?i)2B499BCD-DA44-4968-8AEC-78E1674FA64D' // Deprecated: Device Managers\nOR r.roledefinitionid =~ '(?i)D405C6DF-0AF8-4E3B-95E4-4D06E542189E' // Deprecated: Device Users\nOR r.roledefinitionid =~ '(?i)C34F683F-4D5A-4403-AFFD-6615E00E3A7F' // Deprecated: Workplace Device Join\nOR r.roledefinitionid =~ '(?i)4BA39CA4-527C-499A-B93D-D9B492C50246' // Prohibited: Partner Tier1 Support\nOR r.roledefinitionid =~ '(?i)E00E864A-17C5-4A4B-9C06-F5B95A8D5BD8' // Prohibited: Partner Tier2 Support\nRETURN p",
+    "summary": "Identifies principals assigned to Entra ID roles that are deprecated or should never be used, indicating stale or risky role assignments.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "8fb3214a-5a75-4ecd-b293-c121abd94b4b": {
+    "text": "MATCH p=(s:Base)-[:MemberOf]->(t:Group)\nWHERE s.domainsid\u003c>t.domainsid\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "e569db13-ef1d-4b03-b3a2-5ee8efc8b283": {
+    "text": "MATCH p = (n:Base)-[:AllowedToDelegate]->(m:Base)\nRETURN p",
+    "summary": "Enumerates all principals that have constrained delegation configured, indicating outbound AllowedToDelegate edges to one or more targets.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ab900835-b2b8-4674-87b4-8b5141e80439": {
+    "text": "MATCH (n:Base)\nWHERE n.encryptedtextpwdallowed = true\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "ca329573-2157-41da-ab17-4d122c54b11d": {
+    "text": "MATCH (u:Base)\nWHERE 'DES-CBC-CRC' IN u.supportedencryptiontypes\nOR 'DES-CBC-MD5' IN u.supportedencryptiontypes\nOR 'RC4-HMAC-MD5' IN u.supportedencryptiontypes\nRETURN u",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "07e94492-71aa-4665-ab8c-e7aec25906cd": {
+    "text": "MATCH p = (c:Container)-[:Contains*..]->(:Base)\nWHERE c.distinguishedname starts with 'CN=PUBLIC KEY SERVICES,CN=SERVICES,CN=CONFIGURATION,DC='\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "b9a330ae-1d89-44d4-8f74-9ca18e93eb92": {
+    "text": "MATCH p=(s:Group)-[:CanRDP]->(t:Computer)\nWHERE s.objectid ENDS WITH '-513' AND toUpper(t.operatingsystem) CONTAINS 'SERVER'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "aea7ac64-1f51-407b-b0ee-19fd30075794": {
+    "text": "MATCH p=(trustedDomainPrincipal:Computer)-[r:HasSession]->(trustingDomainPrincipal:User)\nWHERE trustedDomainPrincipal.domainsid \u003c> trustingDomainPrincipal.domainsid\nRETURN p\nLIMIT 1000",
+    "summary": "Users logging on across a trust, the users originate from trusted domains.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "6395428d-2deb-404b-85b5-edbac3a6e05d": {
+    "text": "MATCH p = shortestPath((n:AZUser)-[:AZ_ATTACK_PATHS*..]->(g:AZKeyVault))\nRETURN p",
+    "summary": "Return shortest paths from Azure Users to Azure Keyvaults to check for attack vectors.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "912454f1-75a3-4813-b3df-7bddac0ff00d": {
+    "text": "MATCH p = shortestPath((m:AZUser)-[:AZ_ATTACK_PATHS*..]->(n:AZVM)) \nRETURN p",
+    "summary": "Return shortest paths from Azure Users to Azure VMs to check for attack vectors.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "53e73ae0-985e-4508-a82e-696d654f9538": {
+    "text": "MATCH p = shortestPath((n:AZUser)-[:AZ_ATTACK_PATHS*..]->(g:AZKeyVault))\nWHERE (n:Tag_Owned)\nRETURN p",
+    "summary": "Return shortest paths from Owned Azure Users to Azure Keyvaults to check for attack vectors.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "bab9fbec-7a46-4c1e-902e-a1b53a454610": {
+    "text": "MATCH p = shortestPath((m:AZUser)-[:AZ_ATTACK_PATHS*..]->(n:AZVM))\nWHERE (m:Tag_Owned)\nRETURN p",
+    "summary": "Return shortest paths from Owned Azure Users to Azure VMs to check for attack vectors.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "22dd14ca-2893-45ae-b07a-1b9868e93772": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((source:Tag_Owned)-[:ALL_ATTACK_PATHS*1..]->(target:Base))\nWHERE source\u003c>target\nAND (target:User OR target:Computer)\nAND target.enabled = false\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "dfaa8e8f-2c79-4e92-a291-b1347f6e83b0": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((s:Tag_Owned)-[:AD_ATTACK_PATHS*1..]->(t:Tag_Tier_Zero))\nWHERE s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 6,
+    "fixedDays": true
+  },
+  "e370a01d-c129-4f19-b88d-9479cbe00028": {
+    "text": "MATCH p=shortestPath((s:Base)-[:AD_ATTACK_PATHS*1..]->(t:Base))\nWHERE (s:Tag_Owned)\nAND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "004374c9-4a81-4884-9837-c75dad71fa83": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((s:Computer)-[:AD_ATTACK_PATHS*1..]->(t:Base))\nWHERE s\u003c>t\nAND NOT (s:Tag_Tier_Zero)\nAND (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "0ac20b7a-31df-4f3a-b2bd-3eecd541fcaa": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((s:Group)-[:AD_ATTACK_PATHS*1..]->(t:Base))\nWHERE s\u003c>t\nAND NOT (s:Tag_Tier_Zero)\nAND (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "47845724-94bc-4b68-944b-1114d230fc0c": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((s:Base)-[:AD_ATTACK_PATHS*1..]->(t:Base))\nWHERE s\u003c>t\nAND NOT (s:Tag_Tier_Zero)\nAND (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "8b61bf34-5256-47e5-a5a8-370e8ddc3f90": {
+    "text": "// MANY TO MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE\nMATCH p=shortestPath((s:User)-[:AD_ATTACK_PATHS*1..]->(t:Base))\nWHERE s\u003c>t\nAND NOT (s:Tag_Tier_Zero)\nAND (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "4785b305-c101-461c-80fc-3fb3ff67a8ce": {
+    "text": "MATCH p=shortestPath((s:AZBase)-[:AZ_ATTACK_PATHS*1..]->(t:AZSubscription))\nWHERE s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "bd163361-1e05-47c7-908b-962aef251535": {
+    "text": "MATCH p=shortestPath((s:User)-[:AD_ATTACK_PATHS*1..]->(t:Group))\nWHERE s.hasspn=true\nAND s.enabled = true\nAND NOT s.objectid ENDS WITH '-502'\nAND NOT COALESCE(s.gmsa, false) = true\nAND NOT COALESCE(s.msa, false) = true\nAND t.objectid ENDS WITH '-512'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "f40cb34b-5ec7-44bc-9aa8-a200a4a41f22": {
+    "text": "MATCH p=shortestPath((t:Group)\u003c-[:AD_ATTACK_PATHS*1..]-(s:Base))\nWHERE t.objectid ENDS WITH '-512' AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "3dc73dd8-4873-4aeb-a88f-56a58c77f512": {
+    "text": "MATCH p=shortestPath((s:AZBase)-[:AZ_ATTACK_PATHS*1..]->(t:AZRole))\nWHERE t.name =~ '(?i)^(Global Administrator|User Administrator|Cloud Application Administrator|Authentication Policy Administrator|Exchange Administrator|Helpdesk Administrator|Privileged Authentication Administrator|Privileged Role Administrator).*$' AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 4,
+    "fixedDays": true
+  },
+  "16a9e47b-45f8-4514-b409-771bb5186142": {
+    "text": "MATCH p=shortestPath((s)-[:AD_ATTACK_PATHS*1..]->(t:Computer))\nWHERE t.unconstraineddelegation = true AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "7e56f2e7-79c3-4f0d-aa3e-14cf3de7ab73": {
+    "text": "MATCH (n:Base)\nWHERE n.pwdlastset \u003c (datetime().epochseconds - (365 * 86400))\nAND n.enabled = true\nAND n.smartcardrequired = true\nRETURN n",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "1bfe2d75-0a51-4dbe-abc6-178cc0e4476f": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZRoleApprover]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "ead56ecb-fb88-427c-8f39-75e774bb9a0a": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZRoleApprover]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "ea82e359-725c-4881-83e9-35007e859cf5": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZRoleEligible]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "bc610e20-e5c0-41f3-9e8e-7378f87a3f71": {
+    "text": "MATCH p = (:User)-[:SyncedToEntraUser]->(:AZUser)-[:AZMemberOf]->(:AZGroup)-[:AZRoleEligible]->(:AZRole)\nRETURN p LIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "a8b6ec67-21aa-4dd2-8906-47bb81bf5262": {
+    "text": "MATCH (ENTRA:AZBase)\nMATCH (AD:Base)\nWHERE (AD:Tag_Tier_Zero)\nAND ENTRA.onpremsyncenabled = true\nAND ENTRA.onpremid = AD.objectid\nRETURN ENTRA\n// Replace 'RETURN ENTRA' with 'RETURN AD' to see the corresponding AD principals\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "04b34186-0a88-4b1c-90c1-2c4bea2adadd": {
+    "text": "MATCH (m:AZBase)-[:AZHasRole|AZRoleEligible]->(r:AZRole)\nWHERE (r:Tag_Tier_Zero) // Tier Zero roles\nWITH r, COUNT(m) AS memberCount\nWHERE memberCount > 10 // more than 10 members assigned to a single Tier Zero role\nRETURN r",
+    "summary": "Entra ID Tier Zero roles individually holding more than 10 assigned principals, indicating over-provisioning of highly privileged role membership.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "0d65c62e-bd77-4027-b967-fb36690739c9": {
+    "text": "MATCH p=(ad:Base)-[:SyncedToEntraUser]->(entra:AZBase)\nWHERE (entra:Tag_Tier_Zero)\nRETURN p\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "4a8f2e1c-3b6d-4e7a-9f1b-2c5d8e0a3f7b": {
+    "text": "MATCH p = (ou:OU)-[:Contains]->(n:Base)\nWHERE (n:User OR n:Group OR n:Computer)\n  AND (ou:Tag_Tier_Zero)\n  AND NOT (n:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": "Identifies Tier Zero OUs that contain Non-Tier Zero principals. Organizations should logically structure their administrative tier structure with separate root OUs for each tier; mixing Tier Zero and Non-Tier Zero principals in the same OU is an exception and can be an indicator of inadequate tier isolation.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "e9613406-e346-410b-a033-690a6cf0c708": {
+    "text": "// Get all Tier Zero accounts that are members of Denied RODC Password Replication Group\nMATCH (n:Base)-[:MemberOf*1..]->(m:Group)\nWHERE (n:Tag_Tier_Zero)\nAND (n:User OR n:Computer)\nAND m.objectid ENDS WITH '-572' // Denied RODC Password Replication Group\nWITH COLLECT(n.objectid) AS MembersOfDeniedGroup\n\n// Get all Tier Zero accounts\nMATCH (x:Base)\nWHERE (x:Tag_Tier_Zero)\nAND (x:User OR x:Computer)\n\n// Filter the members of Denied RODC Password Replication Group\nAND NOT x.objectid IN MembersOfDeniedGroup\nRETURN x",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "4316eaf1-6af0-4879-8f55-ac2633a711c3": {
+    "text": "MATCH (m:Base)\nWHERE (m:Tag_Tier_Zero)\nAND m.enabled = true\nAND m.sensitive = false\nOPTIONAL MATCH (g:Group)\u003c-[:MemberOf*1..]-(n:Base)\nWHERE g.objectid ENDS WITH '-525'\nWITH m, COLLECT(n) AS matchingNs\nWHERE NONE(n IN matchingNs WHERE n.objectid = m.objectid)\nRETURN m",
+    "summary": "Delegation protection is achieved by either enabling \"Account is sensitive and cannot be delegated\" or making it a member of the Protected Users security group.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "8641e593-f2f2-48ba-bd45-fbc86e9f632a": {
+    "text": "MATCH p = (n:Computer)\u003c-[:AllowedToDelegate]-(:Base)\nWHERE (n:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "4dc97cf4-3c03-4fe6-8a8b-4f665c67e1e5": {
+    "text": "MATCH p = (n:Computer)\u003c-[:AllowedToAct]-(:Base)\nWHERE (n:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "13485477-f026-4b1f-906d-4f2e37364ba4": {
+    "text": "MATCH (n:Computer)\nWHERE n.smbsigning = False\nAND (n:Tag_Tier_Zero)\nRETURN n",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "b6d6d0bf-130e-4719-996b-adc29bba36e9": {
+    "text": "MATCH (n:Computer)\nWHERE n.enabled = true\nAND n.whencreated \u003c (datetime().epochseconds - (60 * 3 * 86400))\nAND n.pwdlastset \u003c (datetime().epochseconds - (60 * 3 * 86400))\nAND (n:Tag_Tier_Zero)\nRETURN n",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "27a6f917-8ed4-4e2e-9b38-41a4b6de1b14": {
+    "text": "MATCH (c:Computer)\nWHERE c.webclientrunning = True\nAND (c:Tag_Tier_Zero)\nRETURN c LIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "a87b558c-5746-4a90-9f83-c86e7b924a52": {
+    "text": "MATCH (c:Computer)\nWHERE c.operatingsystem =~ '(?i).*Windows.* (2000|2003|2008|2012|xp|vista|7|8|me|nt).*'\nAND (c:Tag_Tier_Zero)\nRETURN c\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "9c7c2b1d-6ffb-46ee-8b92-89237f7c7ef3": {
+    "text": "MATCH (n:Base)\nWHERE n.whencreated > (datetime().epochseconds - (10 * 86400))\nAND (n:Tag_Tier_Zero)\nRETURN n\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "99d29ded-223a-442b-a0e0-f8b5694c6441": {
+    "text": "MATCH p=(n:Base)-[:OwnsRaw|Owns|OwnsLimitedRights]->(m:Base)\nWHERE NOT (n:Tag_Tier_Zero)\nAND (m:Tag_Tier_Zero)\nRETURN p",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "82ce5e2e-415b-489d-b891-304e8bb25998": {
+    "text": "MATCH (n:Base)\nWHERE (n:Tag_Tier_Zero)\nAND n.adminsdholderprotected = false\nRETURN n\nLIMIT 500",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "543eb01d-9fa3-4b8f-a936-b46bbfdaa2ae": {
+    "text": "MATCH (m:User)\nWHERE (m:Tag_Tier_Zero)\nOPTIONAL MATCH (g:Group)\u003c-[:MemberOf*1..]-(n:Base)\nWHERE g.objectid ENDS WITH '-525'\nWITH m, COLLECT(n) AS matchingNs\nWHERE NONE(n IN matchingNs WHERE n.objectid = m.objectid)\nRETURN m",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "9654c0d4-f1e8-4393-a2d1-53a5554a9de8": {
+    "text": "MATCH (n)\nWHERE (n:Tag_Tier_Zero)\nAND n.email \u003c> \"\"\nAND n.enabled = true\nAND NOT toUpper(n.email) ENDS WITH \".ONMICROSOFT.COM\"\nAND NOT (\n    (toUpper(n.email) STARTS WITH \"HEALTHMAILBOX\"\n    OR toUpper(n.email) STARTS WITH \"MSEXCHDISCOVERYMAILBOX\"\n    OR toUpper(n.email) STARTS WITH \"MSEXCHDISCOVERY\"\n    OR toUpper(n.email) STARTS WITH \"MSEXCHAPPROVAL\"\n    OR toUpper(n.email) STARTS WITH \"FEDERATEDEMAIL\"\n    OR toUpper(n.email) STARTS WITH \"SYSTEMMAILBOX\"\n    OR toUpper(n.email) STARTS WITH \"MIGRATION.\")\n  AND\n    (n.name STARTS WITH \"SM_\"\n    OR n.name STARTS WITH \"HEALTHMAILBOX\")\n)\nRETURN n",
+    "summary": "Tier Zero accounts with email access have an increased attack surface.",
+    "revision": 2,
+    "fixedDays": true
+  },
+  "5e0d69b1-37d1-43ae-ac5d-f297f312fab5": {
+    "text": "WITH 365 as days_since_change\nMATCH (u:User)\nWHERE (u:Tag_Tier_Zero)\nAND u.pwdlastset \u003c (datetime().epochseconds - (days_since_change * 86400))\nAND NOT u.pwdlastset IN [-1.0, 0.0]\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "018c2b45-e30f-47d8-a751-22419c3d0736": {
+    "text": "MATCH p=(:Domain)-[:Contains*1..]->(c:Container)\u003c-[r:AD_ATTACK_PATHS]-(n:Base)\n\n// Exclude Tier Zero\nWHERE NOT (n:Tag_Tier_Zero)\n\n// Scope edges to ACLs\nAND r.isacl\n\n// Exclude CN=Users and CN=Computers containers\nAND NOT c.distinguishedname STARTS WITH \"CN=COMPUTERS,DC=\"\nAND NOT c.distinguishedname STARTS WITH \"CN=USERS,DC=\"\n\n// Exclude same-domain unresolved SIDs\nAND NOT (n.distinguishedname IS NULL AND n.domainsid = c.domainsid)\n\n// Exclude default: Cert Publishers\nAND NOT (c.distinguishedname CONTAINS \",CN=PUBLIC KEY SERVICES,CN=SERVICES,CN=CONFIGURATION,DC=\" AND n.objectid ENDS WITH \"-517\")\n\n// Exclude default: RAS and IAS Servers\nAND NOT (c.distinguishedname CONTAINS \"CN=RAS AND IAS SERVERS ACCESS CHECK,CN=SYSTEM,DC=\" AND n.objectid ENDS WITH \"-553\")\n\n// Exclude default: DNS\nAND NOT (c.distinguishedname CONTAINS \"CN=MICROSOFTDNS,CN=SYSTEM,DC=\" AND n.name STARTS WITH \"DNSADMINS@\")\n\n// Exclude default: ConfigMgr\nAND NOT (c.distinguishedname STARTS WITH \"CN=SYSTEM MANAGEMENT,CN=SYSTEM,DC=\" AND n.samaccountname ENDS WITH \"$\")\n\n// Exclude default: Exchange pt1\nAND NOT (c.distinguishedname CONTAINS \"CN=MICROSOFT EXCHANGE,CN=SERVICES,CN=CONFIGURATION,DC=\" AND (n.name STARTS WITH \"EXCHANGE TRUSTED SUBSYSTEM@\" OR n.name STARTS WITH \"ORGANIZATION MANAGEMENT@\" OR n.name STARTS WITH \"EXCHANGE SERVICES@\"))\n\n// Exclude default: Exchange pt2\nAND NOT ((c.distinguishedname CONTAINS \"CN=MONITORING MAILBOXES,CN=MICROSOFT EXCHANGE SYSTEM OBJECTS,DC=\" OR c.distinguishedname CONTAINS \"CN=MICROSOFT EXCHANGE SYSTEM OBJECTS,DC=\") AND n.name STARTS WITH \"EXCHANGE ENTERPRISE SERVERS@\")\n\n// Exclude default: Exchange pt3\nAND NOT ((c.distinguishedname CONTAINS \"CN=ACTIVE DIRECTORY CONNECTIONS,CN=MICROSOFT EXCHANGE,CN=SERVICES,CN=CONFIGURATION,DC=\" OR c.distinguishedname CONTAINS \"CN=MICROSOFT EXCHANGE SYSTEM OBJECTS,DC=\" OR c.distinguishedname =~ \"CN=RECIPIENT UPDATE SERVICES,CN=ADDRESS LISTS CONTAINER,CN=.*,CN=MICROSOFT EXCHANGE,CN=SERVICES,CN=CONFIGURATION,DC=\") AND n.name STARTS WITH \"EXCHANGE DOMAIN SERVERS@\")\n\nRETURN p\nLIMIT 2000",
+    "summary": "BloodHound typically identifies risk on Active Directory objects stored in OUs, however behind the scenes; Active Directory has a hieracy of containers e.g. CN=SYSTEM and CN=CONFIGURATION, on which control can lead to risk. Results are prone to false-positives but can assist auditing containers permissions.",
+    "revision": 3,
+    "fixedDays": true
+  },
+  "4e8429f9-cba2-41e9-bac6-0c42f96b2c57": {
+    "text": "MATCH p=(n:Base)-[r]->(:Base)\nWHERE r.isacl\nAND n.name CONTAINS \"S-1-5-21-\" // Unresolved SID\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "35b1206f-871b-44aa-a601-c5258060dfcf": {
+    "text": "MATCH (n:User)\nWHERE n.objectid ENDS WITH \"-500\"\nAND (\n n.lastlogontimestamp > (datetime().epochseconds - (60 * 86400)) OR\n n.lastlogon > (datetime().epochseconds - (60 * 86400))\n)\nAND NOT n.whencreated > (datetime().epochseconds - (60 * 86400))\nRETURN n",
+    "summary": "Usage of Active Directory's built-in Administrator account is a sign that the account is not only used for break-glass purposes.",
+    "revision": 1,
+    "fixedDays": true
+  },
+  "23bdc2ad-6739-4b2b-85d3-258e3f424eb2": {
+    "text": "MATCH (u:User)\nWHERE u.passwordnotreqd = true\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "8d94d3f3-3d53-4939-a206-3c0a4dd3f646": {
+    "text": "MATCH (n:User)\nWHERE n.logonscript IS NOT NULL\nRETURN n",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "93890f88-df2c-4167-a945-a53961d08d00": {
+    "text": "MATCH p=(n:User)-[r:MemberOf]->(g:Group)\nWHERE r.isprimarygroup = true\nAND (\n  (\n    n.objectid ENDS WITH \"-501\" // User: Guest\n    AND NOT g.objectid ENDS WITH \"-514\" // Group: Domain Guests\n  )\n  OR\n  (\n    NOT n.objectid ENDS WITH \"-501\" // Other users\n    AND NOT g.objectid ENDS WITH \"-513\" // Group: Domain Users\n  )\n)\nAND (n.gmsa IS NULL OR n.gmsa = false)\nAND (n.msa IS NULL OR n.msa = false)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "212c2a98-53d9-4dfa-b177-42c601452dd1": {
+    "text": "MATCH (u:User)\nWHERE u.enabled = true\nAND u.pwdneverexpires = true\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "be70d1bd-b7eb-40b0-971c-eefc50eca032": {
+    "text": "WITH 365 as days_since_change\nMATCH (u:User)\nWHERE u.pwdlastset \u003c (datetime().epochseconds - (days_since_change * 86400))\nAND NOT u.pwdlastset IN [-1.0, 0.0]\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "9486e0e6-2617-4595-b969-cf57ca21fc86": {
+    "text": "MATCH p=(s:Group)-[:CanRDP]->(t:Computer)\nWHERE s.objectid ENDS WITH '-513' AND NOT toUpper(t.operatingsystem) CONTAINS 'SERVER'\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 1,
+    "fixedDays": true
+  },
+  "d65a801f-d3ef-4b7e-8030-99ebfd6dad12": {
+    "text": "MATCH (n:Base)\nWHERE (n:Tag_Tier_Zero)\nAND n.enabled = false\nAND NOT n.objectid ENDS WITH '-502' // Removes false positive, KRBTGT\nAND NOT n.objectid ENDS WITH '-500' // Removes false positive, built-in Administrator\nRETURN n\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "860d5c2d-84fe-4c85-80de-e0a9badbd0e7": {
+    "text": "MATCH (n:AZBase)\nWHERE (n:Tag_Tier_Zero)\nAND n.enabled = false\nRETURN n\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "72550bcb-3c4f-463d-8973-91a49163dc5a": {
+    "text": "WITH 60 as inactive_days\nMATCH (n:Base)\nWHERE (n:Tag_Tier_Zero)\nAND n.enabled = true\nAND n.lastlogontimestamp \u003c (datetime().epochseconds - (inactive_days * 86400)) // Replicated value\nAND n.lastlogon \u003c (datetime().epochseconds - (inactive_days * 86400)) // Non-replicated value\nAND n.whencreated \u003c (datetime().epochseconds - (inactive_days * 86400)) // Exclude recently created principals\nAND NOT n.name STARTS WITH 'AZUREADKERBEROS.' // Removes false positive, Azure KRBTGT\nAND NOT n.objectid ENDS WITH '-500' // Removes false positive, built-in Administrator\nAND NOT n.name STARTS WITH 'AZUREADSSOACC.' // Removes false positive, Entra Seamless SSO\nRETURN n",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "95bec736-86ef-4017-8465-9b9b66548b17": {
+    "text": "MATCH (n:AZServicePrincipal)\nWHERE (n:Tag_Tier_Zero)\nAND NOT toUpper(n.appownerorganizationid) = toUpper(n.tenantid)\nAND n.appownerorganizationid CONTAINS '-'\nRETURN n\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "e6da7800-ae06-41cb-80a6-d5421ab2143a": {
+    "text": "MATCH (u:User)\nWHERE (u:Tag_Tier_Zero) AND u.hasspn=true\nAND u.enabled = true\nAND NOT u.objectid ENDS WITH '-502'\nAND NOT COALESCE(u.gmsa, false) = true\nAND NOT COALESCE(u.msa, false) = true \nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 3,
+    "fixedDays": true
+  },
+  "18a83a17-b451-4343-acfe-7620516e2968": {
+    "text": "MATCH p = (t:Base)\u003c-[:Contains*1..]-(:Domain)\nWHERE (t:Tag_Tier_Zero)\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "8e541e75-df1d-423f-b429-4bbf0403a338": {
+    "text": "MATCH p=(t:Group)\u003c-[:MemberOf*..]-(s:Group)\nWHERE (t:Tag_Tier_Zero)\nAND NOT s.objectid ENDS WITH '-512' // Domain Admins\nAND NOT s.objectid ENDS WITH '-519' // Enterprise Admins\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "977bec40-565c-40b8-90c8-e3e122c291cd": {
+    "text": "MATCH p=shortestPath((s:Group)-[:AD_ATTACK_PATHS*1..]->(t:Tag_Tier_Zero))\nWHERE s.objectid ENDS WITH '-513' AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "60ff7c58-a98e-4bc1-9e32-8378d2db0c43": {
+    "text": "MATCH p=shortestPath((s:AZApp)-[:AZ_ATTACK_PATHS*1..]->(t:AZBase))\nWHERE (t:Tag_Tier_Zero) AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 4,
+    "fixedDays": true
+  },
+  "469dc0f3-71b8-41b0-a03b-b4af7874665d": {
+    "text": "MATCH p=shortestPath((s:Group)-[:AD_ATTACK_PATHS*1..]->(t:Tag_Tier_Zero))\nWHERE s.objectid ENDS WITH '-513' AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 4,
+    "fixedDays": true
+  },
+  "58089b28-54e0-4fd2-bf66-3db480b00e2f": {
+    "text": "MATCH p=shortestPath((s:AZUser)-[:AZ_ATTACK_PATHS*1..]->(t:AZBase))\nWHERE (t:Tag_Tier_Zero) AND s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": "WARNING! MANY-TO-MANY SHORTEST PATH QUERIES USE EXCESSIVE SYSTEM RESOURCES AND TYPICALLY WILL NOT COMPLETE",
+    "revision": 5,
+    "fixedDays": true
+  },
+  "237aac58-8641-4703-a9f7-001d69546fd8": {
+    "text": "MATCH p=shortestPath((s)-[:AD_ATTACK_PATHS*1..]->(t:Tag_Tier_Zero))\nWHERE s\u003c>t\nRETURN p\nLIMIT 1000",
+    "summary": null,
+    "revision": 5,
+    "fixedDays": true
+  },
+  "867f9f17-c149-4c4b-ad84-9a807622ff8c": {
+    "text": "MATCH (u:User)\nWHERE (u:Tag_Tier_Zero)\nAND u.enabled = true\nAND u.smartcardrequired = false\nAND NOT u.name STARTS WITH 'MSOL_' // Removes false positive, Entra sync\nAND NOT u.name STARTS WITH 'PROVAGENTGMSA' // Removes false positive, Entra sync\nAND NOT u.name STARTS WITH 'ADSYNCMSA_' // Removes false positive, Entra sync\nRETURN u",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "20e07417-d286-4dca-a962-568f2b262f65": {
+    "text": "MATCH (n:AZUser)\nWHERE (n:Tag_Tier_Zero)\nAND n.name CONTAINS '#EXT#@'\nRETURN n\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
+  },
+  "4eca1b69-00a2-48a0-abb3-b94ea647cf6b": {
+    "text": "MATCH (u:User)\nWHERE (u:Tag_Tier_Zero) AND u.enabled = true\nAND u.pwdneverexpires = true\nRETURN u\nLIMIT 100",
+    "summary": null,
+    "revision": 2,
+    "fixedDays": true
   }
 };
 const reviewNotes = {
@@ -6656,6 +7926,7 @@ const reportFilters = {
   ],
 };
 function initialDays(item) {
+  if (item.fixedDays) return '';
   return (
     item.text.match(/^WITH (\d+) as inactive_days/)?.[1] ||
     item.text.match(/duration\('P(\d+)D'\)/)?.[1] ||
@@ -6686,7 +7957,8 @@ function describeReport() {
     : title;
   $('summary').textContent = changed
     ? 'Edited from “' + title + '”. The time window applies to every cutoff in this report.'
-    : item.summary;
+    : item.summary || reviewNotes[activeReport] || '';
+  $('summary').hidden = !$('summary').textContent;
 }
 $('reportDays').oninput = event => {
   describeReport();
@@ -6735,10 +8007,11 @@ function openReport(guid, host = '', days, origin = null) {
   $('reportName').textContent = name;
   $('byline').textContent =
     'Source · queries.specterops.io · ' + platform + ' · Revision ' + item.revision;
-  const fixed = [...reportFilters[guid.slice(0, 6)]];
+  const fixed = [...(reportFilters[guid.slice(0, 6)] || [])];
   const cap = item.text.match(/LIMIT (\d+)/);
   if (cap) fixed.push('Limit ' + cap[1]);
   $('fixedFilters').replaceChildren(...fixed.map((x) => el('span', x)));
+  $('criteria').hidden = !fixed.length && !initialDays(item);
   $('dayField').hidden = !initialDays(item);
   $('dayLabel').textContent = guid.startsWith('eeed04')
     ? 'Created in the last'
@@ -6763,7 +8036,7 @@ for (const [votes, , , , id] of favourites) {
   if (votes > 0) totals.fav++;
 }
 for (const opt of $('collection').options) opt.textContent += ' (' + totals[opt.value] + ')';
-$('libraryTotals').textContent = totals.all+' records · '+totals.inventory+' loadable queries · '+totals.reference+' catalogue entries';
+$('libraryTotals').textContent = totals.all+' records · '+totals.inventory+' loadable queries';
 let limit=12, browsing=false, libraryHits=[], libraryGroups=new Map();
 function libraryLink([votes,name,category,platform,guid]) {
   const link=el('button'), label=el('span',name);
