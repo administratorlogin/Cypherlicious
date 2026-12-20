@@ -754,5 +754,134 @@ class Builder(unittest.TestCase):
         self.assertEqual(other.evaluate('shelf.items'),p.evaluate('shelf.items'))
 
 
+    def test_editor_report_and_history(self):
+        p=self.p
+        p.set_viewport_size(dict(width=375,height=800))
+        p.evaluate("openReport('c902d3b4-1a75-4335-acd7-28246dab746d')")
+        original=p.evaluate('query')
+        p.click('#editReport')
+        self.assertEqual(p.input_value('#rawCypher'),original)
+        self.assertIn('ACEs across trusts',p.inner_text('#editorSource'))
+        edit=original+'\n// Personal copy'
+        p.fill('#rawCypher',edit)
+        p.click('#undo')
+        self.assertEqual(p.input_value('#rawCypher'),original)
+        p.click('#redo')
+        self.assertEqual(p.input_value('#rawCypher'),edit)
+        p.click('#compareText summary')
+        self.assertEqual(p.text_content('#sourceBody'),original)
+        p.click('#textBack')
+        p.click('#resumeWork')
+        self.assertEqual(p.evaluate('query'),original)
+        p.click('#resumeText')
+        self.assertEqual(p.evaluate('copyPayload()'),edit)
+        p.click('#openText')
+        self.assertEqual(p.input_value('#rawCypher'),edit)
+        p.once('dialog',lambda d:d.accept())
+        p.click('#resetText')
+        self.assertEqual(p.evaluate('query'),original)
+
+    def test_editor_plain_text(self):
+        p=self.p
+        p.click('#openText')
+        self.assertTrue(p.is_disabled('#save'))
+        p.click('#importQuery')
+        text="  // 'α' <img src=x>\nRETURN '☀' AS label  \n"
+        p.fill('#paste',text)
+        p.click('#pasteEditor')
+        self.assertEqual(p.text_content('#preview'),text)
+        self.assertEqual(p.locator('#preview img').count(),0)
+        self.assertEqual(p.evaluate('copyPayload()'),text)
+        p.fill('#rawCypher','// '+'z'*52000)
+        for width in [320,375,768,1280]:
+            p.set_viewport_size(dict(width=width,height=800))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+        self.assertEqual(p.text_content('#preview'),'// '+'z'*52000)
+
+    def test_editor_save_recover_and_transfer(self):
+        p=self.local_page()
+        p.click('#openText')
+        text="RETURN 'example' AS value\n"
+        p.fill('#rawCypher',text)
+        p.click('#save')
+        p.fill('#saveName','Personal')
+        p.click('#content button')
+        p.wait_for_selector('#modal',state='hidden')
+        p.evaluate('flushDraft()')
+        p.reload()
+        p.click('#recoverDraft')
+        p.wait_for_selector('#rawCypher')
+        self.assertEqual(p.input_value('#rawCypher'),text)
+        p.click('#backupMenu')
+        with p.expect_download() as a:
+            p.get_by_text('Export saved queries',exact=True).click()
+        other=self.local_page()
+        other.click('#saved')
+        other.locator('#content input[type=file]').set_input_files(a.value.path())
+        other.get_by_text('Append 1 valid entries').click()
+        other.get_by_text('Personal',exact=True).click()
+        self.assertEqual(other.input_value('#rawCypher'),text)
+        self.assertTrue(other.evaluate('''()=>{
+          const before=query,s=snapshot();s.editor.id='bad';
+          try{restore(s)}catch{return query===before}
+          return false;
+        }'''))
+
+    def test_editor_catalog_and_confirmation(self):
+        self.assertEqual(self.p.evaluate("""()=>{
+          let opened=0,questions=0;
+          window.open=()=>opened++;
+          window.confirm=()=>{questions++;return false};
+          server='https://example.invalid';
+          for(const [id,item] of Object.entries(reports)){
+            const original=item.text;
+            showEditor({id,revision:item.revision,text:original,original});
+            if(query!==original || compileState(validatedEntry({name:'Copy',state:snapshot()}).state).body!==original)throw Error(id);
+            if(writeExamples[id]){
+              if($('editorWarning').hidden)throw Error(id);
+              launch();
+            }
+          }
+          showEditor({text:'RETURN 1',original:'',id:null,revision:null});
+          launch();
+          return [questions,opened,Object.keys(reports).length]
+        }"""),[8,0,322])
+
+
+    def test_editor_file_and_draft_backup(self):
+        p=self.p
+        p.click('#importQuery')
+        text="// First line\r\nRETURN 1\r\n"
+        p.locator('#content input[type=file]').set_input_files(dict(name='example.cql',mimeType='text/plain',buffer=text.encode()))
+        p.wait_for_function("document.getElementById('paste').value.length>0")
+        p.click('#pasteEditor')
+        self.assertEqual(p.evaluate('query'),text)
+        p.click('#textBack')
+        p.click('#backupMenu')
+        with p.expect_download() as a:
+            p.get_by_text('Export draft',exact=True).click()
+        other=self.local_page()
+        other.click('#backupMenu')
+        other.once('dialog',lambda d:d.accept())
+        other.locator('#content input[type=file]').set_input_files(a.value.path())
+        other.click('#resumeText')
+        self.assertEqual(other.evaluate('query'),text)
+
+    def test_denied_storage_and_collection_rollback(self):
+        p=self.local_page()
+        p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}})")
+        p.reload()
+        self.assertIn('Temporary',p.inner_text('#draftStatus'))
+        p.click('#backupMenu')
+        self.assertTrue(p.get_by_text('Export saved queries',exact=True).is_visible())
+        self.assertTrue(p.evaluate("""()=>{
+          const before=JSON.stringify(shelf), data=emptyShelf();
+          data.items[favourites[0][4]]={star:true,note:'Note',folders:[],tags:[]};
+          storeKit.setItem=()=>{throw Error('quota')};
+          try{mergeShelf(data)}catch{return before===JSON.stringify(shelf)}
+          return false;
+        }"""))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

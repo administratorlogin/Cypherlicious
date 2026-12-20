@@ -1,4 +1,8 @@
-# Known limitations · 3.4.2
+# Known limitations · 3.5.0
+
+- Editor copies need version 3.5.0 or later. Older builds cannot restore these saved entries. Keep a backup before switching versions. Each copy can include original and modified text, even when the edited text is redacted.
+- The editor has one working copy. A visual conversion of arbitrary text is outside this release. Large previews above 50,000 characters use plain text. A browser text area can normalize line endings when edited.
+- The editor warns on known graph-changing examples and possible write keywords. Keyword checks can miss operations or flag quoted text. Review every query. A long launch URL may exceed browser or server limits.
 
 - Resume keeps the most recently paused report or advanced query. Save named copies for longer-term use. Draft backups may include inactive fields and are plain text.
 - Autosave uses Web Locks where available and compares stored draft text before writing. Without locks, simultaneous writes can race. Closing a tab before the saved indicator appears may lose recent edits. When paused, export the draft and reload to review the newer copy.
@@ -11,7 +15,7 @@
 - Personal saved queries are available via My saved queries. Filters reflect the embedded platforms. CE and Enterprise remain unverified.
 - Reopen nested groups with 3.3.7 or later. Each condition list can contain 30 entries, with up to 60 total conditions and groups per step. Collapse state is temporary.
 - Property suggestions depend on local node filters. Direct aliases retain suggestions. Calculated expressions and untyped variables may have none. Manual entry remains available.
-- The warning list covers seven reviewed report IDs. Re-audit changed bodies and new examples before shipping. The warning is local and is absent from copied Cypher.
+- The library warning list covers seven reviewed report IDs. Re-audit changed bodies and new examples before shipping. The warning is local and is absent from copied Cypher.
 - Variable hints reflect draft names. They cannot confirm runtime types or rename references when an earlier name changes. Correct dependent expressions before copying.
 - Inline checks use local rules. Some compiler errors appear at step level. Type, unused name and repetition warnings are advisory. Duplicated steps retain names and may require editing.
 - The live preview stacks above the editor below 1050 CSS pixels. Keyboard and browser zoom behavior can vary by device.

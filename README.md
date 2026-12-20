@@ -9,7 +9,7 @@ Build, preview and save Cypher queries for **BloodHound Community Edition (CE)**
 1. [Try it online](https://administratorlogin.github.io/Cypherlicious/). For offline use, download `index.html` and open the saved file in a browser with JavaScript enabled. No installation, local server or build step is required.
 2. In the basic builder, choose **Computer** as the starting object and **Count** as the result. The preview shows the Cypher for counting computer nodes.
 3. Choose **Created in last 60 days** to narrow the count. Watch the preview change, then use **Undo** to compare the two queries.
-4. Select **Copy Cypher only** and paste the query into BloodHound to review and run it. You can also use **Run in BloodHound** to open the query in your instance.
+4. Clear **Include editable filter values in copied query**, then select **Copy query** and paste the query into BloodHound to review and run it. You can also use **Run in BloodHound** to open the query in your instance.
 
 Cypherlicious generates the query. BloodHound executes it against your graph and displays the results.
 
@@ -26,7 +26,18 @@ Cypherlicious generates the query. BloodHound executes it against your graph and
 | Look up a node or relationship | Open **Node explorer** or **Edge explorer** to browse the available types before returning to the builder. |
 | Write a multi-step query | Open **Advanced query** to arrange clauses, nest filter groups and inspect the live preview. |
 | Find an existing example | Use **Browse** in the SpecterOps query library to explore entries, filter entries and inspect source details. |
+| Change a library query or paste an existing statement | Choose **Edit a copy** on a report or **Load query → Edit Cypher** for pasted text or a file. |
 | Check syntax offline | Open **Cypher reference** while working on a query. |
+
+### Editing a personal copy
+
+1. Open a library report and select **Edit a copy**. This opens the full query, including any valid parameter changes. From **Details**, the same button starts with the original template.
+2. Change the text and expand **Compare with original** to see the source. **Restore original** resets the text. **Undo** brings your changes back.
+3. Choose **Save as** to keep a named copy. **Back to builder** leaves your copy in **Resume editor**. The report remains available in the library.
+
+To start from scratch, choose **Cypher editor**. If a copy is already open, the button reads **New Cypher**. Save your existing work before replacing it.
+
+The editor copies plain text. Use a saved-query export to keep the original text and source information. The preview highlights syntax without validating the statement. Review the full query before opening it in BloodHound.
 
 ### Working with advanced queries
 
@@ -55,7 +66,7 @@ The bundled library contains **322 SpecterOps entries**. Search across query tex
 - **Open Backups** to export named queries and personal collections. **Export draft** also keeps unfinished filters and the paused query in a separate file. Restore that file in Backups. Check the draft status before closing the page.
 - **Review imports.** Check counts before appending queries or merging collections. Duplicate names are kept and different notes are joined. Cancel to leave your data unchanged.
 
-- **Keep editing later.** Use **Save** for a named query. To move an editable copy through the clipboard, choose **Copy query** or **Copy editable**, then paste it into **Load query**. **Copy Cypher only** leaves out the builder metadata.
+- **Keep editing later.** Use **Save** for a named query. To move a visual builder or report copy through the clipboard, choose **Copy query** or **Copy editable**, then paste it into **Load query**. **Copy Cypher only** leaves out the builder metadata.
 - **Recover an interruption.** If the browser retained a draft, choose **Restore** when prompted. A draft can include unfinished selections. Complete required fields before copying, saving or running the query.
 - **Move to another browser or device.** Export JSON from **My saved queries** and separately from **My collections**. Import each file in its matching section and check that your queries and personal library details are present before clearing the original browser data.
 

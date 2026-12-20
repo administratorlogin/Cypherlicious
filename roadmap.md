@@ -1,28 +1,12 @@
 # Cypherlicious roadmap
 
-**Current release [3.4.2](index.html)** · [38 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.5.0](index.html)** · [44 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Edit a personal copy of a report or pasted Cypher without losing the source.
+**Next priority** · Recognize which imported queries can safely become visual steps. Keep the editor copy intact throughout conversion.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
-## 3.4.2 · Draft recovery and backups
-
-- [x] Show whether the current draft is saved locally, temporary, paused by another tab or waiting for recovery. Keep an export action within reach when storage fails.
-- [x] Put saved-query and collection exports together. Explain what each contains, including plain-text notes and history. Keep both existing formats readable.
-- [x] Preview import counts, conflicts and rejected entries before merging. Let the user cancel without changing stored data.
-- [x] Test reloads, temporary storage, quota errors, competing tabs, pending filters and nested groups.
-- [ ] Reopen the actual HTML file on supported browsers. Managed Chromium blocked local file navigation.
-
-**Ready when** a backup restores names, queries, stars, tags, collections and notes in a fresh browser profile. A failed or canceled import leaves existing data intact. A stale tab cannot silently overwrite a newer draft.
-
-- [x] Keep a resumable report or Advanced query when returning to the builder or library results. Give source metadata its own line on phones.
-
-## 3.5.0 · Cypher editor and personal copies
-
-- [ ] Open a blank editor, paste plain Cypher or edit a copy of a library report. Retain the report ID and revision. Keep original queries unchanged.
-- [ ] Support undo, redo, draft recovery, local saves, JSON transfer, plain copy, a highlighted preview and comparison with the original. Protect unsaved edits and confirm launches of free-form text.
-- [ ] Check phone layout, long lines, exact text preservation, restoration and graph-change warnings. Describe validation limits.
+**Open release check** · Reopen an actual downloaded HTML file in a browser that permits local file navigation. See [testing](testing.md).
 
 ## 3.5.1 · Intelligent imports and visual conversion
 
@@ -85,6 +69,24 @@ Start collecting evidence in parallel when authorized test environments are avai
 - Retain QueryKit import aliases, storage keys, manual copy and temporary storage. These are compatibility and recovery paths. No feature removal is recommended from this review.
 
 ## Completed milestones
+
+### 3.5.0 · Cypher editor and personal copies
+
+- [x] Open a blank editor, paste plain Cypher or edit a copy of a library report. Retain the report ID and revision. Keep original queries unchanged.
+- [x] Support undo, redo, draft recovery, local saves, JSON transfer, plain copy, a highlighted preview and comparison with the original. Protect unsaved edits and confirm launches of free-form text.
+- [x] Check simulated phone layout, long lines, exact text preservation, restoration and graph-change warnings. Describe validation limits.
+
+### 3.4.2 · Draft recovery and backups
+
+- [x] Show whether the current draft is saved locally, temporary, paused by another tab or waiting for recovery. Keep an export action within reach when storage fails.
+- [x] Put saved-query and collection exports together. Explain what each contains, including plain-text notes and history. Keep both existing formats readable.
+- [x] Preview import counts, conflicts and rejected entries before merging. Let the user cancel without changing stored data.
+- [x] Test reloads, temporary storage, quota errors, competing tabs, pending filters and nested groups.
+- [ ] Reopen the actual HTML file on supported browsers. Managed Chromium blocked local file navigation.
+
+**Recovery target** · A backup restores names, queries, stars, tags, collections and notes in a fresh browser profile. A failed or canceled import leaves existing data intact. A stale tab cannot silently overwrite a newer draft.
+
+- [x] Keep a resumable report or Advanced query when returning to the builder or library results. Give source metadata its own line on phones.
 
 ### 3.4.1
 

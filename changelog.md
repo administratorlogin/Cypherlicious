@@ -1,6 +1,12 @@
 # Cypherlicious changelog
 
-## [3.4.2](index.html) · Recovery and backups
+## [3.5.0](index.html) · Cypher editor
+
+- Edit a personal copy from a report or its library details. Compare with the source, restore the original or undo changes. The 322 bundled entries remain unchanged.
+- Start a blank query or use **Load query → Edit Cypher** for pasted text or files. Resume the editor after returning to the builder.
+- Save named copies, export and restore them with their original text, or copy plain Cypher. Every editor launch requires confirmation. Highlighting and warning hints do not validate queries.
+
+## 3.4.2 · Recovery and backups
 
 - Resume the last report or Advanced query from the basic builder. Source information now has its own row on mobile.
 - See draft status and use Backups for separate saved-query, collection and draft files. Recovery checks for edits from other tabs.

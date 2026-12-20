@@ -1,4 +1,6 @@
-# BloodHound compatibility · Cypherlicious 3.4.2
+# BloodHound compatibility · Cypherlicious 3.5.0
+
+The Cypher editor accepts free-form text. Its highlighted preview provides no execution or syntax guarantee. Editor saves use state version 4 inside the existing saved-query export. Builder and report restore formats stay unchanged. Use **Load query → Edit Cypher** to preserve unsupported clauses as text.
 
 The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](index.html). A bundled example can use syntax that has no equivalent control.
 
