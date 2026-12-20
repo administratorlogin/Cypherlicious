@@ -1,5 +1,9 @@
 # Cypherlicious changelog
 
+## Default build
+
+Promoted v3.4.0 to [index.html](index.html). Preserved the original v0.3.4 file byte for byte as [index_old_stable.html](index_old_stable.html).
+
 ## [3.4.0](Cypherlicious_v3.4.0.HTML) · Advanced Builder 2.0
 
 - Select a numbered outline card to open its editor. Error counts and variable names update as you edit.
@@ -63,4 +67,4 @@ SHA-256 `9493f2ceb576cfa77f6feefdb489874cbab996a839151cd18a3a75545677a85b`
 
 ## Release practice
 
-Keep prior HTML files intact. Give every revised build a new number in the filename, title and header. Update both Markdown files with each release. Get explicit permission before removing code or functionality.
+Publish future releases directly to `index.html`. Never change `index_old_stable.html`. Preserve existing versioned HTML files. Update the version in the title and header, changelog.md and roadmap.md for each release. Get explicit permission before removing code or functionality.
