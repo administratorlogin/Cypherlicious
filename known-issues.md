@@ -1,4 +1,8 @@
-# Known limitations · 3.5.0
+# Known limitations · 3.5.1
+
+- 118 of 322 library entries support visual conversion. The other 204 remain editable as text. Comments, multiple statements, unsupported expressions and some equivalent spellings prevent conversion. A text-only result does not mean a query is invalid.
+- Resume editor keeps the source in the current draft. Named visual saves contain the visual controls. Save a separate editor copy or export the draft to keep the source as well. Visual changes do not update editor text automatically.
+- Use 3.5.1 or later for new Advanced saves containing the Boolean property operator. Older versions do not recognize that operator.
 
 - Editor copies need version 3.5.0 or later. Older builds cannot restore these saved entries. Keep a backup before switching versions. Each copy can include original and modified text, even when the edited text is redacted.
 - The editor has one working copy. A visual conversion of arbitrary text is outside this release. Large previews above 50,000 characters use plain text. A browser text area can normalize line endings when edited.

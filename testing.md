@@ -1,6 +1,6 @@
-# Regression testing · 3.5.0
+# Regression testing · 3.5.1
 
-All 44 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 49 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,20 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.5.1 checks
+
+All 322 library entries were recognized. Two pairs share query text. The importer asks for a source when a plain query matches a pair.
+
+| Original library bodies | Entries | Offline verification |
+| --- | ---: | --- |
+| Basic builder | 2 | Compile, render, regenerate and restore an editable clipboard copy |
+| Advanced builder | 116 | Same checks, including preservation of the compiled query after reopening |
+| Text editor | 204 | A reason is supplied and the editor retains the exact body |
+
+The **118 visual conversions** count catalog records, including duplicates. Visual regeneration can change formatting. These checks cover no live database execution.
+
+Five additional tests cover the catalog, the 375-pixel report workflow, nested groups with OPTIONAL MATCH, aliases and return order, quoted comment markers, malformed restore data, comment preservation, multiple statements, cancellation, duplicate source selection and undo. Run the catalog check alone with `python review_test.py index.html Builder.test_import_coverage`.
 
 ## 3.5.0 checks
 

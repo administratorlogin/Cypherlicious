@@ -29,6 +29,21 @@ Cypherlicious generates the query. BloodHound executes it against your graph and
 | Change a library query or paste an existing statement | Choose **Edit a copy** on a report or **Load query → Edit Cypher** for pasted text or a file. |
 | Check syntax offline | Open **Cypher reference** while working on a query. |
 
+### Opening an existing query
+
+Choose **Load query** and paste Cypher or pick a file. Read the suggestion below the text before opening it.
+
+| Suggestion | What happens |
+| --- | --- |
+| Verified restore data | Reopens saved controls after checking the query against its restore line. |
+| Library report | Opens the matching entry. If two entries share a query, choose the source you want. |
+| Basic or Advanced builder | Opens visual controls after checking that they can reproduce the query. Use **Resume editor** to revisit the imported text. |
+| Text only | Explains why visual editing is unavailable. Choose **Edit Cypher** to keep the entire statement. |
+
+On a report such as **ACEs across trusts**, choose **Open in Advanced builder** to edit the steps. From a personal text copy, select **Check visual editing**. If the check succeeds, use the button that appears to open the suggested builder.
+
+Visual edits and the editor copy are separate. Save your changes before replacing a draft. The [coverage results](testing.md#351-checks) cover all 322 library entries.
+
 ### Editing a personal copy
 
 1. Open a library report and select **Edit a copy**. This opens the full query, including any valid parameter changes. From **Details**, the same button starts with the original template.

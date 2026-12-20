@@ -883,5 +883,136 @@ class Builder(unittest.TestCase):
         }"""))
 
 
+    def test_import_coverage(self):
+        counts=self.p.evaluate("""()=>{
+          const counts={basic:0,advanced:0,text:0,reports:0,duplicates:0};
+          for(const [id,item] of Object.entries(reports)){
+            const original=item.text, known=inspectImport(original);
+            if(known.kind!=='report'||!(known.ids||[known.report.id]).includes(id))throw Error('Source '+id);
+            counts.reports++;
+            if(known.ids)counts.duplicates++;
+            const fit=visualPlan(original);
+            openReport(id);
+            if(!fit.state){
+              if(!fit.reason || !$('convertReport').hidden && query===original)throw Error('Fallback '+id);
+              showEditor(importSource(original,id));
+              if(query!==original)throw Error('Editor '+id);
+              counts.text++;
+              continue;
+            }
+            if(writeExamples[id])throw Error('Write example '+id);
+            const body=compileState(fit.state).body;
+            restore(fit.state);
+            if(!query||query!==body)throw Error('Render '+id);
+            const next=visualPlan(query);
+            if(!next.state || compileState(next.state).body!==body)throw Error('Regenerate '+id);
+            parseCopy(copyPayload());
+            if(query!==body || reports[id].text!==original)throw Error('Clipboard '+id);
+            counts[fit.state.adv?'advanced':'basic']++;
+          }
+          return counts;
+        }""")
+        self.assertEqual(counts,dict(basic=2,advanced=116,text=204,reports=322,duplicates=4))
+
+    def test_visual_report_flow(self):
+        p=self.p
+        p.set_viewport_size(dict(width=375,height=800))
+        p.evaluate("openReport('c902d3b4-1a75-4335-acd7-28246dab746d')")
+        original=p.evaluate('query')
+        self.assertIn('Advanced builder',p.inner_text('#convertReport'))
+        p.click('#convertReport')
+        self.assertTrue(p.is_visible('#advanced'))
+        self.assertEqual(p.evaluate("advState.parts[0].where[1].op"),'BOOLEAN')
+        self.assertIn('r.isacl',p.evaluate('query'))
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),375)
+        p.click('#resumeText')
+        self.assertEqual(p.input_value('#rawCypher'),original)
+        p.fill('#rawCypher',"MATCH (v:User) RETURN v.name AS label")
+        p.click('#checkEditor')
+        p.click('#convertEditor')
+        self.assertEqual(p.evaluate('advState.ret.items[0].as'),'label')
+        p.click('#undo')
+        self.assertEqual(p.input_value('#rawCypher'),"MATCH (v:User) RETURN v.name AS label")
+
+    def test_visual_import_integrity(self):
+        p=self.p
+        raw=("match (x:User) optional match (x)-[e]->(y:Group) "
+             "where (x.name = 'A // B' or (x.name = 'C' and x.enabled = true)) "
+             "return y.name as second, x.name as first order by second desc limit 9;")
+        p.click('#importQuery')
+        p.fill('#paste',raw)
+        self.assertIn('Advanced builder',p.inner_text('#importFit'))
+        p.click('#applyImport')
+        self.assertTrue(p.evaluate("advState.parts[1].opt"))
+        self.assertIn("WHERE (x.name = 'A // B' OR (x.name = 'C' AND x.enabled = true))",p.evaluate('query'))
+        self.assertIn('RETURN y.name AS second, x.name AS first',p.evaluate('query'))
+        p.click('#resumeText')
+        self.assertEqual(p.input_value('#rawCypher'),raw)
+        p.click('#importQuery')
+        p.fill('#paste','MATCH (n:Computer) RETURN n LIMIT 8')
+        self.assertIn('Basic builder',p.inner_text('#importFit'))
+        p.click('#applyImport')
+        self.assertTrue(p.is_visible('#modal'))
+        self.assertEqual(p.evaluate('editor.text'),raw)
+        p.once('dialog',lambda d:d.accept())
+        p.click('#applyImport')
+        self.assertEqual(p.input_value('#cap'),'8')
+        p.click('#undo')
+        self.assertEqual(p.input_value('#rawCypher'),raw)
+
+    def test_import_fallback_and_restore(self):
+        p=self.p
+        p.fill('#cap','17')
+        payload=p.evaluate('copyPayload()')
+        before=p.evaluate('encodeDraft(currentDraft)')
+        p.click('#importQuery')
+        for raw in ['MATCH (n:User) RETURN n UNION RETURN n',
+                    'MATCH (n:User) RETURN n; RETURN 2',
+                    "MATCH (n:User) WHERE n.name = 'unfinished RETURN n",
+                    'MATCH (n:User) RETURN missing',
+                    'MATCH (n:User) RETURN n AS first, n AS first',
+                    payload.replace('LIMIT 17','LIMIT 18'),
+                    '// keep my notes\nMATCH (n:User) RETURN n']:
+            p.fill('#paste',raw)
+            self.assertIn('Text only',p.inner_text('#importFit'))
+            self.assertTrue(p.is_hidden('#applyImport'))
+            self.assertEqual(p.evaluate('encodeDraft(currentDraft)'),before)
+        p.click('#pasteEditor')
+        self.assertEqual(p.input_value('#rawCypher'),raw)
+        p.click('#importQuery')
+        p.fill('#paste',payload)
+        self.assertIn('Verified restore',p.inner_text('#importFit'))
+        p.click('#applyImport')
+        self.assertEqual(p.input_value('#cap'),'17')
+        self.assertEqual(p.evaluate('editor.text'),raw)
+
+    def test_duplicate_sources_and_aliases(self):
+        p=self.p
+        selected=p.evaluate("""()=>{
+          for(const item of Object.values(reports)){
+            const match=inspectImport(item.text);
+            if(match.ids)return [item.text,match.ids[1]];
+          }
+        }""")
+        p.click('#importQuery')
+        p.fill('#paste',selected[0])
+        self.assertTrue(p.is_disabled('#applyImport'))
+        p.select_option('#importSources',selected[1])
+        p.click('#applyImport')
+        self.assertEqual(p.evaluate('activeReport'),selected[1])
+        self.assertTrue(p.evaluate("""()=>{
+          const samples=[
+            ["MATCH (x:User) RETURN count(*) AS custom","count(*) AS custom"],
+            ["MATCH (x:User) WITH x AS y RETURN y AS Result","RETURN y AS Result"],
+            ["MATCH (x:User) RETURN x.name AS Z, x.name AS z","Z, x.name AS z"],
+            ["MATCH (a:User) WHERE a.name = 'a, b' RETURN a","'a, b'"]
+          ];
+          return samples.every(([raw,expected])=>{
+            const plan=visualPlan(raw);
+            return plan.state && compileState(plan.state).body.includes(expected);
+          })
+        }"""))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

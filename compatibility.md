@@ -1,4 +1,12 @@
-# BloodHound compatibility · Cypherlicious 3.5.0
+# BloodHound compatibility · Cypherlicious 3.5.1
+
+### Visual import
+
+The importer checks saved restore data against its accompanying query. For plain Cypher, it recognizes library templates and tests supported visual forms by compiling a candidate and comparing its tokens with the input. It can normalize whitespace, keyword case, supported function names, quote style and a final semicolon. It preserves identifier case, literal values, explicit filter groups and projection order.
+
+The supported subset includes simple node and relationship patterns, optional matches, variable references, selected projections and aggregates, WITH, grouped conditions and ordering. The Advanced **Boolean property** option retains a property used directly as a predicate. Visual import is limited to 50,000 characters and 6,000 tokens. Comments and uncertain conversions stay in the text editor. Use a complete editable copy to restore time-relative builder controls.
+
+The comparison checks the local representation only. It cannot certify query validity or equivalent behavior on a particular server.
 
 The Cypher editor accepts free-form text. Its highlighted preview provides no execution or syntax guarantee. Editor saves use state version 4 inside the existing saved-query export. Builder and report restore formats stay unchanged. Use **Load query → Edit Cypher** to preserve unsupported clauses as text.
 

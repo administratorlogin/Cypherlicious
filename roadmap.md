@@ -1,17 +1,12 @@
 # Cypherlicious roadmap
 
-**Current release [3.5.0](index.html)** · [44 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.5.1](index.html)** · [49 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Recognize which imported queries can safely become visual steps. Keep the editor copy intact throughout conversion.
+**Next priority** · Preview differences when moving between visual controls and editor text. Keep the previous version recoverable.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
 **Open release check** · Reopen an actual downloaded HTML file in a browser that permits local file navigation. See [testing](testing.md).
-
-## 3.5.1 · Intelligent imports and visual conversion
-
-- [ ] Distinguish restored builder data, recognized reports, fully supported visual queries and text-only imports. Explain unsupported clauses. Preserve the full original whenever conversion is uncertain.
-- [ ] Measure round-trip coverage across all 322 entries. Check comments, literals, aliases, optional patterns, nested groups and return order before offering conversion.
 
 ## 3.5.2 · Advanced Builder integration
 
@@ -69,6 +64,13 @@ Start collecting evidence in parallel when authorized test environments are avai
 - Retain QueryKit import aliases, storage keys, manual copy and temporary storage. These are compatibility and recovery paths. No feature removal is recommended from this review.
 
 ## Completed milestones
+
+### 3.5.1 · Intelligent imports and visual conversion
+
+- [x] Distinguish restored builder data, recognized reports, fully supported visual queries and text-only imports. Explain unsupported clauses. Preserve the full original whenever conversion is uncertain.
+- [x] Measure round-trip coverage across all 322 entries. Check comments, literals, aliases, optional patterns, nested groups and return order before offering conversion.
+
+[Coverage results](testing.md#351-checks) · 118 visual conversions and 204 text fallbacks. All 322 original entries are preserved.
 
 ### 3.5.0 · Cypher editor and personal copies
 

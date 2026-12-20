@@ -1,6 +1,13 @@
 # Cypherlicious changelog
 
-## [3.5.0](index.html) · Cypher editor
+## [3.5.1](index.html) · Intelligent imports and visual conversion
+
+- Preview the suggested destination for pasted queries and files. Select a source when two library entries have identical text.
+- Open supported reports in visual controls or use **Check visual editing** from the editor. Keep the input in **Resume editor**. Unsupported conversions explain why the complete text stays available.
+- Preserve direct Boolean property tests in Advanced Builder. The **ACEs across trusts** example can now open as visual steps.
+- [Offline regression results](testing.md#351-checks) cover all 322 entries. The original catalog and historical builds are unchanged.
+
+## 3.5.0 · Cypher editor
 
 - Edit a personal copy from a report or its library details. Compare with the source, restore the original or undo changes. The 322 bundled entries remain unchanged.
 - Start a blank query or use **Load query → Edit Cypher** for pasted text or files. Resume the editor after returning to the builder.
