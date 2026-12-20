@@ -1,2 +1,58 @@
-# gitgotgitgotit.github.io
-Github site
+# Cypherlicious
+
+Build, preview and save Cypher queries for **BloodHound Community Edition (CE)** and **BloodHound Enterprise (BHE)**. Cypherlicious runs offline in a single HTML file. You can explore the library and write queries without connecting to a BloodHound instance.
+
+[Download index.html](https://github.com/administratorlogin/Cypherlicious/raw/refs/heads/main/index.html) · [What's new](changelog.md) · [Compatibility](compatibility.md) · [Roadmap](roadmap.md)
+
+## Try it in a minute
+
+1. Download `index.html` and open the saved file in a browser with JavaScript enabled. No installation, local server or build step is required.
+2. In the basic builder, choose **Computer** as the starting object and **Count** as the result. The preview shows the Cypher for counting computer nodes.
+3. Choose **Created in last 60 days** to narrow the count. Watch the preview change, then use **Undo** to compare the two queries.
+4. Select **Copy Cypher only** and paste the query into BloodHound to review and run it. You can also use **Run in BloodHound** to open the query in your instance.
+
+Cypherlicious generates the query. BloodHound executes it against your graph and displays the results.
+
+## Choose a starting point
+
+| What you want to do | Where to start |
+| --- | --- |
+| List or count matching objects | Use the **basic builder** to choose from 41 object types, combine filters with AND or OR, and set a result limit. |
+| Show how objects connect | Add a relationship and choose **Paths**. Where the target is optional, match any object, a specific name or a name pattern. |
+| Look up a node or relationship | Open **Node explorer** or **Edge explorer** to browse the available types before returning to the builder. |
+| Write a multi-step query | Open **Advanced query** to arrange clauses, nest filter groups and inspect the live preview. |
+| Find an existing example | Open **Saved queries** to search the library, filter entries and inspect source details. |
+| Check syntax offline | Open **Cypher reference** while working on a query. |
+
+### Working with advanced queries
+
+Use the outline to reorder or collapse steps. Autocomplete and clause explanations help you build each step. The preview highlights syntax and estimates which columns the query will return.
+
+Moving a step can put a variable before the clause that defines it. Use **First error** to jump to the problem and check the alias or step order. Type hints are advisory. A clean preview still needs verification in your BloodHound version.
+
+### Exploring the library
+
+The bundled library contains **322 SpecterOps entries**. Search across query text, switch between cards, compact and grouped views, or organize entries with stars, tags, collections and notes. Recent history helps you revisit an example. The [query audit](query-audit.md) documents sources, duplicates and revision differences.
+
+> [!WARNING]
+> Seven syntax examples can change graph data. Review the warning and the full query before running any example. Use only an installation where you have permission to make those changes.
+
+## Save, reopen and back up your work
+
+- **Keep editing later.** Use **Save** for a named query. To move an editable copy through the clipboard, choose **Copy query** or **Copy editable**, then paste it into **Load query**. **Copy Cypher only** leaves out the builder metadata.
+- **Recover an interruption.** If the browser retained a draft, choose **Restore** when prompted. A draft can include unfinished selections. Complete required fields before copying, saving or running the query.
+- **Move to another browser or device.** Export JSON from **My saved queries** and separately from **My collections**. Import each file in its matching section and check that your queries and personal library details are present before clearing the original browser data.
+
+Browser storage can be temporary or unavailable, especially in private browsing. Opening a renamed or moved HTML file may also change which saved data the browser can access. **Keep both exports before upgrading.** Treat exported queries, notes and clipboard contents as sensitive because they may include names from your environment.
+
+## Compatibility and testing
+
+The builder supports a subset of [BloodHound's Cypher syntax](https://bloodhound.specterops.io/analyze-data/explore/cypher-supported). The [compatibility notes](compatibility.md) describe coverage and limitations. Live verification against CE and Enterprise is still pending.
+
+To run the offline regression suite, use a full repository checkout with Python, Playwright and Chromium installed. Keep the historical HTML files alongside the current build.
+
+```sh
+python review_test.py index.html
+```
+
+See [testing notes](testing.md) for coverage and [known issues](known-issues.md) for current limitations. When [reporting a problem](https://github.com/administratorlogin/Cypherlicious/issues), include the app version, browser, steps to reproduce and expected result. For execution errors, include the BloodHound edition and version, and remove sensitive names from any example query.
