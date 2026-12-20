@@ -13,6 +13,10 @@ Build, preview and save Cypher queries for **BloodHound Community Edition (CE)**
 
 Cypherlicious generates the query. BloodHound executes it against your graph and displays the results.
 
+![Computer filter set to 60 days with Count selected and the generated Cypher below](docs/images/count.png)
+
+*Step 3 shows how the date filter changes the count query.*
+
 ## Choose a starting point
 
 | What you want to do | Where to start |
@@ -21,7 +25,7 @@ Cypherlicious generates the query. BloodHound executes it against your graph and
 | Show how objects connect | Add a relationship and choose **Paths**. Where the target is optional, match any object, a specific name or a name pattern. |
 | Look up a node or relationship | Open **Node explorer** or **Edge explorer** to browse the available types before returning to the builder. |
 | Write a multi-step query | Open **Advanced query** to arrange clauses, nest filter groups and inspect the live preview. |
-| Find an existing example | Open **Saved queries** to search the library, filter entries and inspect source details. |
+| Find an existing example | Use **Browse** in the SpecterOps query library to explore entries, filter entries and inspect source details. |
 | Check syntax offline | Open **Cypher reference** while working on a query. |
 
 ### Working with advanced queries
@@ -30,9 +34,17 @@ Use the outline to reorder or collapse steps. Autocomplete and clause explanatio
 
 Moving a step can put a variable before the clause that defines it. Use **First error** to jump to the problem and check the alias or step order. Type hints are advisory. A clean preview still needs verification in your BloodHound version.
 
+![Advanced query outline with MATCH and RETURN steps and the Users selector](docs/images/outline.png)
+
+*Select a step in the outline to edit its clause.*
+
 ### Exploring the library
 
 The bundled library contains **322 SpecterOps entries**. Search across query text, switch between cards, compact and grouped views, or organize entries with stars, tags, collections and notes. Recent history helps you revisit an example. The [query audit](query-audit.md) documents sources, duplicates and revision differences.
+
+![Library cards showing the source, result type, revision and copy controls](docs/images/cards.png)
+
+*Open Details to review a query or use the star to bookmark it.*
 
 > [!WARNING]
 > Seven syntax examples can change graph data. Review the warning and the full query before running any example. Use only an installation where you have permission to make those changes.
