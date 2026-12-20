@@ -1,5 +1,18 @@
 # Cypherlicious roadmap
 
+## Completed in [3.3.7](Cypherlicious_v3.3.7.HTML)
+
+- [x] Add nested AND and OR groups to Advanced MATCH and WITH conditions.
+- [x] Collapse steps and reopen them from navigation or pagination errors.
+- [x] Add node property suggestions with direct alias tracking.
+- [x] Check nested layouts at 320, 375, 390 and 768 CSS pixels.
+- [x] Test prior-release saves and clipboard restoration.
+
+## Next mobile checks
+
+- [ ] Verify property suggestions and keyboard behavior on physical iOS and Android devices.
+- [ ] Check grouped editing with screen readers and 200% zoom.
+
 ## Completed in [3.3.6](Cypherlicious_v3.3.6.HTML)
 
 - [x] Compare Advanced controls with the official [syntax reference](compatibility.md).
@@ -11,7 +24,7 @@
 
 - [ ] Review seven same-revision text differences and four snapshot-only IDs. Keep saved references intact.
 - [ ] Fill the 132 description gaps with reviewed summaries.
-- [ ] Test nested condition designs and quoted identifiers with synthetic data before adding controls.
+- [ ] Test quoted identifiers with synthetic data before adding controls.
 - [ ] Verify [remaining limitations](known-issues.md) across CE and Enterprise.
 
 ## Completed in [0.3.5](Cypherlicious_v0.3.5.HTML)

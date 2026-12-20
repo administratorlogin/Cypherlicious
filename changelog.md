@@ -1,5 +1,15 @@
 # Cypherlicious changelog
 
+## [3.3.7](Cypherlicious_v3.3.7.HTML) · Advanced panel
+
+- Nest AND and OR condition groups up to three levels in MATCH and WITH steps. Empty groups block copying until completed or removed.
+- Collapse individual steps or RETURN without changing the query. Jump navigation and the pagination error link reopen collapsed cards.
+- Suggest properties from the local node catalog, including direct WITH aliases. Custom property names remain editable.
+- Use wrapping controls, larger touch targets and 16 px input text on narrow screens.
+- All 16 [offline tests](testing.md) passed. The 322 embedded report bodies and all earlier HTML files remain unchanged.
+
+**Compatibility** — Export your existing saves before changing filenames. The new build reads previous flat conditions. Use 3.3.7 or later to reopen nested groups. Collapse state is temporary.
+
 ## [3.3.6](Cypherlicious_v3.3.6.HTML) · Advanced panel and query audit
 
 - Added numbered steps, jump navigation, live names after each step and refreshed variable suggestions.

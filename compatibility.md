@@ -1,6 +1,6 @@
-# BloodHound compatibility · Cypherlicious 3.3.6
+# BloodHound compatibility · Cypherlicious 3.3.7
 
-The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.6.HTML). A bundled example can use syntax that has no equivalent control.
+The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.7.HTML). A bundled example can use syntax that has no equivalent control.
 
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | WITH, UNWIND and RETURN | Available | WITH resets scope. The name hints reflect entered identifiers and aliases, even during incomplete edits. A hint does not prove a query is valid. |
 | Identifiers | Partial | Simple identifiers only. Quoted names with punctuation and spaces lack a control. Reserved words need separate checks. |
 | Comparison, null, label, list and string tests | Partial | Comparisons, IS NULL, IS NOT NULL, IN, label checks, prefixes, suffixes, substrings and regex are offered. Check runtime types separately. |
-| Boolean logic | Partial | One AND or OR group per step. No nested grouping, general NOT or XOR controls. |
+| Boolean logic | Partial | AND and OR groups nest up to three levels in MATCH and WITH. General NOT and XOR controls remain unavailable. |
 | Sorting and pagination | Available | Sort by projected output. Local limits are 1–100000 and skip is 0–100000. PostgreSQL requires literal pagination values. |
 | Aggregates | Available | Six choices including count and collect. DISTINCT options depend on function. Mixed aggregates require checking grouping. |
 | Scalar functions | Partial | Single function selections include case conversion, size and length. No general composition, split or coalesce control. |

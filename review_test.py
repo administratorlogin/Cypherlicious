@@ -183,5 +183,102 @@ class Builder(unittest.TestCase):
         }"""),6)
 
 
+    def test_group_editing(self):
+        p = self.p
+        p.set_viewport_size(dict(width=320,height=700))
+        p.click('#openAdv')
+        p.get_by_role('button',name='＋ Add condition',exact=True).first.click()
+        p.get_by_role('button',name='＋ Add group',exact=True).first.click()
+        for idx,value in enumerate(['first','second','third']):
+            p.locator('input[placeholder="property (optional)"]').nth(idx).fill('name')
+            p.locator('input[placeholder=value]').nth(idx).fill(value)
+        self.assertIn("AND (n.name = 'second' OR n.name = 'third')",p.evaluate('query'))
+        self.assertTrue(p.evaluate("()=>{const before=query;parseCopy(copyPayload());return query===before}"))
+        for _ in range(2):
+            p.locator('.conditionGroup').last.get_by_role('button',name='＋ Add group',exact=True).click()
+        self.assertEqual(p.locator('.conditionGroup').count(),3)
+        self.assertTrue(p.is_disabled('#copy'))
+        for width in [320,375,390,768]:
+            p.set_viewport_size(dict(width=width,height=700))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+        p.click('#undo')
+        self.assertEqual(p.locator('.conditionGroup').count(),2)
+        p.click('#redo')
+        self.assertEqual(p.locator('.conditionGroup').count(),3)
+
+    def test_group_validation(self):
+        self.assertEqual(self.p.evaluate("""()=>{
+          const a=advDefault(), leaf={...advCond('n'),prop:'name',val:'test'};
+          const group=where=>({group:true,join:'OR',where});
+          let count=0;
+          for(const bad of [group([]),group([group([group([group([leaf])])])]),{...group([leaf]),join:'bad'}]){
+            a.parts[0].where=[bad];
+            try{compileAdv(a)}catch{count++}
+          }
+          return count;
+        }"""),3)
+
+    def test_property_alias(self):
+        p=self.p
+        p.evaluate("""()=>{const a=advDefault();
+          a.parts.push({t:'with',items:[advItem('n','','x')],distinct:false,sort:[],skip:'',limit:'',join:'AND',
+            where:[{group:true,join:'AND',where:[{...advCond('x'),prop:'name',val:'sample'}]}]});
+          a.ret.items=[advItem('x')]; openAdv(a);
+        }""")
+        self.assertIn('name',p.eval_on_selector_all('datalist[data-properties] option','opts=>opts.map(o=>o.value)'))
+        self.assertTrue(p.evaluate("()=>{const before=query;parseCopy(copyPayload());return !!before && query===before}"))
+        p.locator('select[aria-label=label]').first.select_option('')
+        self.assertEqual(p.locator('datalist[data-properties] option').count(),0)
+        self.assertEqual(p.locator('input[placeholder="property (optional)"]').input_value(),'name')
+
+    def test_fold(self):
+        p=self.p
+        p.click('#openAdv')
+        before=p.evaluate('query')
+        p.locator('.fold').first.click()
+        self.assertTrue(p.is_hidden('#advFields0'))
+        self.assertEqual(p.evaluate('query'),before)
+        p.select_option('#advJump',index=1)
+        self.assertTrue(p.is_visible('#advFields0'))
+        p.locator('[data-tail=limit]').last.fill('100001')
+        p.locator('.fold').last.click()
+        p.click('#advIssue')
+        self.assertTrue(p.evaluate("document.activeElement.dataset.tail==='limit'"))
+
+
+    def test_previous_release(self):
+        old = self.browser.new_page(offline=True)
+        self.addCleanup(old.close)
+        old.set_content(Path(__file__).with_name('Cypherlicious_v3.3.6.HTML').read_text(encoding='utf-8'))
+        sample = old.evaluate("""()=>{
+            const a=advDefault();
+            a.parts[0].where=[{...advCond('n'),prop:'name',val:'Example'}];
+            openAdv(a);
+            return {entry:{name:'Example',state:snapshot()}, payload:copyPayload(),body:query};
+        }""")
+        self.assertTrue(self.p.evaluate("""sample=>{
+            const item=validatedEntry(sample.entry);
+            restore(item.state);
+            if (query!==sample.body) return false;
+            parseCopy(sample.payload);
+            return query===sample.body;
+        }""",sample))
+        self.assertTrue(self.p.evaluate("""()=>{
+            const a=advDefault();
+            a.parts[0].where=[{group:true,join:'OR',where:[
+                {...advCond('n'),prop:'name',val:'One'},
+                {...advCond('n'),prop:'name',val:'Two'}
+            ]}];
+            openAdv(a);
+            const before=query, draft=encodeDraft(currentDraft);
+            const saved=JSON.stringify({name:'Test',state:snapshot()});
+            load('User',[]);
+            restore(validatedEntry(JSON.parse(saved)).state);
+            if (!before || query!==before) return false;
+            displayDraft(validateDraft(JSON.parse(draft)));
+            return query===before;
+        }"""))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
