@@ -1,0 +1,187 @@
+"""Offline Cypherlicious checks. Pass the HTML file as the only argument."""
+import shutil
+import sys
+import unittest
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+source = Path(sys.argv.pop(1)).read_text(encoding="utf-8")
+
+
+class Builder(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        engine = sync_playwright().start()
+        cls.addClassCleanup(engine.stop)
+        cls.browser = engine.chromium.launch(executable_path=shutil.which("chromium"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.p = self.browser.new_page(offline=True, has_touch=True)
+        self.addCleanup(self.p.close)
+        self.errors = []
+        self.p.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.p.set_content(source)
+        self.p.set_default_timeout(4000)
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def test_layout(self):
+        for width in (320, 375, 390, 768, 1280):
+            self.p.set_viewport_size(dict(width=width, height=844))
+            self.assertLessEqual(self.p.evaluate("document.documentElement.scrollWidth"), width)
+        self.assertTrue(self.p.evaluate("""() => {
+            const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+            return new Set(ids).size === ids.length;
+        }"""))
+
+    def test_reports(self):
+        self.assertEqual(self.p.evaluate("""() => {
+            let count = 0, adjustable = 0;
+            for (const [id, item] of Object.entries(reports)) {
+                openReport(id, needsHost(item) ? 'TEST.EXAMPLE' : '');
+                parseCopy(copyPayload());
+                if (!query || snapshot().report !== id) throw Error(id);
+                count++;
+                if (initialDays(item)) {
+                    if (adjustedReport(item, '1234') === item.text) throw Error(id);
+                    adjustable++;
+                }
+            }
+            return [count, adjustable];
+        }"""), [322, 6])
+
+    def test_objects_and_counts(self):
+        self.assertEqual(self.p.evaluate("""() => {
+            let n = 0;
+            for (const k of Object.keys(types)) {
+                for (const m of ['Objects','Count']) {
+                    load(k, [], m);
+                    const before = query;
+                    parseCopy(copyPayload());
+                    if (!query || before !== query) throw Error(k + m);
+                    n++;
+                }
+            }
+            return n;
+        }"""), 82)
+
+    def test_limits(self):
+        for value in ('0', '1', '100000', '100001', ''):
+            self.p.fill('#cap', value)
+            for button in ('#copy', '#run', '#save'):
+                self.assertEqual(self.p.is_disabled(button), value in ('0', '100001'))
+
+    def test_incomplete_limit(self):
+        self.p.locator('#cap').press_sequentially('1e')
+        self.assertTrue(self.p.is_disabled('#copy'))
+        self.p.select_option('#kind', 'Computer')
+        self.p.select_option('#kind', 'User')
+        for button in ('#copy', '#run', '#save'):
+            self.assertTrue(self.p.is_disabled(button), button)
+
+
+    def test_limit_recovery(self):
+        p = self.p
+        p.locator('#cap').press_sequentially('1e')
+        p.evaluate('displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))))')
+        self.assertTrue(p.is_disabled('#copy'))
+        p.select_option('#mode', 'Count')
+        self.assertFalse(p.is_disabled('#copy'))
+        p.select_option('#mode', 'Objects')
+        self.assertTrue(p.is_disabled('#copy'))
+        p.click('#clearCap')
+        self.assertFalse(p.is_disabled('#copy'))
+        p.click('#undo')
+        self.assertTrue(p.is_disabled('#copy'))
+        p.click('#redo')
+        self.assertFalse(p.is_disabled('#copy'))
+
+    def test_copy(self):
+        p = self.p
+        p.set_viewport_size(dict(width=320,height=700))
+        p.evaluate("""() => {
+            Object.defineProperty(navigator,'clipboard',{value:{writeText: async t => window.copied=t}});
+            const id = Object.keys(reports).find(k=>needsHost(reports[k]));
+            openReport(id);
+        }""")
+        self.assertTrue(p.is_disabled('#plainCopy'))
+        p.fill('#host','TEST.EXAMPLE')
+        p.click('#plainCopy')
+        self.assertTrue(p.evaluate("copied===query && !copied.includes(marker)"))
+        p.click('#copy')
+        self.assertTrue(p.evaluate("copied.includes(marker) && copied.startsWith(query)"))
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),320)
+        p.evaluate("() => {navigator.clipboard.writeText=async()=>{throw Error()}}")
+        p.click('#plainCopy')
+        self.assertTrue(p.evaluate("document.querySelector('dialog textarea').value===query"))
+
+    def test_adv(self):
+        p = self.p
+        p.click('#openAdv')
+        self.assertTrue(p.is_visible('#advNote'))
+        for key in ['limit','skip']:
+            field = p.locator('[data-tail='+key+']').last
+            field.fill('100001')
+            self.assertEqual(field.get_attribute('aria-invalid'),'true')
+            self.assertIsNone(p.get_attribute('#cap','aria-invalid'))
+            p.click('#advIssue')
+            self.assertTrue(field.evaluate('e=>e===document.activeElement'))
+            field.fill('5')
+            self.assertTrue(p.is_hidden('#advIssue'))
+            self.assertFalse(p.is_disabled('#copy'))
+        self.assertTrue(p.evaluate("()=>{const before=query;parseCopy(copyPayload());return query===before}"))
+
+
+    def test_graph_change_notice(self):
+        p = self.p
+        self.assertEqual(p.evaluate("""()=>{
+          let opened=0, asked=0;
+          window.open=()=>opened++;
+          window.confirm=()=>{asked++;return false};
+          server='https://example.invalid';
+          for (const id of Object.keys(writeExamples)) {
+            openReport(id);
+            if ($('writeWarning').hidden || !libraryLink(favourites.find(x=>x[4]===id)).textContent.includes('Changes data')) throw Error(id);
+            launch();
+          }
+          const blocked=opened;
+          window.confirm=()=>true;
+          launch();
+          openReport(Object.keys(reports).find(id=>!writeExamples[id] && !needsHost(reports[id])));
+          return [asked,blocked,opened,$('writeWarning').hidden]
+        }"""), [7,0,1,True])
+
+    def test_scope_navigation(self):
+        p = self.p
+        p.set_viewport_size(dict(width=375,height=800))
+        p.click('#openAdv')
+        p.locator('#advBody input[placeholder="variable"]').first.fill('sample')
+        self.assertEqual(p.locator('#advVarsR option').first.get_attribute('value') or p.locator('#advVarsR option').first.text_content(), 'sample')
+        p.get_by_role('button',name='WITH',exact=True).click()
+        self.assertEqual(p.locator('#advJump option').count(),4)
+        p.select_option('#advJump',index=3)
+        self.assertEqual(p.evaluate('document.activeElement.textContent'),'RETURN')
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),375)
+        p.evaluate("""()=>{advState.parts[1].items=[advItem('sample','','alias')]; advState.ret.items=[advItem('alias')];advRebuild();update()}""")
+        self.assertEqual(p.locator('.scopeLine').last.text_content(),'Available to return · alias')
+        self.assertTrue(p.evaluate("()=>{const before=query;parseCopy(copyPayload());return !!before && query===before}"))
+
+    def test_adjusted_days_reload(self):
+        self.assertEqual(self.p.evaluate("""()=>{
+            let n=0;
+            for (const [id,item] of Object.entries(reports)) {
+                if (!initialDays(item)) continue;
+                openReport(id,'','1234');
+                const before=query;
+                parseCopy(copyPayload());
+                if (before!==query || $('reportDays').value!=='1234') throw Error(id);
+                n++;
+            }
+            return n;
+        }"""),6)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

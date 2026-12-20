@@ -1,5 +1,13 @@
 # Cypherlicious changelog
 
+## [3.3.6](Cypherlicious_v3.3.6.HTML) · Advanced panel and query audit
+
+- Added numbered steps, jump navigation, live names after each step and refreshed variable suggestions.
+- Marked seven graph-changing examples and added confirmation before opening them in BloodHound.
+- Compared 322 reports against the supplied snapshot. Preserved all report bodies, earlier HTML files and save formats.
+- Passed 11 offline Chromium tests. See [testing](testing.md), [compatibility](compatibility.md), [audit](query-audit.md) and [known issues](known-issues.md).
+- This release follows 0.3.5 using the requested 3.3.6 numbering.
+
 ## [0.3.5](Cypherlicious_v0.3.5.HTML) · Stability and usability
 
 - An incomplete numeric limit now stays invalid after switching object types, undoing edits or restoring a draft. Re-enter a number or choose **Clear limit** to request all rows. Count still works independently.

@@ -1,5 +1,19 @@
 # Cypherlicious roadmap
 
+## Completed in [3.3.6](Cypherlicious_v3.3.6.HTML)
+
+- [x] Compare Advanced controls with the official [syntax reference](compatibility.md).
+- [x] Add live scope hints, step navigation and refreshed suggestions.
+- [x] [Audit all 322 reports](query-audit.md) and flag seven graph-changing examples.
+- [x] Expand [offline testing](testing.md) to cover edited report windows, scope and warning behavior.
+
+## Next priorities
+
+- [ ] Review seven same-revision text differences and four snapshot-only IDs. Keep saved references intact.
+- [ ] Fill the 132 description gaps with reviewed summaries.
+- [ ] Test nested condition designs and quoted identifiers with synthetic data before adding controls.
+- [ ] Verify [remaining limitations](known-issues.md) across CE and Enterprise.
+
 ## Completed in [0.3.5](Cypherlicious_v0.3.5.HTML)
 
 - [x] Preserve unfinished limits across type switches, draft restoration and history. In 0.3.4, typing `1e` and switching from Users to Computers and back silently selected All.

@@ -1,0 +1,29 @@
+# BloodHound compatibility · Cypherlicious 3.3.6
+
+The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.6.HTML). A bundled example can use syntax that has no equivalent control.
+
+| Reference feature | Advanced panel | Boundaries |
+| --- | --- | --- |
+| MATCH and OPTIONAL MATCH | Available | One node or one relationship per card. Named variables can continue through multiple cards. |
+| WITH, UNWIND and RETURN | Available | WITH resets scope. The name hints reflect entered identifiers and aliases, even during incomplete edits. A hint does not prove a query is valid. |
+| Identifiers | Partial | Simple identifiers only. Quoted names with punctuation and spaces lack a control. Reserved words need separate checks. |
+| Comparison, null, label, list and string tests | Partial | Comparisons, IS NULL, IS NOT NULL, IN, label checks, prefixes, suffixes, substrings and regex are offered. Check runtime types separately. |
+| Boolean logic | Partial | One AND or OR group per step. No nested grouping, general NOT or XOR controls. |
+| Sorting and pagination | Available | Sort by projected output. Local limits are 1–100000 and skip is 0–100000. PostgreSQL requires literal pagination values. |
+| Aggregates | Available | Six choices including count and collect. DISTINCT options depend on function. Mixed aggregates require checking grouping. |
+| Scalar functions | Partial | Single function selections include case conversion, size and length. No general composition, split or coalesce control. |
+| Dates and arithmetic | Partial across the app | Some basic filters and six report windows handle dates. Advanced has no general temporal or arithmetic expression editor. |
+| Pattern predicates and list quantifiers | Missing controls | The reference describes context restrictions, including PostgreSQL scalar quantifier projections. |
+| Paths | Partial | The compiler rejects undirected shortest paths and minimums above one. The documented PostgreSQL equal-endpoint zero-hop caveat still applies. |
+| Graph changes | Library examples only | Seven syntax examples have warnings. No general mutation authoring control. |
+| OpenGraph | Data dependent | The node selector uses the local catalog. Local metadata cannot establish which extensions or collectors are installed. |
+
+## Deployment verification still required
+
+| Target | Status | Evidence to collect |
+| --- | --- | --- |
+| BloodHound CE | Unverified live | Release, backend, fixture version, expected and actual output |
+| BloodHound Enterprise | Unverified live | Deployment version, query surface, permissions, fixture and output |
+| PostgreSQL and Neo4j where applicable | Unverified live | Record backend explicitly. Do not infer parity from accepted syntax. |
+
+Start with read-only synthetic fixtures containing nulls, mixed case, dates, duplicate names and empty result sets. Compare columns, row counts, ordering and null behavior separately. Exclude all graph-changing examples from routine runs. See [testing](testing.md) and [the library audit](query-audit.md).
