@@ -2,11 +2,11 @@
 
 Build, preview and save Cypher queries for **BloodHound Community Edition (CE)** and **BloodHound Enterprise (BHE)**. Cypherlicious runs offline in a single HTML file. You can explore the library and write queries without connecting to a BloodHound instance.
 
-[Download index.html](https://github.com/administratorlogin/Cypherlicious/raw/refs/heads/main/index.html) · [What's new](changelog.md) · [Compatibility](compatibility.md) · [Roadmap](roadmap.md)
+[Try it online](https://administratorlogin.github.io/Cypherlicious/) · [Download index.html](https://github.com/administratorlogin/Cypherlicious/raw/refs/heads/main/index.html) · [What's new](changelog.md) · [Compatibility](compatibility.md) · [Roadmap](roadmap.md)
 
 ## Try it in a minute
 
-1. Download `index.html` and open the saved file in a browser with JavaScript enabled. No installation, local server or build step is required.
+1. [Try it online](https://administratorlogin.github.io/Cypherlicious/). For offline use, download `index.html` and open the saved file in a browser with JavaScript enabled. No installation, local server or build step is required.
 2. In the basic builder, choose **Computer** as the starting object and **Count** as the result. The preview shows the Cypher for counting computer nodes.
 3. Choose **Created in last 60 days** to narrow the count. Watch the preview change, then use **Undo** to compare the two queries.
 4. Select **Copy Cypher only** and paste the query into BloodHound to review and run it. You can also use **Run in BloodHound** to open the query in your instance.
