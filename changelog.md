@@ -1,5 +1,14 @@
 # Cypherlicious changelog
 
+## [3.4.0](Cypherlicious_v3.4.0.HTML) · Advanced Builder 2.0
+
+- Select a numbered outline card to open its editor. Error counts and variable names update as you edit.
+- Drag a grip to another position or focus an outline button and press Alt + ↑ or ↓. Escape cancels a drag. Existing move buttons and undo/redo remain available. RETURN stays last.
+- Open **Explain steps** for a plain-language overview or **Estimated columns** for column names, likely types and expressions. The live preview now highlights Cypher syntax.
+- Preserved both query compilers, all 322 library records and previous HTML files. Existing saves and collection formats remain unchanged.
+
+Export local saves and personal collections before switching filenames. See [testing](testing.md) and [limitations](known-issues.md).
+
 ## [3.3.9](Cypherlicious_v3.3.9.HTML) · Query Library 2.0
 
 - Browse richer cards, compact rows or category groups. Search query text, descriptions, names, IDs, personal notes and tags. Combine filters and sort by name, votes or recent use.

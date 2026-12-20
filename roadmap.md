@@ -1,5 +1,18 @@
 # Cypherlicious roadmap
 
+## Completed in [3.4.0](Cypherlicious_v3.4.0.HTML)
+
+- [x] Add an interactive outline with variable names, step errors and direct navigation.
+- [x] Support pointer and keyboard reordering with undo and redo.
+- [x] Explain steps and estimate columns locally without executing a query.
+- [x] Compare library content, saved states and collection imports with 3.3.9.
+
+## 3.4.1 · Stability and accessibility
+
+- [ ] Check touch dragging, scrolling, screen reader navigation and zoom on physical devices.
+- [ ] Profile the largest drafts with long variable names and nested conditions.
+- [ ] Compare estimated result types with authorized synthetic fixtures in CE and Enterprise.
+
 ## Completed in [3.3.9](Cypherlicious_v3.3.9.HTML)
 
 - [x] Add full-text search, combined filters, sorting and persistent layouts.

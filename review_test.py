@@ -496,5 +496,98 @@ class Builder(unittest.TestCase):
         self.assertEqual(other.locator('.libEntry [aria-pressed=true]').count(),1)
 
 
+    def test_outline_drag(self):
+        p=self.p
+        p.click('#openAdv')
+        p.get_by_role('button',name='WITH',exact=True).click()
+        original=p.evaluate('query')
+        self.assertTrue(original)
+        self.assertEqual(p.locator('.moveGrip').count(),2)
+        p.locator('.moveGrip').first.drag_to(p.locator('#stepFlow li').nth(1))
+        self.assertEqual(p.evaluate("advState.parts[0].t"),'with')
+        self.assertTrue(p.is_disabled('#copy'))
+        self.assertIn('error',p.locator('#stepFlow li').first.inner_text())
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),original)
+        p.click('#redo')
+        self.assertTrue(p.is_disabled('#copy'))
+        p.locator('#stepFlow button').first.press('Alt+ArrowDown')
+        self.assertEqual(p.evaluate('query'),original)
+        self.assertEqual(p.locator('#stepFlow li').last.locator('.moveGrip').count(),0)
+
+    def test_outline_preview(self):
+        p=self.p
+        p.evaluate("""()=>{
+          const a=advDefault();
+          a.parts.push({t:'with',items:[advItem('n','','record')],distinct:false,sort:[],skip:'',limit:'',join:'AND',where:[]});
+          a.ret.items=[advItem('record.name','','display'),advItem('*','count','total')];
+          openAdv(a);
+        }""")
+        before=p.evaluate('copyPayload().split("// cypherlicious:")[0]')
+        p.click('#resultMeta')
+        self.assertEqual(p.locator('#resultRows td').all_text_contents(),['display','Text','record.name','total','Integer','count(*)'])
+        p.locator('#flowPanel summary').first.click()
+        self.assertIn('groups',p.locator('#flowExplanation').inner_text())
+        p.click('#foldSteps')
+        p.locator('#stepFlow button').last.click()
+        self.assertTrue(p.is_visible('#advFieldsReturn'))
+        self.assertEqual(p.evaluate('copyPayload().split("// cypherlicious:")[0]'),before)
+        p.click('#flowTop')
+        self.assertEqual(p.evaluate('document.activeElement.id'),'flowHeading')
+        for width in [320,375,768,1280]:
+            p.set_viewport_size(dict(width=width,height=800))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+
+    def test_outline_previous_release(self):
+        old=Path(__file__).with_name('Cypherlicious_v3.3.9.HTML').read_text(encoding='utf-8')
+        def block(html):
+            return html.split('const favourites = ',1)[1].split('const reviewNotes',1)[0]
+        self.assertEqual(block(old),block(source))
+        tab=self.browser.new_page(offline=True)
+        self.addCleanup(tab.close)
+        tab.set_content(old)
+        sample=tab.evaluate("""()=>{
+          const a=advDefault();
+          a.ret.items=[advItem('n.name','','example')];
+          openAdv(a);
+          const id=favourites[0][4];
+          shelf.items[id]={star:true,note:'example',folders:['Study'],tags:['sample']};
+          return {entry:{name:'Example',state:snapshot()},payload:copyPayload(),body:query,shelf,id};
+        }""")
+        self.assertTrue(self.p.evaluate("""sample=>{
+          restore(validatedEntry(sample.entry).state);
+          if(!query||query!==sample.body)return false;
+          parseCopy(sample.payload);
+          mergeShelf(sample.shelf);
+          return query===sample.body && personal(sample.id).star && personal(sample.id).note==='example';
+        }""",sample))
+
+
+    def test_long_outline(self):
+        p=self.p
+        p.set_viewport_size(dict(width=320,height=660))
+        p.evaluate("""()=>{
+          const a=advDefault();
+          a.parts=Array.from({length:20},(_,i)=>({...advMatch(),a:advNode('item'+i,'User')}));
+          a.ret.items=[advItem('item0')];
+          openAdv(a);
+        }""")
+        p.locator('#flowHeading').scroll_into_view_if_needed()
+        self.assertEqual(p.locator('#stepFlow li').count(),21)
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),320)
+        first=p.locator('.moveGrip').first
+        first.scroll_into_view_if_needed()
+        rect=first.bounding_box()
+        before=p.evaluate('scrollY')
+        p.mouse.move(rect['x']+8,rect['y']+12)
+        p.mouse.down()
+        p.mouse.move(160,650,steps=6)
+        p.wait_for_function('start=>scrollY>start',arg=before)
+        p.keyboard.press('Escape')
+        p.mouse.up()
+        self.assertEqual(p.evaluate('advState.parts[0].a.v'),'item0')
+        self.assertEqual(p.locator('.dragOrigin,.dragTarget').count(),0)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

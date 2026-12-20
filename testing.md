@@ -1,9 +1,9 @@
-# Regression testing · 3.3.9
+# Regression testing · 3.4.0
 
-All 28 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7 and 3.3.8 HTML files beside the test script for the cross-version test.
+All 32 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
-python review_test.py Cypherlicious_v3.3.9.HTML
+python review_test.py Cypherlicious_v3.4.0.HTML
 ```
 
 - Layout checks cover five initial widths from 320 to 1280 pixels and duplicate IDs.
@@ -25,5 +25,9 @@ python review_test.py Cypherlicious_v3.3.9.HTML
 - The complete catalog and report data blocks match 3.3.8. The 322 IDs contain 320 distinct trimmed bodies and no empty display descriptions.
 - Tests combine filters, clear searches, paginate and check all three views at five widths. They exercise draft cancellation, return focus, reference search, template copy and Markdown copy.
 - Personal organization tests cover tags, notes, stars, malformed imports and collection merging. An offline synthetic origin also verified persistence across reloads and JSON transfer between two isolated profiles.
+
+- Outline tests move a step out of scope, verify the error, undo and redo the move, then restore order with the keyboard. A 20-step draft exercises edge scrolling and Escape cancellation at 320 CSS pixels.
+- Preview tests check alias propagation, projected names, expected types, expression order, folded navigation and unchanged clipboard text.
+- The 3.3.9 catalog and report block matches exactly. A saved entry, clipboard payload and starred collection with notes transfer from 3.3.9.
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
