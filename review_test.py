@@ -489,6 +489,7 @@ class Builder(unittest.TestCase):
             p.get_by_text('Export collections',exact=True).click()
         other=local()
         other.click('#manageShelf')
+        other.once('dialog',lambda d:d.accept())
         other.locator('#content input[type=file]').set_input_files(downloaded.value.path())
         other.get_by_text('Collections merged.',exact=False).wait_for()
         other.click('#modal form button')
@@ -652,6 +653,105 @@ class Builder(unittest.TestCase):
             advState.ret.items[0].as='example';update();
             return first!==$('resultRows').firstChild && $('resultRows').textContent.includes('example');
         }"""))
+
+
+    def local_page(self):
+        ctx=self.browser.new_context(offline=True)
+        self.addCleanup(ctx.close)
+        ctx.route('**/*',lambda route:route.fulfill(content_type='text/html',body=source))
+        p=ctx.new_page()
+        p.set_default_timeout(5000)
+        p.goto('https://draft.invalid/')
+        return p
+
+    def test_resume_report_mobile(self):
+        p=self.p
+        p.set_viewport_size(dict(width=375,height=800))
+        p.fill('#cap','17')
+        p.evaluate("openReport('c902d3b4-1a75-4335-acd7-28246dab746d')")
+        body=p.evaluate('query')
+        self.assertGreater(p.locator('#byline').bounding_box()['width'],240)
+        p.click('#back')
+        self.assertEqual(p.input_value('#cap'),'17')
+        p.click('#resumeWork')
+        self.assertEqual(p.evaluate('query'),body)
+        self.assertTrue(p.is_hidden('#resumeWork'))
+
+    def test_draft_tabs_reload_and_quota(self):
+        p=self.local_page()
+        other=p.context.new_page()
+        other.goto(p.url)
+        p.evaluate("""()=>{const id=available('User').find(k=>edges[k].open);load('User',[[id,'']])}""")
+        p.select_option('.targetChoice select','pattern')
+        p.evaluate('flushDraft()')
+        other.fill('#cap','21')
+        other.evaluate('flushDraft()')
+        self.assertIn('paused',other.inner_text('#draftStatus'))
+        p.reload()
+        self.assertIn('pending',p.inner_text('#draftStatus'))
+        p.click('#recoverDraft')
+        p.wait_for_selector('#recovery',state='hidden')
+        self.assertEqual(p.input_value('.targetChoice select'),'pattern')
+        p.evaluate("""()=>{const a=advDefault();
+          a.parts[0].where=[{group:true,join:'OR',where:[{group:true,join:'AND',where:[
+            {...advCond('n'),prop:'name',val:'One'}]}]}];openAdv(a)}""")
+        expected=p.evaluate('query')
+        self.assertTrue(expected)
+        p.click('#advBack')
+        p.evaluate('flushDraft()')
+        p.reload()
+        p.click('#recoverDraft')
+        p.click('#resumeWork')
+        self.assertEqual(p.evaluate('query'),expected)
+        p.evaluate("Storage.prototype.setItem=()=>{throw Error('quota')};void 0")
+        p.click('#advBack')
+        p.evaluate('flushDraft()')
+        self.assertIn('failed',p.inner_text('#draftStatus'))
+        p.click('#backupMenu')
+        self.assertTrue(p.get_by_text('Export draft',exact=True).is_visible())
+
+    def test_preview_cancel_and_transfer(self):
+        p=self.p
+        self.assertIn('Temporary',p.inner_text('#draftStatus'))
+        p.evaluate("""async()=>{
+          await persist(()=>[{name:'Example',state:snapshot()}]);
+          shelf.items[favourites[0][4]]={star:true,note:'Note',folders:['Study'],tags:['Sample']};
+          persistShelf();
+        }""")
+        p.click('#backupMenu')
+        with p.expect_download() as a:
+            p.get_by_text('Export saved queries',exact=True).click()
+        with p.expect_download() as b:
+            p.get_by_text('Export collections',exact=True).click()
+        other=self.local_page()
+        other.click('#saved')
+        file=other.locator('#content input[type=file]')
+        file.set_input_files(a.value.path())
+        other.get_by_text('Append 1 valid entries').wait_for()
+        other.get_by_text('Cancel import').click()
+        self.assertEqual(other.evaluate('readSaved().length'),0)
+        file.set_input_files(a.value.path())
+        other.get_by_text('Append 1 valid entries').click()
+        other.wait_for_function('readSaved().length===1')
+        self.assertEqual(other.evaluate('readSaved()[0].name'),'Example')
+        self.assertEqual(other.evaluate('compileState(readSaved()[0].state).body'),p.evaluate('query'))
+        file.set_input_files(a.value.path())
+        other.get_by_text('1 duplicate names',exact=False).wait_for()
+        other.evaluate("window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};void 0")
+        other.get_by_text('Append 1 valid entries').click()
+        other.wait_for_function("!document.querySelector('#content').textContent.includes('Saving…')")
+        self.assertEqual(other.evaluate('readSaved().length'),1)
+        other.evaluate('Storage.prototype.setItem=window.originalSet;void 0')
+        other.click('#modal form button')
+        other.click('#manageShelf')
+        file.set_input_files(b.value.path())
+        other.get_by_text('Cancelled. No changes.').wait_for()
+        self.assertEqual(other.evaluate('Object.keys(shelf.items).length'),0)
+        other.once('dialog',lambda d:d.accept())
+        file.set_input_files(b.value.path())
+        other.get_by_text('Collections merged.',exact=False).wait_for()
+        other.reload()
+        self.assertEqual(other.evaluate('shelf.items'),p.evaluate('shelf.items'))
 
 
 if __name__ == '__main__':

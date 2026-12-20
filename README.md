@@ -51,6 +51,10 @@ The bundled library contains **322 SpecterOps entries**. Search across query tex
 
 ## Save, reopen and back up your work
 
+- **Return to a report.** Choose **Back to builder** to see your previous filters. Use **Resume report** to reopen the report. **Resume advanced query** works the same way. Returning from another query replaces this one resume slot.
+- **Open Backups** to export named queries and personal collections. **Export draft** also keeps unfinished filters and the paused query in a separate file. Restore that file in Backups. Check the draft status before closing the page.
+- **Review imports.** Check counts before appending queries or merging collections. Duplicate names are kept and different notes are joined. Cancel to leave your data unchanged.
+
 - **Keep editing later.** Use **Save** for a named query. To move an editable copy through the clipboard, choose **Copy query** or **Copy editable**, then paste it into **Load query**. **Copy Cypher only** leaves out the builder metadata.
 - **Recover an interruption.** If the browser retained a draft, choose **Restore** when prompted. A draft can include unfinished selections. Complete required fields before copying, saving or running the query.
 - **Move to another browser or device.** Export JSON from **My saved queries** and separately from **My collections**. Import each file in its matching section and check that your queries and personal library details are present before clearing the original browser data.

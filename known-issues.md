@@ -1,4 +1,7 @@
-# Known limitations · 3.4.1
+# Known limitations · 3.4.2
+
+- Resume keeps the most recently paused report or advanced query. Save named copies for longer-term use. Draft backups may include inactive fields and are plain text.
+- Autosave uses Web Locks where available and compares stored draft text before writing. Without locks, simultaneous writes can race. Closing a tab before the saved indicator appears may lose recent edits. When paused, export the draft and reload to review the newer copy.
 
 - Moving a step can invalidate later references. Check the outline, correct names or use Undo. Moving steps does not rewrite aliases.
 - Estimated columns use local hints. Unknown types and empty results require deployment checks. The preview never fetches rows.

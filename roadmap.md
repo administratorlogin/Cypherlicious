@@ -1,21 +1,40 @@
 # Cypherlicious roadmap
 
-**Current release [3.4.1](index.html)** · [35 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.4.2](index.html)** · [38 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority — protect work across reloads, imports and upgrades.** A draft, a saved query and a personal collection have different recovery paths. People should be able to tell what is safe to close, what needs exporting and what an import will change.
+**Next priority** · Edit a personal copy of a report or pasted Cypher without losing the source.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
 ## 3.4.2 · Draft recovery and backups
 
-- [ ] Show whether the current draft is saved locally, temporary, paused by another tab or waiting for recovery. Keep an export action within reach when storage fails.
-- [ ] Put saved-query and collection exports together. Explain what each contains, including plain-text notes and history. Keep both existing formats readable.
-- [ ] Preview import counts, conflicts and rejected entries before merging. Let the user cancel without changing stored data.
-- [ ] Test reloads, blocked storage, quota exhaustion, two competing tabs and reopening the actual HTML file. Include incomplete target filters and nested groups.
+- [x] Show whether the current draft is saved locally, temporary, paused by another tab or waiting for recovery. Keep an export action within reach when storage fails.
+- [x] Put saved-query and collection exports together. Explain what each contains, including plain-text notes and history. Keep both existing formats readable.
+- [x] Preview import counts, conflicts and rejected entries before merging. Let the user cancel without changing stored data.
+- [x] Test reloads, temporary storage, quota errors, competing tabs, pending filters and nested groups.
+- [ ] Reopen the actual HTML file on supported browsers. Managed Chromium blocked local file navigation.
 
 **Ready when** a backup restores names, queries, stars, tags, collections and notes in a fresh browser profile. A failed or canceled import leaves existing data intact. A stale tab cannot silently overwrite a newer draft.
 
-## 3.4.3 · Mobile editing and accessibility
+- [x] Keep a resumable report or Advanced query when returning to the builder or library results. Give source metadata its own line on phones.
+
+## 3.5.0 · Cypher editor and personal copies
+
+- [ ] Open a blank editor, paste plain Cypher or edit a copy of a library report. Retain the report ID and revision. Keep original queries unchanged.
+- [ ] Support undo, redo, draft recovery, local saves, JSON transfer, plain copy, a highlighted preview and comparison with the original. Protect unsaved edits and confirm launches of free-form text.
+- [ ] Check phone layout, long lines, exact text preservation, restoration and graph-change warnings. Describe validation limits.
+
+## 3.5.1 · Intelligent imports and visual conversion
+
+- [ ] Distinguish restored builder data, recognized reports, fully supported visual queries and text-only imports. Explain unsupported clauses. Preserve the full original whenever conversion is uncertain.
+- [ ] Measure round-trip coverage across all 322 entries. Check comments, literals, aliases, optional patterns, nested groups and return order before offering conversion.
+
+## 3.5.2 · Advanced Builder integration
+
+- [ ] Switch between text and visual modes without silently losing edits. Preview differences and retain the previous version. Explore multiple working tabs.
+- [ ] Evaluate editor autocomplete, line numbers, find and replace, indentation, syntax diagnostics and full-screen mobile editing.
+
+### Mobile editing and accessibility
 
 - [ ] Test Safari on iOS with VoiceOver and Chrome on Android with TalkBack. Record browser and OS versions. Cover suggestions, grouped conditions, step ordering, validation and clipboard denial.
 - [ ] Check portrait, landscape, 200% zoom and the on-screen keyboard. Try a compact Save and Copy bar only when normal actions are offscreen. Keep touch targets at least 44 CSS pixels tall.
@@ -23,7 +42,7 @@ The milestones below are proposed targets. Check items off only after recording 
 
 **Ready when** a user can edit a nested draft, correct a hidden error, reorder a step, undo, save and copy on both devices without an obscured field or unreachable control. Record any untested device explicitly.
 
-## 3.4.4 · Predictable Advanced editing
+### Predictable Advanced editing
 
 - [ ] Show which later references a rename or move would affect. Offer a review step before applying related edits. Preserve manual edits and single-action undo.
 - [ ] Make remaining step-level errors point to the relevant field where possible. Test long aliases, maximum-size condition lists and a 20-step draft.
@@ -32,7 +51,7 @@ The milestones below are proposed targets. Check items off only after recording 
 
 **Ready when** undo restores the prior query text and aliases, rejected imports preserve the draft, and preview and copied query bodies agree at a time boundary. Compare editing timings with the [3.4.1 baseline](testing.md) using the same workload.
 
-## 3.4.5 · Library documentation and provenance
+### Library documentation and provenance
 
 - [ ] Replace generated descriptions in reviewed batches. Start with 20 of the 132 entries lacking individual summaries or review notes. Track the remaining count by report ID in the [audit](query-audit.md).
 - [ ] Show data requirements, source revision, estimated output and existing row caps together. Preserve each report’s original behavior. A numeric LIMIT was found in 155 entries.
@@ -41,7 +60,7 @@ The milestones below are proposed targets. Check items off only after recording 
 
 **Ready when** every newly reviewed description has a source and report ID, all 322 original entries still resolve, and existing saved queries and collection references reopen correctly.
 
-## 3.5.0 · Compatibility evidence
+## 3.5.3 · Compatibility evidence
 
 Start collecting evidence in parallel when authorized test environments are available. Publish verified labels only for the combinations actually tested.
 

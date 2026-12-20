@@ -1,6 +1,12 @@
 # Cypherlicious changelog
 
-## [3.4.1](index.html) · Target selection, accessibility and performance
+## [3.4.2](index.html) · Recovery and backups
+
+- Resume the last report or Advanced query from the basic builder. Source information now has its own row on mobile.
+- See draft status and use Backups for separate saved-query, collection and draft files. Recovery checks for edits from other tabs.
+- Review conflicts before import. Failed writes leave the existing list or collection intact.
+
+## 3.4.1 · Target selection, accessibility and performance
 
 - Optional relationship targets now offer Any object, Specific name and Name pattern. A restricted target type keeps its type. Required targets retain their existing fields.
 - Hide unused fields and wildcard hints. Incomplete selections show an inline error and pause Copy, Save and Run. Undo, draft recovery and type switching preserve incomplete edits.

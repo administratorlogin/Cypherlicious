@@ -1,6 +1,6 @@
-# Regression testing · 3.4.1
+# Regression testing · 3.4.2
 
-All 35 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 38 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,12 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.4.2 checks
+
+Offline Chromium tests cover recovery after reload with an unfinished target, nested Advanced groups, a competing tab, simulated quota failures, temporary storage and the report header at 375 CSS pixels. Fresh browser contexts restored a named query, star, note, tag and folder from separate downloads. Tests include canceling both imports and rolling back a failed saved-query write.
+
+Reloads use a local Playwright route. Managed Chromium blocked direct file navigation with ERR_BLOCKED_BY_ADMINISTRATOR. Actual file reopening, physical phones and live BloodHound remain unverified.
 
 ## 3.4.1 checks
 
