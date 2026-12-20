@@ -1,5 +1,8 @@
-# Known limitations · 3.3.8
+# Known limitations · 3.3.9
 
+- Name, Cypher and Markdown copies from the library use the original template. Load the report to change parameters. Output types are estimates from RETURN text.
+- The library export includes private notes and recent IDs in plain text. File storage is browser-dependent. A collection backup is separate from saved queries. Imports merge notes, tags and collections and preserve the current layout.
+- Personal saved queries are available via My saved queries. Filters reflect the embedded platforms. CE and Enterprise remain unverified.
 - Reopen nested groups with 3.3.7 or later. Each condition list can contain 30 entries, with up to 60 total conditions and groups per step. Collapse state is temporary.
 - Property suggestions depend on local node filters. Direct aliases retain suggestions. Calculated expressions and untyped variables may have none. Manual entry remains available.
 - The warning list covers seven reviewed report IDs. Re-audit changed bodies and new examples before shipping. The warning is local and is absent from copied Cypher.

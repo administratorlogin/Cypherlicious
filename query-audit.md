@@ -14,7 +14,13 @@ The reference is the supplied SpecterOps skills ZIP, under `plugins/bloodhound/r
 
 Of 89 embedded IDs without a match, 64 are syntax examples and 25 are other reports. Four snapshot IDs have no embedded match. Review provenance and licensing before considering additions. Different text alone does not establish a defect.
 
-## Review queue
+## 3.3.9 verification
+
+The embedded catalog and reports are byte-identical to 3.3.8. All 322 IDs and both duplicate pairs remain available. Details cross-reference identical bodies. The 132 entries without summaries or review notes now have generated descriptions based on existing metadata and estimated output. Individually reviewed descriptions remain a follow-up.
+
+For the seven same-revision differences below, a second comparison ignored line comments and whitespace outside quoted strings. The resulting token sequences matched in all seven cases. All 86 different-revision text differences still differed after that check. This comparison does not prove runtime equivalence. No source was replaced.
+
+## Original review queue
 
 1. **Seven graph-changing syntax examples** consist of one creation, four property or label updates and two deletions. The library flags these by reviewed ID. The preview warns and opening them requires confirmation. Clipboard output remains unchanged. One deletion example lacks RETURN, so a RETURN-only completeness test would misclassify it.
 2. **Seven same-revision differences** deserve source review first. Their ID prefixes are 5b7c14af, 43481dea, d263e621, 5993208e, 3ceca01a, 3beb1260 and 912454f1. Compare comments and formatting separately from behavior before revising anything.

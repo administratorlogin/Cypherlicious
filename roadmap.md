@@ -1,17 +1,24 @@
 # Cypherlicious roadmap
 
+## Completed in [3.3.9](Cypherlicious_v3.3.9.HTML)
+
+- [x] Add full-text search, combined filters, sorting and persistent layouts.
+- [x] Keep personal stars, tags, collections and recent history separate from community votes.
+- [x] Add collection export and merge, source details, template previews, duplicate references and offline help.
+- [x] Verify all 322 entries against 3.3.8 and recheck same-revision differences.
+
+## Library follow-up
+
+- [ ] Replace generated context with individually reviewed summaries when available.
+- [ ] Collect edition-specific test evidence before exposing verified compatibility filters.
+- [ ] Review differences across source revisions without silently replacing any report.
+
 ## Completed in [3.3.8](Cypherlicious_v3.3.8.HTML)
 
 - [x] Search for variables, properties and functions with contextual hints.
 - [x] Display inline validation, step counts, first-error navigation and advisory warnings.
 - [x] Duplicate steps and conditions, toggle all cards and preview the query while editing.
 - [x] Check previous saves, aliases, mobile widths and keyboard selection.
-
-## Proposed for 3.3.9
-
-- [ ] Prioritize library search, filters, favorites and source information.
-- [ ] Review the [audit findings](query-audit.md) and fill description gaps without losing existing report IDs.
-- [ ] Add offline reference material and separate documented support from live verification.
 
 ## Completed in [3.3.7](Cypherlicious_v3.3.7.HTML)
 
@@ -35,7 +42,7 @@
 
 ## Next priorities
 
-- [ ] Review seven same-revision text differences and four snapshot-only IDs. Keep saved references intact.
+- [ ] Review four snapshot-only IDs. Keep saved references intact.
 - [ ] Fill the 132 description gaps with reviewed summaries.
 - [ ] Test quoted identifiers with synthetic data before adding controls.
 - [ ] Verify [remaining limitations](known-issues.md) across CE and Enterprise.

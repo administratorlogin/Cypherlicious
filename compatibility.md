@@ -1,6 +1,6 @@
-# BloodHound compatibility · Cypherlicious 3.3.8
+# BloodHound compatibility · Cypherlicious 3.3.9
 
-The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.8.HTML). A bundled example can use syntax that has no equivalent control.
+The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.9.HTML). A bundled example can use syntax that has no equivalent control.
 
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |

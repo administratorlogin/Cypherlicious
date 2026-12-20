@@ -1,5 +1,14 @@
 # Cypherlicious changelog
 
+## [3.3.9](Cypherlicious_v3.3.9.HTML) · Query Library 2.0
+
+- Browse richer cards, compact rows or category groups. Search query text, descriptions, names, IDs, personal notes and tags. Combine filters and sort by name, votes or recent use.
+- Star entries, organize them in named collections and add local notes. Export and merge collection JSON from **My collections**. The saved builder query export remains separate.
+- Open Details for the original template, revision, source, inferred output, editable parameters and duplicate references. Copy the name, original Cypher or Markdown. Load the template to edit values or copy restore data.
+- Search the offline Cypher reference from either panel. Confirm before replacing an edited draft.
+- Preserved all 322 entries, including the two identical-body pairs. The 132 entries without a summary or review note now show generated context. See the [audit](query-audit.md).
+- All 28 [offline tests](testing.md) passed. Browser storage can vary by file path. Export your work before switching files and protect exports containing private notes.
+
 ## [3.3.8](Cypherlicious_v3.3.8.HTML) · Autocomplete and inline validation
 
 - Search variables, properties and functions with keyboard or touch. Function hints describe expected arguments. Property hints use local filters and direct aliases.

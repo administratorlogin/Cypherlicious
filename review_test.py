@@ -381,5 +381,120 @@ class Builder(unittest.TestCase):
         }""",sample))
 
 
+    def test_library_identity(self):
+        old=Path(__file__).with_name('Cypherlicious_v3.3.8.HTML').read_text(encoding='utf-8')
+        def library(text):
+            return text.split('const favourites = ',1)[1].split('const reviewNotes',1)[0]
+        self.assertEqual(library(source),library(old))
+        self.assertEqual(self.p.evaluate("""()=>[libraryInfo.size,Object.keys(reports).length,
+          favourites.filter(x=>!libraryInfo.get(x[4]).description).length,
+          new Set(Object.values(reports).map(x=>x.text.trim())).size]"""),[322,322,0,320])
+
+    def test_library_filters(self):
+        p=self.p
+        p.click('#libraryDrawer summary')
+        p.select_option('#libSafety','Changes data')
+        self.assertEqual(p.locator('.libEntry').count(),7)
+        p.select_option('#libSource','SpecterOps library')
+        self.assertEqual(p.locator('.libEntry').count(),0)
+        p.click('#clearLibrary')
+        self.assertEqual(p.evaluate('libraryHits.length'),322)
+        p.fill('#findPopular','RETURN')
+        self.assertGreaterEqual(p.evaluate('libraryHits.length'),321)
+        p.select_option('#libPlatform','Azure')
+        self.assertTrue(p.evaluate("libraryHits.length>0&&libraryHits.every(r=>r[3].includes('Azure'))"))
+        p.select_option('#libSort','alpha')
+        self.assertTrue(p.evaluate("libraryHits.every((r,i)=>!i||libraryHits[i-1][1].localeCompare(r[1])<=0)"))
+        p.click('#clearLibrary')
+        for layout in ['groups','compact','cards']:
+            p.select_option('#layout',layout)
+            p.click('#more')
+            self.assertEqual(p.locator('.libEntry').count(),24)
+            for width in [320,375,720,768,1024]:
+                p.set_viewport_size(dict(width=width,height=820))
+                self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+
+    def test_library_personal(self):
+        p=self.p
+        p.click('#browse')
+        entry=p.locator('.libEntry').first
+        identifier=entry.get_attribute('data-guid')
+        entry.locator('[aria-pressed]').click()
+        entry.get_by_text('Details',exact=True).click()
+        p.get_by_label('Collections (comma-separated)').fill('Study')
+        p.get_by_label('Tags (comma-separated)').fill('Review')
+        p.get_by_label('Private notes').fill('Personal note')
+        p.get_by_text('Save organization',exact=True).click()
+        p.keyboard.press('Escape')
+        p.click('#libraryDrawer summary')
+        p.select_option('#libFolder','Study')
+        p.select_option('#libTag','Review')
+        p.select_option('#libMine','star')
+        self.assertEqual(p.locator('.libEntry').count(),1)
+        self.assertEqual(entry.get_attribute('data-guid'),identifier)
+        data=p.evaluate('JSON.parse(storeKit.getItem(shelfKey))')
+        self.assertEqual(data['items'][identifier]['note'],'Personal note')
+        self.assertTrue(p.evaluate("""data=>{
+          shelf=emptyShelf();mergeShelf(data);
+          const before=JSON.stringify(shelf);
+          try{mergeShelf({...data,items:{invalid:{}}})}catch{return JSON.stringify(shelf)===before}
+          return false;
+        }""",data))
+
+    def test_library_navigation(self):
+        p=self.p
+        p.fill('#cap','17')
+        p.click('#browse')
+        p.evaluate('()=>{window.confirm=()=>false}')
+        p.locator('.libEntry > button').first.click()
+        self.assertTrue(p.evaluate("!activeReport && $('cap').value==='17' && !shelf.recent.length"))
+        p.evaluate('()=>{window.confirm=()=>true}')
+        p.locator('.libEntry > button').first.click()
+        self.assertTrue(p.evaluate("shelf.recent[0]===activeReport"))
+        p.click('#returnResults')
+        self.assertTrue(p.evaluate("document.activeElement.closest('.libEntry')!==null"))
+
+    def test_reference_and_copy(self):
+        p=self.p
+        p.click('#builderRef')
+        p.fill('#content input','coUnt')
+        self.assertIn('count(',p.locator('#content').inner_text())
+        p.click("#modal form button")
+        p.click('#browse')
+        p.evaluate("""()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}})}""")
+        p.locator('.libEntry').first.get_by_text('Copy Cypher',exact=True).click()
+        self.assertTrue(p.evaluate('copied===reports[libraryHits[0][4]].text'))
+        p.locator('.libEntry').first.get_by_text('Details',exact=True).click()
+        p.get_by_text('Copy Markdown',exact=True).click()
+        self.assertTrue(p.evaluate("copied.includes('~~~cypher') && copied.includes(reports[libraryHits[0][4]].text)"))
+
+
+    def test_collection_file(self):
+        def local():
+            tab=self.browser.new_page(offline=True)
+            self.addCleanup(tab.close)
+            tab.route('**/*',lambda route:route.fulfill(content_type='text/html',body=source))
+            tab.goto('https://library.invalid/')
+            return tab
+        p=local()
+        p.click('#browse')
+        p.select_option('#layout','compact')
+        p.locator('.libEntry [aria-pressed]').first.click()
+        p.reload()
+        self.assertEqual(p.input_value('#layout'),'compact')
+        p.click('#browse')
+        self.assertEqual(p.locator('.libEntry [aria-pressed=true]').count(),1)
+        p.click('#manageShelf')
+        with p.expect_download() as downloaded:
+            p.get_by_text('Export collections',exact=True).click()
+        other=local()
+        other.click('#manageShelf')
+        other.locator('#content input[type=file]').set_input_files(downloaded.value.path())
+        other.get_by_text('Collections merged.',exact=False).wait_for()
+        other.click('#modal form button')
+        other.click('#browse')
+        self.assertEqual(other.locator('.libEntry [aria-pressed=true]').count(),1)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
