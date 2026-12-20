@@ -1,5 +1,18 @@
 # Cypherlicious roadmap
 
+## Completed in [3.3.8](Cypherlicious_v3.3.8.HTML)
+
+- [x] Search for variables, properties and functions with contextual hints.
+- [x] Display inline validation, step counts, first-error navigation and advisory warnings.
+- [x] Duplicate steps and conditions, toggle all cards and preview the query while editing.
+- [x] Check previous saves, aliases, mobile widths and keyboard selection.
+
+## Proposed for 3.3.9
+
+- [ ] Prioritize library search, filters, favorites and source information.
+- [ ] Review the [audit findings](query-audit.md) and fill description gaps without losing existing report IDs.
+- [ ] Add offline reference material and separate documented support from live verification.
+
 ## Completed in [3.3.7](Cypherlicious_v3.3.7.HTML)
 
 - [x] Add nested AND and OR groups to Advanced MATCH and WITH conditions.

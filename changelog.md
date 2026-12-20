@@ -1,5 +1,15 @@
 # Cypherlicious changelog
 
+## [3.3.8](Cypherlicious_v3.3.8.HTML) · Autocomplete and inline validation
+
+- Search variables, properties and functions with keyboard or touch. Function hints describe expected arguments. Property hints use local filters and direct aliases.
+- Check errors near their controls, see counts on collapsed steps and jump to the first detected error. Sort choices refresh as aliases change.
+- Review advisory warnings for repeated conditions, unused names, unknown properties and likely type mismatches. Custom properties remain editable.
+- Duplicate steps and conditions, expand or collapse all steps and toggle live preview. Wide screens show the preview alongside the builder.
+- All 22 [offline checks](testing.md) passed, including previous saves and editable copies. The embedded library and earlier HTML releases are unchanged.
+
+Export existing saves before changing local filenames. [Known limitations](known-issues.md) include incomplete type information and unverified live deployments.
+
 ## [3.3.7](Cypherlicious_v3.3.7.HTML) · Advanced panel
 
 - Nest AND and OR condition groups up to three levels in MATCH and WITH steps. Empty groups block copying until completed or removed.

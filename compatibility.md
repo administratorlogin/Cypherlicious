@@ -1,6 +1,6 @@
-# BloodHound compatibility · Cypherlicious 3.3.7
+# BloodHound compatibility · Cypherlicious 3.3.8
 
-The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.7.HTML). A bundled example can use syntax that has no equivalent control.
+The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.3.8.HTML). A bundled example can use syntax that has no equivalent control.
 
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |
@@ -27,3 +27,7 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | PostgreSQL and Neo4j where applicable | Unverified live | Record backend explicitly. Do not infer parity from accepted syntax. |
 
 Start with read-only synthetic fixtures containing nulls, mixed case, dates, duplicate names and empty result sets. Compare columns, row counts, ordering and null behavior separately. Exclude all graph-changing examples from routine runs. See [testing](testing.md) and [the library audit](query-audit.md).
+
+## Advanced editing in 3.3.8
+
+Autocomplete uses local catalog data and in-scope names. Type hints infer common text, timestamp and boolean properties from filter operators. Unknown types are allowed. The compiler remains authoritative for local validity. Inline diagnostics do not execute queries or inspect a live schema.

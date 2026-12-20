@@ -280,5 +280,106 @@ class Builder(unittest.TestCase):
         }"""))
 
 
+    def test_suggestions(self):
+        p=self.p
+        p.click('#openAdv')
+        arg=p.locator('input[placeholder="variable or variable.property"]').last
+        arg.fill('n.nam')
+        arg.press('ArrowDown')
+        arg.press('Enter')
+        self.assertEqual(arg.input_value(),'n.name')
+        p.fill('input[placeholder="Find function"]','toupper')
+        p.locator('#advChoices button').first.click()
+        self.assertIn('toUpper(n.name)',p.evaluate('query'))
+        p.keyboard.press('Escape')
+        self.assertTrue(p.is_hidden('#advChoices'))
+        p.get_by_role('button',name='＋ Add condition',exact=True).click()
+        prop=p.locator('input[placeholder="property (optional)"]')
+        prop.fill('ema')
+        p.locator('#advChoices button').first.click()
+        self.assertEqual(prop.input_value(),'email')
+
+    def test_inline(self):
+        p=self.p
+        p.click('#openAdv')
+        arg=p.locator('input[placeholder="variable or variable.property"]').last
+        arg.fill('absent')
+        self.assertEqual(arg.get_attribute('aria-invalid'),'true')
+        self.assertIn('Unknown variable',p.locator('.advFeedback[data-level=error]').first.inner_text())
+        p.click('#foldSteps')
+        self.assertTrue(p.locator('.stepCount').last.is_visible())
+        p.click('#jumpError')
+        self.assertTrue(arg.evaluate('e=>document.activeElement===e'))
+        arg.fill('n.customName')
+        self.assertTrue(p.is_hidden('#jumpError'))
+        self.assertFalse(p.is_disabled('#copy'))
+        self.assertEqual(p.get_attribute('#advCheck','data-level'),'warning')
+        arg.fill('n.name')
+        self.assertEqual(p.get_attribute('#advCheck','data-level'),'ok')
+        p.click('#expandSteps')
+        self.assertEqual(p.locator('.fold[aria-expanded=true]').count(),2)
+
+    def test_duplicates(self):
+        p=self.p
+        p.click('#openAdv')
+        p.get_by_role('button',name='＋ Add condition',exact=True).click()
+        p.fill('input[placeholder="property (optional)"]','name')
+        p.fill('input[placeholder=value]','Example')
+        p.get_by_role('button',name='Duplicate step 1 condition 1',exact=True).click()
+        self.assertTrue(p.evaluate("advState.parts[0].where.length===2 && advState.parts[0].where[0]!==advState.parts[0].where[1]"))
+        self.assertIn('Repeated condition',p.locator('#advBody').inner_text())
+        p.get_by_role('button',name='Duplicate step 1',exact=True).click()
+        self.assertTrue(p.evaluate("advState.parts.length===2 && advState.parts[0].where!==advState.parts[1].where"))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('advState.parts.length'),1)
+
+    def test_live_preview(self):
+        p=self.p
+        p.click('#openAdv')
+        p.click('#toggleLive')
+        p.locator('input[placeholder="variable or variable.property"]').last.fill('n.name')
+        p.keyboard.press('Escape')
+        self.assertTrue(p.evaluate("!!query && $('advLive').textContent===query"))
+        for width in [320,375,768,1100,1440]:
+            p.set_viewport_size(dict(width=width,height=750))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+        self.assertTrue(p.evaluate("$('advLive').getBoundingClientRect().left>=$('advBody').getBoundingClientRect().right"))
+        p.click('#toggleLive')
+        self.assertTrue(p.is_hidden('#advLive'))
+
+
+    def test_alias_sort_and_types(self):
+        p=self.p
+        p.click('#openAdv')
+        p.get_by_role('button',name='＋ Add sort',exact=True).click()
+        p.fill('input[placeholder="name (AS)"]','example')
+        sort=p.locator('select[aria-label=k]')
+        self.assertIn('example',sort.inner_text())
+        self.assertTrue(p.is_disabled('#copy'))
+        sort.select_option('example')
+        self.assertFalse(p.is_disabled('#copy'))
+        p.fill('input[placeholder="variable or variable.property"]','n.name')
+        p.select_option('select[aria-label=fn]','avg')
+        self.assertEqual(p.get_attribute('#advCheck','data-level'),'warning')
+        self.assertFalse(p.is_disabled('#copy'))
+
+    def test_grouped_previous_release(self):
+        old=self.browser.new_page(offline=True)
+        self.addCleanup(old.close)
+        old.set_content(Path(__file__).with_name('Cypherlicious_v3.3.7.HTML').read_text(encoding='utf-8'))
+        sample=old.evaluate("""()=>{
+          const a=advDefault();
+          a.parts[0].where=[{group:true,join:'OR',where:['First','Second'].map(val=>({...advCond('n'),prop:'name',val}))}];
+          openAdv(a);
+          return {entry:{name:'Grouped',state:snapshot()},payload:copyPayload(),body:query};
+        }""")
+        self.assertTrue(self.p.evaluate("""sample=>{
+          restore(validatedEntry(sample.entry).state);
+          if(!query||query!==sample.body)return false;
+          parseCopy(sample.payload);
+          return query===sample.body;
+        }""",sample))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
