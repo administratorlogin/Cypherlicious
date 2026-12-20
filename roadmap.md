@@ -1,5 +1,16 @@
 # Cypherlicious roadmap
 
+## Completed in [3.4.1](index.html)
+
+- [x] Make optional target filtering explicit and test recovery, undo and mobile widths.
+- [x] Reduce repeated work in the Advanced panel and profile a 20-step draft.
+- [x] Improve focus, keyboard shortcut discoverability and inline error descriptions.
+
+## Remaining device checks
+
+- [ ] Verify keyboard, screen reader and touch behavior on physical phones.
+- [ ] Check 200% zoom and landscape mode on iOS Safari and Android Chrome.
+
 ## Completed in [3.4.0](Cypherlicious_v3.4.0.HTML)
 
 - [x] Add an interactive outline with variable names, step errors and direct navigation.
@@ -7,10 +18,11 @@
 - [x] Explain steps and estimate columns locally without executing a query.
 - [x] Compare library content, saved states and collection imports with 3.3.9.
 
-## 3.4.1 · Stability and accessibility
+## Stability and accessibility follow-up
 
 - [ ] Check touch dragging, scrolling, screen reader navigation and zoom on physical devices.
-- [ ] Profile the largest drafts with long variable names and nested conditions.
+- [x] Profile a 20-step draft with nested conditions.
+- [ ] Check longer names and maximum-size condition lists.
 - [ ] Compare estimated result types with authorized synthetic fixtures in CE and Enterprise.
 
 ## Completed in [3.3.9](Cypherlicious_v3.3.9.HTML)

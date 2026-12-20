@@ -1,9 +1,9 @@
-# Regression testing · 3.4.0
+# Regression testing · 3.4.1
 
-All 32 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 35 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
-python review_test.py Cypherlicious_v3.4.0.HTML
+python review_test.py index.html
 ```
 
 - Layout checks cover five initial widths from 320 to 1280 pixels and duplicate IDs.
@@ -31,3 +31,12 @@ python review_test.py Cypherlicious_v3.4.0.HTML
 - The 3.3.9 catalog and report block matches exactly. A saved entry, clipboard payload and starred collection with notes transfer from 3.3.9.
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
+
+
+## 3.4.1 checks
+
+- Verify all target choices in Paths, empty and mismatched input handling, inline errors, Copy, Save and Run availability, editable round trips and undo/redo.
+- Verify pending target recovery across type changes and draft serialization. Check widths from 320 to 1280 pixels and keep mandatory fields required.
+- Check that unchanged explanation and result rows are reused and that editing an alias refreshes output.
+
+In a local Chromium comparison, 30 measured synchronous updates after five warmups on a synthetic 20-step draft with 60 nested conditions had medians of 3.3 ms on 3.4.0 and 2.4 ms on the 3.4.1 development build. Timing excludes rendering frames and server execution. Device performance varies.

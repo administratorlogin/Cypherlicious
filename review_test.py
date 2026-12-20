@@ -589,5 +589,70 @@ class Builder(unittest.TestCase):
         self.assertEqual(p.locator('.dragOrigin,.dragTarget').count(),0)
 
 
+    def test_target_selector(self):
+        p=self.p
+        p.evaluate("""()=>{const id=available('User').find(k=>edges[k].open);load('User',[[id,'']],'Paths')}""")
+        mode=p.locator('.targetChoice select')
+        field=p.locator('#targetValue0')
+        self.assertEqual(mode.input_value(),'any')
+        self.assertTrue(field.is_hidden())
+        self.assertTrue(p.locator('#wildHint0').is_hidden())
+        self.assertFalse(p.is_disabled('#copy'))
+        before=p.evaluate('query')
+        mode.select_option('name')
+        self.assertTrue(field.is_visible())
+        self.assertTrue(p.locator('#wildHint0').is_hidden())
+        for control in ['#copy','#save','#run']:
+            self.assertTrue(p.is_disabled(control))
+        self.assertTrue(p.is_visible('#targetError0'))
+        field.fill('Example')
+        self.assertTrue(p.is_hidden('#targetError0'))
+        self.assertFalse(p.is_disabled('#copy'))
+        self.assertTrue(p.evaluate("()=>{const text=query;parseCopy(copyPayload());return text===query}"))
+        self.assertEqual(mode.input_value(),'name')
+        mode.select_option('pattern')
+        self.assertTrue(p.is_disabled('#copy'))
+        self.assertTrue(p.is_visible('#wildHint0'))
+        field.fill('Example*')
+        self.assertFalse(p.is_disabled('#copy'))
+        self.assertTrue(p.evaluate("()=>{const text=query;parseCopy(copyPayload());return text===query}"))
+        self.assertEqual(mode.input_value(),'pattern')
+        mode.select_option('any')
+        self.assertEqual(p.evaluate('query'),before)
+        p.click('#undo')
+        self.assertEqual(mode.input_value(),'pattern')
+        self.assertEqual(field.input_value(),'Example*')
+        p.click('#redo')
+        self.assertTrue(field.is_hidden())
+
+    def test_pending_target_recovery(self):
+        p=self.p
+        p.evaluate("""()=>{const id=available('User').find(k=>edges[k].open);load('User',[[id,'']])}""")
+        p.select_option('.targetChoice select','pattern')
+        p.select_option('#kind','Computer')
+        p.select_option('#kind','User')
+        p.evaluate('displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))))')
+        self.assertEqual(p.input_value('.targetChoice select'),'pattern')
+        self.assertTrue(p.is_disabled('#copy'))
+        for width in [320,375,390,768,1280]:
+            p.set_viewport_size(dict(width=width,height=820))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+        p.evaluate("""()=>{const id=available('User').find(k=>!edges[k].open);load('User',[[id,'']])}""")
+        self.assertEqual(p.locator('.targetChoice').count(),0)
+        self.assertTrue(p.is_disabled('#copy'))
+
+    def test_outline_reuse(self):
+        self.assertTrue(self.p.evaluate("""()=>{
+            const a=advDefault();
+            a.parts[0].where=[{...advCond('n'),prop:'name',val:'A'}];
+            openAdv(a);
+            const first=$('resultRows').firstChild,step=$('flowExplanation').firstChild;
+            advState.parts[0].where[0].val='B';update();
+            if(first!==$('resultRows').firstChild||step!==$('flowExplanation').firstChild)return false;
+            advState.ret.items[0].as='example';update();
+            return first!==$('resultRows').firstChild && $('resultRows').textContent.includes('example');
+        }"""))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1,6 +1,6 @@
-# BloodHound compatibility · Cypherlicious 3.4.0
+# BloodHound compatibility · Cypherlicious 3.4.1
 
-The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](Cypherlicious_v3.4.0.HTML). A bundled example can use syntax that has no equivalent control.
+The Advanced panel offers a subset of the [SpecterOps syntax reference](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/analyze-data/explore/cypher-supported.mdx). This comparison covers the controls and compiler in [the standalone build](index.html). A bundled example can use syntax that has no equivalent control.
 
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |
@@ -35,3 +35,7 @@ Autocomplete uses local catalog data and in-scope names. Type hints infer common
 ## Advanced Builder 2.0
 
 Version 3.4.0 adds local explanations and column estimates. The estimate follows direct aliases and selected functions. Expression types may vary by data and backend. Editing the order changes the draft and triggers the existing validation. The outline itself never runs a query.
+
+## Target controls in 3.4.1
+
+Previously saved blank, named and wildcard targets reopen in their corresponding modes. Incomplete choices are stored in recovery drafts only. Copy and save formats remain unchanged.

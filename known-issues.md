@@ -1,7 +1,8 @@
-# Known limitations · 3.4.0
+# Known limitations · 3.4.1
 
 - Moving a step can invalidate later references. Check the outline, correct names or use Undo. Moving steps does not rewrite aliases.
 - Estimated columns use local hints. Unknown types and empty results require deployment checks. The preview never fetches rows.
+- The selector appears only for optional relationship names. Choosing Any object clears the name. Use Undo to restore it. A relationship with an existing target type still restricts that type.
 - Name, Cypher and Markdown copies from the library use the original template. Load the report to change parameters. Output types are estimates from RETURN text.
 - The library export includes private notes and recent IDs in plain text. File storage is browser-dependent. A collection backup is separate from saved queries. Imports merge notes, tags and collections and preserve the current layout.
 - Personal saved queries are available via My saved queries. Filters reflect the embedded platforms. CE and Enterprise remain unverified.

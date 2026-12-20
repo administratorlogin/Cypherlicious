@@ -1,5 +1,12 @@
 # Cypherlicious changelog
 
+## [3.4.1](index.html) · Target selection, accessibility and performance
+
+- Optional relationship targets now offer Any object, Specific name and Name pattern. A restricted target type keeps its type. Required targets retain their existing fields.
+- Hide unused fields and wildcard hints. Incomplete selections show an inline error and pause Copy, Save and Run. Undo, draft recovery and type switching preserve incomplete edits.
+- Reuse catalog property hints, shared scope calculations and unchanged outline content. Announce Advanced validation status and expose keyboard shortcuts to assistive technology.
+- Passed 35 offline tests. The query compilers, all 322 library records and the stable backup are unchanged.
+
 ## Default build
 
 Promoted v3.4.0 to [index.html](index.html). Preserved the original v0.3.4 file byte for byte as [index_old_stable.html](index_old_stable.html).
