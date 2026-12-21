@@ -1,4 +1,5 @@
 """Offline Cypherlicious checks. Pass the HTML file as the only argument."""
+import re
 import shutil
 import sys
 import unittest
@@ -1147,6 +1148,39 @@ class Builder(unittest.TestCase):
         self.assertIn('// MATCH (n)',p.input_value('#rawCypher'))
         p.keyboard.press('Control+/')
         self.assertEqual(p.input_value('#rawCypher'),'MATCH (n)\nRETURN n.Name, n.name')
+
+    def test_editor_diagnostics_and_pairing(self):
+        p=self.p
+        p.click('#openText')
+        src='MATCH (n:UnknownLocalLabel)-[r:UnknownLocalEdge*]->(m) RETURN n'
+        p.fill('#rawCypher',src)
+        notes=p.locator('#editorDiagnostics')
+        for message in ('Node label','Relationship type','Unbounded','Consider LIMIT'):
+            self.assertIn(message,notes.inner_text())
+        notes.get_by_role('button',name=re.compile('Node label')).click()
+        self.assertEqual(p.eval_on_selector('#rawCypher', 'e=>e.value.slice(e.selectionStart,e.selectionEnd)'), 'UnknownLocalLabel')
+        p.fill('#rawCypher','MATCH (n) WITH n AS m RETURN n.name LIMIT 3')
+        self.assertIn('after WITH',notes.inner_text())
+        p.fill('#rawCypher','MATCH (n) WITH n AS m RETURN m.name LIMIT 3')
+        self.assertTrue(notes.is_hidden())
+        p.fill('#rawCypher','MATCH (n)')
+        self.assertIn('No top-level RETURN',notes.inner_text())
+        p.fill('#rawCypher','MATCH (n) RETURN n LIMIT $cap')
+        self.assertIn('uses an expression',notes.inner_text())
+        p.fill('#rawCypher',"RETURN 'MATCH (n:Unknown)' AS sample LIMIT 1")
+        self.assertTrue(notes.is_hidden())
+        p.fill('#rawCypher','')
+        p.click('#textTools summary')
+        p.check('#pairCypher')
+        p.locator('#rawCypher').press_sequentially('(')
+        self.assertEqual(p.input_value('#rawCypher'),'()')
+        self.assertEqual(p.eval_on_selector('#rawCypher','e=>e.selectionStart'),1)
+        p.fill('#rawCypher','')
+        p.select_option('#querySnippet','count')
+        p.click('#insertSnippet')
+        self.assertIn('RETURN count(n)',p.input_value('#rawCypher'))
+        p.click('#undo')
+        self.assertEqual(p.input_value('#rawCypher'),'')
 
     def test_editor_tools(self):
         p=self.p

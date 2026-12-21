@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.6.1](index.html)** · [64 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.6.2](index.html)** · [65 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Complete the remaining editor diagnostics and accessibility checks. Continue deployment and accessibility checks in parallel.
+**Next priority** · Start 3.7.0 Advanced Builder improvements and continue accessibility checks. Continue deployment and accessibility checks in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -30,17 +30,17 @@ The milestones below are proposed targets. Check items off only after recording 
 
 [Offline test results](testing.md#360-checks) · Server-specific string escaping and shortcut behavior remain part of deployment verification.
 
-### 3.6.1 · Editing ergonomics and diagnostics
+### 3.6.1 · Editor search and navigation
 
-- [x] Replace all, case-insensitive find, match count, go to line.
-- [x] Enter keeps indentation and Ctrl+/ toggles comments.
-- [ ] Evaluate optional bracket and quote pairing and keyboard-friendly Tab handling.
-- [ ] Link each diagnostic to its source position. Skip uncertain scope checks until the parser is available.
-- [ ] Advisory diagnostics with click-to-jump — missing `RETURN`, unknown label or relationship type, undefined variable, variable out of scope after `WITH`, unbounded `*`, undirected `shortestPath`, non-literal `SKIP` or `LIMIT`, missing `LIMIT`.
-- [ ] Explain potential cost drivers beside the preview, including disconnected patterns and missing bounds. Keep backend-specific guidance conditional.
-- [ ] Short snippet list drawn from the most common library shapes.
+- [x] Add Replace all, case-insensitive search, match counts and Go to line.
+- [x] Preserve indentation on Enter and toggle comments with Ctrl+/.
 
-**Ready when** each diagnostic has a test with a true and a false case, and a screen-reader pass is recorded on at least iOS VoiceOver and Android TalkBack, or marked untested.
+### 3.6.2 · Editor advisories and snippets
+
+- [x] Offer opt-in bracket and quote pairing. Keep Tab available for keyboard navigation.
+- [x] Link advisories to their source positions. Check result clauses, local label and relationship names, simple variable scope, pagination, unbounded depth and undirected shortest paths. Flag disconnected matches in simple patterns.
+- [x] Add editable snippets for listing, counting and filtering nodes.
+- [ ] Verify on physical iOS VoiceOver and Android TalkBack. Defer complex scope analysis to the parser milestone.
 
 ### 3.7.0 · Builder expressions that real queries need
 

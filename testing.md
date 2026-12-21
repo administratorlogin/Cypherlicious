@@ -1,6 +1,6 @@
-# Regression testing · 3.6.1
+# Regression testing · 3.6.2
 
-All 64 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 65 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,10 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.6.2 checks
+
+The editor regression verifies advisory navigation, local catalog warnings, the simple WITH scope check, missing RETURN and LIMIT guidance, pagination expressions, optional pairing and undo after snippet insertion. Physical screen-reader and live server checks remain pending.
 
 ## 3.6.1 checks
 

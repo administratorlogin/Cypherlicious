@@ -1,5 +1,10 @@
 # Cypherlicious changelog
 
+## [3.6.2](index.html) · Editor advisories and snippets
+
+- Select an advisory to jump to the relevant text. Local checks cover missing result clauses, names absent from the bundled catalog, simple variable scope, pagination and potentially expensive patterns.
+- Enable bracket and quote pairing and insert editable read-only snippets from **Find, replace and edit**.
+
 ## [3.6.1](index.html) · Find and edit
 
 - Search without regard to case, see match counts, replace all matches in one undoable edit and jump to a line.
