@@ -1,11 +1,16 @@
-# Known limitations · 3.5.1
+# Known limitations · 3.5.2
+
+- **Previous version** holds one alternate editor copy. Replacing the editor again can displace an earlier version. Draft exports can include sensitive text from both versions. Back up named copies before changing builds.
+- The comparison shows the span from the first changed line through the last. Unchanged lines between edits can appear. A visual query with relative dates becomes a fixed snapshot when copied into the editor.
+- Rename review requires a valid draft and an unambiguous declaration. Conflicting names and shadowed declarations require manual review. Moving a step can still change its meaning. No data is fetched to check results.
+- Screen-reader behavior, physical keyboards and touch keyboards need device testing. Full-screen editing expands the editor inside the page. Exit full screen to use the main save and copy controls.
 
 - 118 of 322 library entries support visual conversion. The other 204 remain editable as text. Comments, multiple statements, unsupported expressions and some equivalent spellings prevent conversion. A text-only result does not mean a query is invalid.
 - Resume editor keeps the source in the current draft. Named visual saves contain the visual controls. Save a separate editor copy or export the draft to keep the source as well. Visual changes do not update editor text automatically.
 - Use 3.5.1 or later for new Advanced saves containing the Boolean property operator. Older versions do not recognize that operator.
 
 - Editor copies need version 3.5.0 or later. Older builds cannot restore these saved entries. Keep a backup before switching versions. Each copy can include original and modified text, even when the edited text is redacted.
-- The editor has one working copy. A visual conversion of arbitrary text is outside this release. Large previews above 50,000 characters use plain text. A browser text area can normalize line endings when edited.
+- The editor has one active copy and one alternate. A visual conversion of arbitrary text is outside this release. Large previews above 50,000 characters use plain text. A browser text area can normalize line endings when edited.
 - The editor warns on known graph-changing examples and possible write keywords. Keyword checks can miss operations or flag quoted text. Review every query. A long launch URL may exceed browser or server limits.
 
 - Resume keeps the most recently paused report or advanced query. Save named copies for longer-term use. Draft backups may include inactive fields and are plain text.

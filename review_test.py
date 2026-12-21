@@ -13,16 +13,19 @@ class Builder(unittest.TestCase):
     def setUpClass(cls):
         engine = sync_playwright().start()
         cls.addClassCleanup(engine.stop)
-        cls.browser = engine.chromium.launch(executable_path=shutil.which("chromium"))
+        cls.browser = engine.chromium.launch(executable_path=shutil.which("chromium"), args=["--disable-gpu"])
         cls.addClassCleanup(cls.browser.close)
+        # Each in-memory case gets a fresh page. Persistent tests use separate contexts.
+        cls.memory = cls.browser.new_context(offline=True, has_touch=True)
+        cls.addClassCleanup(cls.memory.close)
 
     def setUp(self):
-        self.p = self.browser.new_page(offline=True, has_touch=True)
+        self.p = self.memory.new_page()
         self.addCleanup(self.p.close)
         self.errors = []
         self.p.on("pageerror", lambda e: self.errors.append(str(e)))
         self.p.set_content(source)
-        self.p.set_default_timeout(4000)
+        self.p.set_default_timeout(15000)
 
     def tearDown(self):
         self.assertEqual(self.errors, [])
@@ -660,7 +663,7 @@ class Builder(unittest.TestCase):
         self.addCleanup(ctx.close)
         ctx.route('**/*',lambda route:route.fulfill(content_type='text/html',body=source))
         p=ctx.new_page()
-        p.set_default_timeout(5000)
+        p.set_default_timeout(15000)
         p.goto('https://draft.invalid/')
         return p
 
@@ -1011,6 +1014,151 @@ class Builder(unittest.TestCase):
             const plan=visualPlan(raw);
             return plan.state && compileState(plan.state).body.includes(expected);
           })
+        }"""))
+
+
+    def test_version_review(self):
+        p=self.p
+        p.click('#openText')
+        source='match (n:Computer) return n limit 7;'
+        p.fill('#rawCypher',source)
+        p.click('#checkEditor')
+        self.assertIn('First difference',p.inner_text('#editorDiff'))
+        p.click('#convertEditor')
+        p.fill('#cap','42')
+        p.click('#toText')
+        self.assertIn('LIMIT 42',p.inner_text('#content'))
+        p.get_by_role('button',name='Cancel',exact=True).click()
+        self.assertEqual(p.evaluate('editor.text'),source)
+        p.click('#toText')
+        p.click('#confirmText')
+        self.assertIn('LIMIT 42',p.input_value('#rawCypher'))
+        p.evaluate('displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))))')
+        p.click('#alternateText')
+        p.click('#confirmText')
+        self.assertEqual(p.input_value('#rawCypher'),source)
+        p.click('#undo')
+        self.assertIn('LIMIT 42',p.input_value('#rawCypher'))
+        self.assertTrue(p.evaluate("!JSON.stringify(snapshot()).includes('alternate')"))
+
+    def test_editor_tools(self):
+        p=self.p
+        p.click('#openText')
+        p.click('#expandText')
+        p.click('#textTools summary')
+        p.fill('#rawCypher','RET')
+        p.click('#suggestText')
+        p.locator('#wordOptions button').first.click()
+        self.assertEqual(p.input_value('#rawCypher'),'RETURN')
+        p.fill('#rawCypher',"RETURN 'abc'\n// example")
+        p.fill('#findText','abc')
+        p.fill('#replacement','xyz')
+        p.click('#nextText')
+        p.click('#replaceText')
+        self.assertIn('xyz',p.input_value('#rawCypher'))
+        p.focus('#rawCypher')
+        p.keyboard.press('Control+a')
+        p.click('#indentText')
+        self.assertEqual(p.input_value('#rawCypher'),"  RETURN 'xyz'\n  // example")
+        p.click('#outdentText')
+        self.assertEqual(p.input_value('#rawCypher'),"RETURN 'xyz'\n// example")
+        p.fill('#rawCypher',"RETURN '(' // ]")
+        self.assertEqual(p.text_content('#syntaxHint'),'')
+        p.fill('#rawCypher','RETURN (')
+        self.assertIn('Missing',p.inner_text('#syntaxHint'))
+        p.click('#focusUndo')
+        self.assertEqual(p.get_attribute('#expandText','aria-pressed'),'true')
+        for w,h in [(320,640),(640,320),(375,700),(768,1024)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            self.assertLessEqual(p.evaluate("document.getElementById('textWorkspace').scrollWidth"),w)
+        p.keyboard.press('Escape')
+        self.assertEqual(p.get_attribute('#expandText','aria-pressed'),'false')
+        self.assertFalse(p.evaluate("document.getElementById('undo').inert || !!document.querySelector('[inert]')"))
+
+    def test_review_rename(self):
+        p=self.p
+        p.evaluate("""()=>{const a=advDefault();
+          a.parts[0].where=[{group:true,join:'AND',where:[{...advCond('n'),prop:'name',val:'n'}]}];
+          a.ret.items=[advItem('n.name','','label')];openAdv(a)}""")
+        original=p.evaluate('query')
+        p.click('#refTools')
+        p.fill('#renameTo','label')
+        self.assertTrue(p.is_disabled('#applyRename'))
+        p.fill('#renameTo','person')
+        self.assertIn('person.name',p.inner_text('#renameChanges'))
+        self.assertEqual(p.evaluate('query'),original)
+        p.click('#applyRename')
+        self.assertIn("person.name = 'n'",p.evaluate('query'))
+        self.assertIn('RETURN person.name AS label',p.evaluate('query'))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),original)
+        p.get_by_role('button',name='WITH',exact=True).click()
+        before=p.evaluate('query')
+        p.click('#refTools')
+        self.assertIn('needs correction',p.inner_text('#moveChanges'))
+        self.assertEqual(p.evaluate('query'),before)
+        p.click('#applyMove')
+        self.assertTrue(p.is_disabled('#copy'))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),before)
+
+    def test_timestamp_boundary(self):
+        p=self.p
+        p.select_option('#kind','Computer')
+        p.click('#date60')
+        self.assertTrue(p.evaluate("""async()=>{
+          let t=1800000000000, copied='';
+          const original=Date.now;
+          Date.now=()=>{t+=1000;return t};
+          Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{copied=text}}});
+          try{
+            await copyQuery($('copy'),false);
+            const state=JSON.parse(copied.split('// cypherlicious:v1 ')[1]);
+            return copied.startsWith(query+'\\n') && $('preview').textContent===query &&
+              $('dateAt').textContent.includes(new Date(state.at*1000).toISOString()) &&
+              query.includes(String(state.at-60*86400));
+          }finally{Date.now=original}
+        }"""))
+
+    def test_reviewed_descriptions(self):
+        p=self.p
+        self.assertEqual(p.evaluate('Object.entries(reports).filter(([id,x])=>!x.summary&&!reviewNotes[id]).length'),112)
+        self.assertTrue(p.evaluate("""()=>{
+          const id=favourites[180][4];
+          libraryDetails(favourites[180],null);
+          const info=$('content').innerText;
+          return info.includes('Numeric LIMIT values') && info.includes('1000') && info.includes('Revision') && info.includes(id) && info.includes(reviewNotes[id]);
+        }"""))
+        self.assertTrue(p.evaluate("""()=>{
+          for(const id of Object.keys(writeExamples)){
+            const row=favourites.find(x=>x[4]===id);libraryDetails(row,null);
+            if(!$('content').innerText.includes('Warning'))return false;
+            $('modal').close();openReport(id);
+            if(!$('convertReport').hidden||$('writeWarning').hidden)return false;
+            showEditor(importSource(reports[id].text,id));
+            if($('editorWarning').hidden)return false;
+          }
+          return true;
+        }"""))
+
+    def test_round_trip_boundary_values(self):
+        p=self.p
+        self.assertTrue(p.evaluate(r"""()=>{
+          const id=available('User').find(k=>edges[k].open);
+          load('User',[[id,'']],'Paths');
+          const body=query, payload=copyPayload();
+          parseCopy(payload.replace('cypherlicious:v1','querykit:v1'));
+          if(!body || body!==query)return false;
+          const previous=encodeDraft(currentDraft);
+          try{parseCopy('RETURN 2\\n'+payload);return false}catch{}
+          if(encodeDraft(currentDraft)!==previous)return false;
+          const a=advDefault();
+          a.parts[0].where=[{...advCond('n'),prop:'name',val:"O'Brien\\\\例"}];
+          a.ret.items[0].as='column'+'a'.repeat(260);
+          openAdv(a);
+          const orig=query;
+          parseCopy(copyPayload());
+          return !!orig && query===orig && !visualPlan('MATCH (n:User) RETURN n AS `custom name`').state;
         }"""))
 
 

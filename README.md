@@ -42,7 +42,15 @@ Choose **Load query** and paste Cypher or pick a file. Read the suggestion below
 
 On a report such as **ACEs across trusts**, choose **Open in Advanced builder** to edit the steps. From a personal text copy, select **Check visual editing**. If the check succeeds, use the button that appears to open the suggested builder.
 
-Visual edits and the editor copy are separate. Save your changes before replacing a draft. The [coverage results](testing.md#351-checks) cover all 322 library entries.
+### Moving between text and visual controls
+
+Choose **Review in editor** below a basic or Advanced query to compare the generated Cypher with your current text. The preview highlights the changed section. **Cancel** leaves both versions alone. **Use in editor** opens the generated text and keeps the previous editor copy in **Previous version**.
+
+Choose **Resume editor** to return to the text you were already editing. It does not import pending visual changes. **Check visual editing** shows a preview of the regenerated statement before you switch back. Changes stay separate until you choose which version to use.
+
+Export a draft to retain both editor versions. A named save contains the active query. Save each version by name if you want to keep more than one previous copy.
+
+The [coverage results](testing.md#351-checks) cover all 322 library entries.
 
 ### Editing a personal copy
 
@@ -54,9 +62,15 @@ To start from scratch, choose **Cypher editor**. If a copy is already open, the 
 
 The editor copies plain text. Use a saved-query export to keep the original text and source information. The preview highlights syntax without validating the statement. Review the full query before opening it in BloodHound.
 
+### Editing on a phone
+
+Choose **Full screen** to use more of the display for text. Open **Find, replace and edit** for case-sensitive search, selection replacement, indentation and **Complete word**. The editor displays your line and column. The delimiter hints flag some unclosed quotes, comments or brackets. They cannot check the full syntax.
+
 ### Working with advanced queries
 
 Use the outline to reorder or collapse steps. Autocomplete and clause explanations help you build each step. The preview highlights syntax and estimates which columns the query will return.
+
+**Review rename or move** lists references and shows the proposed change. Pick a variable and enter a new name, or choose the old and new step positions. Apply the change once and use **Undo** to reverse it. Direct field edits and drag moves remain manual.
 
 Moving a step can put a variable before the clause that defines it. Use **First error** to jump to the problem and check the alias or step order. Type hints are advisory. A clean preview still needs verification in your BloodHound version.
 

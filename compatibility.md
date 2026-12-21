@@ -1,4 +1,10 @@
-# BloodHound compatibility · Cypherlicious 3.5.1
+# BloodHound compatibility · Cypherlicious 3.5.2
+
+### Switching modes
+
+The editor and visual builders remain independent. Switching to generated text uses the current preview. For time-relative basic filters, Copy refreshes the preview and builds its clipboard data using the same clock reading. A restored relative filter is recalculated at the new time. Use an editable builder copy to keep a moving window.
+
+The alternate editor version is optional in recovery drafts. Older drafts continue to load. Named save and clipboard formats are unchanged. Identifiers requiring backticks remain text-only. Local completion and delimiter checks do not certify server syntax.
 
 ### Visual import
 

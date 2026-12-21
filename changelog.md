@@ -1,6 +1,13 @@
 # Cypherlicious changelog
 
-## [3.5.1](index.html) · Intelligent imports and visual conversion
+## [3.5.2](index.html) · Compare and recover edits
+
+- Review differences between visual controls and editor text before switching. Keep one previous text version through recovery or draft export.
+- Expand the editor on small screens. Find exact text, replace the selection, change indentation, complete a word and check the cursor position and delimiters.
+- Review affected references before renaming a variable or moving a step. Undo the operation in one action. Basic relative-date copies now share the preview timestamp.
+- Add 20 reviewed descriptions and show platform, recognized labels and numeric limits in Details. The [audit](query-audit.md) records 112 pending descriptions and the decisions for differing revisions. The catalog bodies are unchanged.
+
+## 3.5.1 · Intelligent imports and visual conversion
 
 - Preview the suggested destination for pasted queries and files. Select a source when two library entries have identical text.
 - Open supported reports in visual controls or use **Check visual editing** from the editor. Keep the input in **Resume editor**. Unsupported conversions explain why the complete text stays available.

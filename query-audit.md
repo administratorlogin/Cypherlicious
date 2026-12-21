@@ -1,4 +1,256 @@
-# Library audit · 3.3.6
+# Library audit · 3.5.2
+
+## Description review
+
+Each entry below received an individual description based on the SpecterOps body, GUID and revision embedded in [index.html](index.html). No original report was edited. The remaining queue contains 112 IDs.
+
+| Reviewed ID | Revision | Report |
+| --- | ---: | --- |
+| 8172d52c-a975-49bd-9180-5b6efc59c9ab | 1 | Accounts with SID History |
+| a26372f4-2e92-49f6-8993-6657fbc1569a | 2 | All members of Protected Users |
+| d06d3b14-0318-4fa9-9639-4b79ccaf3c2c | 1 | Computers with unsupported operating systems |
+| e3f2b53a-7ce6-4e52-9c74-68b69338288b | 1 | Devices with unsupported operating systems |
+| d65a801f-d3ef-4b7e-8030-99ebfd6dad12 | 2 | Disabled Tier Zero / High Value principals (AD) |
+| 860d5c2d-84fe-4c85-80de-e0a9badbd0e7 | 2 | Disabled Tier Zero / High Value principals (AZ) |
+| 3da9d14a-f1cb-4df7-b3da-8d73ff5c401b | 2 | Domains with functional level not the latest version |
+| f046e95a-5f84-4e83-bcda-6e83f3d8e21a | 2 | Domains with more than 50 Tier Zero accounts |
+| 97e05e67-5961-4aba-a8e7-fe5f92334035 | 1 | Domains with smart card accounts where smart account passwords do not expire |
+| f9b440b5-732c-4ed3-b6d2-83857db17e1a | 1 | Domains without Microsoft LAPS computers |
+| 8c3e0811-a31b-45b4-a29d-1dce80fa2c5f | 1 | Domains without Protected Users group |
+| 0768e810-1e1e-4319-a216-76d9c2058644 | 1 | Enabled computers inactive for 180 days |
+| d263e621-7f1b-4efb-ad25-098fc7d4fb72 | 1 | Enabled computers inactive for 180 days - MSSQL Failover Cluster |
+| 72550bcb-3c4f-463d-8973-91a49163dc5a | 2 | Enabled Tier Zero / High Value principals inactive for 60 days |
+| 71972f3c-b32d-4023-a841-5cc8cc1c1867 | 1 | Enabled users inactive for 180 days |
+| eeed0434-28e3-4d84-9dfb-9108d5997589 | 1 | Objects created in the past 10 days |
+| a8b6ec67-21aa-4dd2-8906-47bb81bf5262 | 2 | Tier Zero AD principals synchronized with Entra ID |
+| 0d65c62e-bd77-4027-b967-fb36690739c9 | 2 | Tier Zero Entra ID principals synchronized with AD |
+| 9c7c2b1d-6ffb-46ee-8b92-89237f7c7ef3 | 2 | Tier Zero objects created in the past 10 days |
+| 93890f88-df2c-4167-a945-a53961d08d00 | 2 | Users with non-default Primary Group membership |
+
+<details><summary>112 remaining descriptions by ID</summary>
+
+| Pending ID | Revision | Report |
+| --- | ---: | --- |
+| 52490ad1-42b8-416b-ac38-4a45cbe4d73c | 1 | Accounts local Administrator of Tier Zero computers |
+| e303498f-e3d4-489d-8a34-b68e187bc4e7 | 1 | Accounts with clear-text password attributes |
+| 2710401a-c4c2-4d2c-9edb-d7625045f2e8 | 2 | Accounts with SID History to a non-existent domain |
+| 275d2d58-0cad-4cad-8103-e0874cece666 | 1 | Accounts with SID History to a same-domain account |
+| bba7985e-f32a-4c62-b1b0-0365bf1455e6 | 1 | Accounts with smart card required in domains where smart account passwords do not expire |
+| fd32470e-a57e-4056-9383-7a0e2802194f | 1 | AdminSDHolder with ACL inheritance enabled |
+| 15c5ff3b-856c-44d1-a731-a8cb72512dd1 | 1 | All coerce and NTLM relay edges |
+| 183fb320-f3ae-4ab3-a090-3f9a7db692e1 | 2 | All DNSAdmins |
+| 0596dba7-9180-49a0-aa54-00243240037c | 1 | All Domain Admins |
+| 94d7d765-6837-4eb8-aa33-e1c9ef262cdc | 2 | All Global Administrators |
+| 14ab4eaa-b73b-49c4-b2d1-1e020757c995 | 1 | All Kerberoastable users |
+| 3df24d92-dd12-4125-811b-e696b098f60e | 3 | All members of high privileged roles |
+| 76d8e61d-7a86-40ff-8a85-fd37f1e2563f | 1 | All Schema Admins |
+| 74440269-eb41-476b-8dec-b4095569b029 | 1 | All service principals with Microsoft Graph App Role assignments |
+| e6d6b5da-89da-4514-a409-2d6e368397da | 1 | All service principals with Microsoft Graph privilege to grant arbitrary App Roles |
+| 6d51e4dc-e1ad-477a-b6c6-324f18f03120 | 2 | AS-REP Roastable Tier Zero users (DontReqPreAuth) |
+| 2570e359-dec1-419d-b0dc-a204bd64ee42 | 1 | AS-REP Roastable users (DontReqPreAuth) |
+| 77a708b8-962e-4c3d-ad70-e994126aaeba | 1 | CA Administrators and CA Managers (ESC7) |
+| 396c7b67-fb5d-4c04-bb13-8007f0dfc9b1 | 2 | Compromising permissions on ADCS nodes (ESC5) |
+| d43a7bdc-33c6-4a39-a3bb-24115749e595 | 1 | Computers where Domain Users are local administrators |
+| aa4bfa95-e7b9-4d56-8f35-f34f04d7b6f4 | 1 | Computers where Domain Users can read LAPS passwords |
+| 5862dc4e-6f6f-4321-9474-d838968495ed | 4 | Computers with non-default Primary Group membership |
+| a9ddca74-feeb-4dbf-8b0f-de08b3cfa8a6 | 1 | Computers with the outgoing NTLM setting set to Deny all |
+| 51107ad1-f0bc-43d3-a561-5cee471ca196 | 1 | Computers with the WebClient running |
+| 5cf1f354-80d4-420e-bc4b-424fabc21a56 | 1 | Cross-forest trusts with abusable configuration |
+| e2f3fd0a-1df2-4089-b0a4-272ad6e369a9 | 1 | Domain Admins logons to non-Domain Controllers |
+| 4b42513c-f89d-47ff-8d98-908af49d2b48 | 1 | Domain Controllers allowing NTLMv1 or LM authentication |
+| 799ea3ce-572b-4594-98c4-041aa2ae6176 | 1 | Domain controllers with UPN certificate mapping enabled |
+| a2444d99-10b5-412d-8fea-4b063cfddd2c | 1 | Domain controllers with weak certificate binding enabled |
+| f39c4953-ae92-4d67-bb50-eb1a161d4d3f | 1 | Domain migration groups |
+| f2d09c94-b6f2-4901-9a2d-f8bacd61edc7 | 2 | Domains affected by Exchange privilege escalation risk |
+| 1e1e6fdd-6973-4547-906c-a494b5fbdcba | 1 | Domains allowing authenticated domain enumeration |
+| 41a08d76-f8a5-4296-ad19-464c4c5c69fe | 1 | Domains allowing unauthenticated domain enumeration |
+| 7d258d2d-a43d-4a90-85d7-71c946ae5fd7 | 1 | Domains with a minimum default password policy length less than 15 characters |
+| 3359a295-7cfd-491f-976b-c5a68647431c | 1 | Domains with a single-point-of-failure Domain Controller |
+| bb0f620d-6a55-4413-ac74-4c82905e8598 | 1 | Enabled built-in guest user accounts |
+| 96e70597-2d74-4503-a624-f1e30b642894 | 2 | Enrollment rights on certificate templates published to Enterprise CA with User Specified SAN enabled (ESC6) |
+| 1c1435b1-bad0-49f2-ba7d-932e047c0af4 | 1 | Enrollment rights on certificate templates published to Enterprise CA with vulnerable HTTP(S) endpoint (ESC8) |
+| 140a68eb-d21c-4b75-971f-309225fb2d75 | 1 | Enrollment rights on CertTemplates with OIDGroupLink |
+| a4ae2e54-aad3-4bfd-a12d-90cb8a9cbc86 | 1 | Enrollment rights on published certificate templates |
+| 0677b70c-4e04-4e89-a6a2-f5764604a6a7 | 1 | Enrollment rights on published certificate templates with no security extension |
+| 8483bf5b-89f1-4723-abb2-c48295f6393e | 1 | Enrollment rights on published enrollment agent certificate templates |
+| 2af855bc-f48f-4b22-9839-627d8231e425 | 1 | Enrollment rights on published ESC1 certificate templates |
+| ebc77984-1ceb-4ed2-a395-ce1067847941 | 2 | Enrollment rights on published ESC2 certificate templates |
+| 62722d5f-bd93-4d11-beeb-9be261827e4e | 1 | Entra Users synced from On-Prem Users added to Domain Admins group |
+| 74d7993c-24af-4df7-8402-5c6fb22d088c | 1 | Entra Users with Entra Admin Role approval (direct) |
+| b70a6512-21e1-4d6e-926a-fba44646085d | 1 | Entra Users with Entra Admin Role approval (group delegated) |
+| b87899ce-3a51-401a-ae39-ef271b566e3d | 1 | Entra Users with Entra Admin Role direct eligibility |
+| 2e36c81b-25ed-40ba-afec-5f5f6443e095 | 1 | Entra Users with Entra Admin Roles group delegated eligibility |
+| 60881923-296c-4702-adf7-a4f059dc9bb8 | 1 | ESC8-vulnerable Enterprise CAs |
+| 95bec736-86ef-4017-8465-9b9b66548b17 | 2 | Foreign principals in Tier Zero / High Value targets |
+| 372579b2-a671-4697-a771-a9d32c5c61da | 1 | Hybrid accounts Tier Zero in both Entra ID and Active Directory |
+| e6da7800-ae06-41cb-80a6-d5421ab2143a | 3 | Kerberoastable members of Tier Zero / High Value groups |
+| 9907b208-494c-4ba6-846d-485e6de14e17 | 1 | Kerberoastable users with most admin privileges |
+| 42a856fc-257a-4142-9592-ca95fd49e579 | 2 | Kerberos-enabled service account member of built-in Admins groups |
+| 1b3ae310-ffa7-4ce5-a37f-6111aef600c8 | 1 | KRBTGT accounts with passwords not rotated in over 1 year |
+| 3408ccaf-1f42-4c10-b09a-e986661f84d7 | 1 | Location of AdminSDHolder Protected objects |
+| c88bfab4-3da0-4b36-b71d-7b324ebd2243 | 2 | Locations of Owned objects (AD) |
+| 350b8b8a-ea4c-44f3-874b-c9316de6c41b | 2 | Locations of Owned objects (AZ) |
+| 18a83a17-b451-4343-acfe-7620516e2968 | 2 | Locations of Tier Zero / High Value objects |
+| 8f14084b-5065-43d8-865a-a6ac52da25d1 | 1 | Map OU structure |
+| 8e541e75-df1d-423f-b429-4bbf0403a338 | 2 | Nested groups within Tier Zero / High Value |
+| 008792c0-4458-46a1-a10d-50cdaf95af1e | 1 | Non-default delegation on MicrosoftDNS container |
+| 091995b9-7254-473a-996f-6b8368d20431 | 1 | Non-default members in Pre-Windows 2000 Compatible Access |
+| b2280665-c91b-448c-8c0f-97d1f38b6f59 | 1 | Non-default permissions on IssuancePolicy nodes |
+| 59744dfe-9411-4daf-b342-1203dc62acd4 | 2 | Non-Tier Zero accounts with SID History of Tier Zero accounts |
+| d9e80a24-93a8-4847-b354-762b7ac7510d | 1 | Non-Tier Zero accounts with WriteDACL on Tier Zero group |
+| f02f57b9-ac94-4954-a698-4584457962eb | 2 | Non-Tier Zero owners of Tier Zero Entra groups |
+| 2aeefd57-cbe7-4f0e-907f-86a97d7b723c | 3 | Non-Tier Zero Principals with ExecuteDCOM privileges on Domain Controllers |
+| 4baf1026-e64c-4e31-afeb-2090b8090130 | 1 | On-Prem Users synced to Entra Users that Own Entra Objects |
+| 8569113b-e42e-49b0-a968-53bcf0ccd970 | 1 | On-Prem Users synced to Entra Users with Azure RM Roles (direct) |
+| de717635-d31f-4fbd-930b-b4dac0f22118 | 2 | On-Prem Users synced to Entra Users with Entra Admin Roles (direct) |
+| 609d648f-7fb8-42d3-ad99-626f9ce1f121 | 2 | On-Prem Users synced to Entra Users with Entra Admin Roles (group delegated) |
+| edb575df-2048-4ef0-a0e4-168544a496e9 | 1 | On-Prem Users synced to Entra Users with Entra Group Membership |
+| 977bec40-565c-40b8-90c8-e3e122c291cd | 4 | Paths from Domain Users to Tier Zero / High Value targets |
+| 928acc23-ee4c-40a5-bde7-64c05cc1491d | 1 | PKI hierarchy |
+| 215b98e2-14db-4d37-ba97-1467b42c5910 | 1 | Principals with control of Entra ID SSO accounts |
+| ef2eae0c-20e2-4c29-998f-faab9eb03b41 | 1 | Principals with control of KRBTGT accounts |
+| d03ea1ef-70f0-439b-b1ef-d7f94ceb2af3 | 1 | Principals with DES-only Kerberos authentication |
+| 8fb3214a-5a75-4ecd-b293-c121abd94b4b | 1 | Principals with foreign domain group membership |
+| ab900835-b2b8-4674-87b4-8b5141e80439 | 1 | Principals with passwords stored using reversible encryption |
+| ca329573-2157-41da-ab17-4d122c54b11d | 1 | Principals with weak supported Kerberos encryption types |
+| 07e94492-71aa-4665-ab8c-e7aec25906cd | 1 | Public Key Services container |
+| b9a330ae-1d89-44d4-8f74-9ca18e93eb92 | 1 | Servers where Domain Users can RDP |
+| e370a01d-c129-4f19-b88d-9479cbe00028 | 4 | Shortest paths from Owned objects |
+| f40cb34b-5ec7-44bc-9aa8-a200a4a41f22 | 2 | Shortest paths to Domain Admins |
+| bd163361-1e05-47c7-908b-962aef251535 | 2 | Shortest paths to Domain Admins from Kerberoastable users |
+| 16a9e47b-45f8-4514-b409-771bb5186142 | 2 | Shortest paths to systems trusted for unconstrained delegation |
+| 237aac58-8641-4703-a9f7-001d69546fd8 | 5 | Shortest paths to Tier Zero / High Value targets |
+| 7e56f2e7-79c3-4f0d-aa3e-14cf3de7ab73 | 1 | Smart card accounts with passwords not rotated in over 1 year |
+| 1bfe2d75-0a51-4dbe-abc6-178cc0e4476f | 2 | Synced Entra Users with Entra Admin Role approval (direct) |
+| ead56ecb-fb88-427c-8f39-75e774bb9a0a | 2 | Synced Entra Users with Entra Admin Role approval (group delegated) |
+| ea82e359-725c-4881-83e9-35007e859cf5 | 2 | Synced Entra Users with Entra Admin Role direct eligibility |
+| bc610e20-e5c0-41f3-9e8e-7378f87a3f71 | 2 | Synced Entra Users with Entra Admin Roles group delegated eligibility |
+| 867f9f17-c149-4c4b-ad84-9a807622ff8c | 2 | Tier Zero / High Value enabled users not requiring smart card authentication |
+| 20e07417-d286-4dca-a962-568f2b262f65 | 2 | Tier Zero / High Value external Entra ID users |
+| 4eca1b69-00a2-48a0-abb3-b94ea647cf6b | 2 | Tier Zero / High Value users with non-expiring passwords |
+| e9613406-e346-410b-a033-690a6cf0c708 | 4 | Tier Zero accounts not members of Denied RODC Password Replication Group |
+| 8641e593-f2f2-48ba-bd45-fbc86e9f632a | 2 | Tier Zero computers at risk of constrained delegation |
+| 4dc97cf4-3c03-4fe6-8a8b-4f665c67e1e5 | 2 | Tier Zero computers at risk of resource-based constrained delegation |
+| 13485477-f026-4b1f-906d-4f2e37364ba4 | 2 | Tier Zero computers not requiring inbound SMB signing |
+| b6d6d0bf-130e-4719-996b-adc29bba36e9 | 3 | Tier Zero computers with passwords older than the default maximum password age |
+| 27a6f917-8ed4-4e2e-9b38-41a4b6de1b14 | 2 | Tier Zero computers with the WebClient running |
+| a87b558c-5746-4a90-9f83-c86e7b924a52 | 2 | Tier Zero computers with unsupported operating systems |
+| 99d29ded-223a-442b-a0e0-f8b5694c6441 | 4 | Tier Zero principals not owned by Tier Zero |
+| 82ce5e2e-415b-489d-b891-304e8bb25998 | 2 | Tier Zero principals without AdminSDHolder protection |
+| 5e0d69b1-37d1-43ae-ac5d-f297f312fab5 | 2 | Tier Zero users with passwords not rotated in over 1 year |
+| 23bdc2ad-6739-4b2b-85d3-258e3f424eb2 | 3 | Users which do not require password to authenticate |
+| 8d94d3f3-3d53-4939-a206-3c0a4dd3f646 | 3 | Users with logon scripts |
+| 212c2a98-53d9-4dfa-b177-42c601452dd1 | 1 | Users with non-expiring passwords |
+| be70d1bd-b7eb-40b0-971c-eefc50eca032 | 1 | Users with passwords not rotated in over 1 year |
+| 9486e0e6-2617-4595-b969-cf57ca21fc86 | 1 | Workstations where Domain Users can RDP |
+
+</details>
+
+## Revision decisions
+
+Compared the 237 GUIDs in the supplied SpecterOps YAML snapshot with the embedded library. Keep the higher embedded revision for each of the 86 differing bodies below. The older snapshot does not establish a correction. The flags compare numeric LIMIT values, text on RETURN lines and sequences of selected clauses after stripping line comments. They can include formatting differences and are not a semantic comparison. Other text means all three checks matched while the body differed.
+
+<details><summary>86 retained revisions</summary>
+
+| ID | Embedded | Snapshot | Changed text indicators |
+| --- | ---: | ---: | --- |
+| 004374c9-4a81-4884-9837-c75dad71fa83 | 2 | 1 | Other text |
+| 018c2b45-e30f-47d8-a751-22419c3d0736 | 3 | 1 | Other text |
+| 04b34186-0a88-4b1c-90c1-2c4bea2adadd | 2 | 1 | Other text |
+| 05e2a94b-5ee6-47ec-b715-3982f30af01b | 2 | 1 | Other text |
+| 08c20218-f4bc-49be-bad7-498b1053b302 | 2 | 1 | Other text |
+| 093a8e04-4f79-4264-a64b-4e52a630cd0d | 2 | 1 | numeric cap, return line, clause sequence |
+| 0ac20b7a-31df-4f3a-b2bd-3eecd541fcaa | 2 | 1 | Other text |
+| 0d65c62e-bd77-4027-b967-fb36690739c9 | 2 | 1 | Other text |
+| 10d0ee8e-17ec-4f6c-9b94-8dffe548f9d4 | 4 | 2 | return line, clause sequence |
+| 13485477-f026-4b1f-906d-4f2e37364ba4 | 2 | 1 | Other text |
+| 183fb320-f3ae-4ab3-a090-3f9a7db692e1 | 2 | 1 | Other text |
+| 18a83a17-b451-4343-acfe-7620516e2968 | 2 | 1 | Other text |
+| 1d9c6ae3-38fc-4089-b5ad-fc3be0fa8eec | 3 | 2 | Other text |
+| 20e07417-d286-4dca-a962-568f2b262f65 | 2 | 1 | Other text |
+| 237aac58-8641-4703-a9f7-001d69546fd8 | 5 | 3 | Other text |
+| 2710401a-c4c2-4d2c-9edb-d7625045f2e8 | 2 | 1 | Other text |
+| 27a6f917-8ed4-4e2e-9b38-41a4b6de1b14 | 2 | 1 | Other text |
+| 2aeefd57-cbe7-4f0e-907f-86a97d7b723c | 3 | 1 | Other text |
+| 2b9fb71e-73ad-4061-a2df-40c7132b044d | 2 | 1 | Other text |
+| 350b8b8a-ea4c-44f3-874b-c9316de6c41b | 2 | 1 | Other text |
+| 3da9d14a-f1cb-4df7-b3da-8d73ff5c401b | 2 | 1 | Other text |
+| 3dc73dd8-4873-4aeb-a88f-56a58c77f512 | 4 | 3 | Other text |
+| 3df24d92-dd12-4125-811b-e696b098f60e | 3 | 2 | Other text |
+| 3dfd0843-1ff9-4c21-aa67-feae08d109de | 3 | 2 | numeric cap |
+| 3f0fa2f3-fbdf-42c0-9e7d-97e689009161 | 3 | 2 | Other text |
+| 41a9df23-99ab-40dd-a965-2ea89db96823 | 2 | 1 | Other text |
+| 42a856fc-257a-4142-9592-ca95fd49e579 | 2 | 1 | clause sequence |
+| 4316eaf1-6af0-4879-8f55-ac2633a711c3 | 3 | 2 | Other text |
+| 469dc0f3-71b8-41b0-a03b-b4af7874665d | 4 | 2 | Other text |
+| 47845724-94bc-4b68-944b-1114d230fc0c | 2 | 1 | Other text |
+| 49db8edc-8421-438f-b97b-23c042959bef | 2 | 1 | Other text |
+| 4a8f2e1c-3b6d-4e7a-9f1b-2c5d8e0a3f7b | 2 | 1 | Other text |
+| 4c1e0137-5b7f-48d8-bd09-9db7674bca61 | 3 | 1 | Other text |
+| 4dc97cf4-3c03-4fe6-8a8b-4f665c67e1e5 | 2 | 1 | Other text |
+| 4eca1b69-00a2-48a0-abb3-b94ea647cf6b | 2 | 1 | Other text |
+| 53e73ae0-985e-4508-a82e-696d654f9538 | 3 | 2 | Other text |
+| 543eb01d-9fa3-4b8f-a936-b46bbfdaa2ae | 2 | 1 | Other text |
+| 58089b28-54e0-4fd2-bf66-3db480b00e2f | 5 | 3 | Other text |
+| 5862dc4e-6f6f-4321-9474-d838968495ed | 4 | 3 | numeric cap, return line, clause sequence |
+| 59744dfe-9411-4daf-b342-1203dc62acd4 | 2 | 1 | Other text |
+| 5ba7ad73-b6a3-4f18-8818-74e2088beb39 | 2 | 1 | Other text |
+| 5e0d69b1-37d1-43ae-ac5d-f297f312fab5 | 2 | 1 | Other text |
+| 60ff7c58-a98e-4bc1-9e32-8378d2db0c43 | 4 | 3 | Other text |
+| 6d51e4dc-e1ad-477a-b6c6-324f18f03120 | 2 | 1 | Other text |
+| 72550bcb-3c4f-463d-8973-91a49163dc5a | 2 | 1 | Other text |
+| 74daaebe-6040-4f7a-9c9a-416faf73dcc3 | 2 | 1 | Other text |
+| 79f8d8f9-8291-4bf7-a13a-15989018075f | 2 | 1 | Other text |
+| 82ce5e2e-415b-489d-b891-304e8bb25998 | 2 | 1 | Other text |
+| 860d5c2d-84fe-4c85-80de-e0a9badbd0e7 | 2 | 1 | Other text |
+| 8641e593-f2f2-48ba-bd45-fbc86e9f632a | 2 | 1 | Other text |
+| 867f9f17-c149-4c4b-ad84-9a807622ff8c | 2 | 1 | Other text |
+| 8b61bf34-5256-47e5-a5a8-370e8ddc3f90 | 2 | 1 | Other text |
+| 8bd6fcf2-3f3c-414c-857a-4caf28e49def | 5 | 2 | numeric cap |
+| 8d94d3f3-3d53-4939-a206-3c0a4dd3f646 | 3 | 2 | clause sequence |
+| 8e541e75-df1d-423f-b429-4bbf0403a338 | 2 | 1 | Other text |
+| 92aa81d6-b08e-4abb-ae39-ecbe5735a74c | 2 | 1 | clause sequence |
+| 92f269ee-3727-4ffa-947b-aad492ac0fa2 | 2 | 1 | return line, clause sequence |
+| 93890f88-df2c-4167-a945-a53961d08d00 | 2 | 1 | numeric cap, clause sequence |
+| 944cecfe-519b-4318-b226-e8520161b454 | 6 | 5 | Other text |
+| 95bec736-86ef-4017-8465-9b9b66548b17 | 2 | 1 | Other text |
+| 9654c0d4-f1e8-4393-a2d1-53a5554a9de8 | 2 | 1 | Other text |
+| 96e86fb9-4cd6-4df3-81a6-e36fd7a34614 | 2 | 1 | Other text |
+| 977bec40-565c-40b8-90c8-e3e122c291cd | 4 | 2 | Other text |
+| 99d29ded-223a-442b-a0e0-f8b5694c6441 | 4 | 3 | Other text |
+| 9c7c2b1d-6ffb-46ee-8b92-89237f7c7ef3 | 2 | 1 | Other text |
+| a334f21a-3d7f-448e-b7ea-1465a3127bce | 3 | 1 | Other text |
+| a87b558c-5746-4a90-9f83-c86e7b924a52 | 2 | 1 | Other text |
+| a8b6ec67-21aa-4dd2-8906-47bb81bf5262 | 2 | 1 | Other text |
+| a950fdab-5934-4c69-a88b-e2e0e3da9d52 | 2 | 1 | Other text |
+| b6d6d0bf-130e-4719-996b-adc29bba36e9 | 3 | 2 | Other text |
+| bab9fbec-7a46-4c1e-902e-a1b53a454610 | 3 | 2 | Other text |
+| c88bfab4-3da0-4b36-b71d-7b324ebd2243 | 2 | 1 | Other text |
+| cb0b1591-5c3e-45f1-afb7-984e5ad865d0 | 2 | 1 | Other text |
+| cb8cf96e-21c9-422b-9439-390a13446ca6 | 3 | 2 | Other text |
+| d1779573-7ad5-4a78-a5e5-9dd53a1eb1a1 | 2 | 1 | Other text |
+| d65a801f-d3ef-4b7e-8030-99ebfd6dad12 | 2 | 1 | Other text |
+| dfaa8e8f-2c79-4e92-a291-b1347f6e83b0 | 6 | 4 | Other text |
+| e370a01d-c129-4f19-b88d-9479cbe00028 | 4 | 3 | Other text |
+| e6da7800-ae06-41cb-80a6-d5421ab2143a | 3 | 2 | Other text |
+| e7e9a927-3f34-42c7-b921-d8bcf626011e | 4 | 3 | Other text |
+| e7f703b3-5dba-4aef-8346-4d589be2c828 | 3 | 2 | Other text |
+| e9613406-e346-410b-a033-690a6cf0c708 | 4 | 2 | Other text |
+| ebc79aa4-e816-4be8-93fe-a0b30dbc771d | 3 | 2 | Other text |
+| f02f57b9-ac94-4954-a698-4584457962eb | 2 | 1 | Other text |
+| f046e95a-5f84-4e83-bcda-6e83f3d8e21a | 2 | 1 | Other text |
+| f2d09c94-b6f2-4901-9a2d-f8bacd61edc7 | 2 | 1 | Other text |
+
+</details>
+
+| Snapshot-only ID | Revision | Platform | Decision |
+| --- | ---: | --- | --- |
+| 310b3626-f8e6-4ab0-832c-72df6048597f | 1 | Active Directory | Hold for provenance and license review |
+| 5ee2f40e-a55c-4140-ab8a-91746ba3752b | 1 | Active Directory | Hold for provenance and license review |
+| ab14e9dc-996c-4737-878c-583c19cdbf5a | 1 | Active Directory | Hold for provenance and license review |
+| fd35e3d8-0c74-4b5a-a847-c0dd1f1c9f19 | 1 | Active Directory | Hold for provenance and license review |
+
+## Historical baseline · 3.3.6
 
 All **322** catalog IDs are unique and resolve to embedded reports. The report data is unchanged from 0.3.5. This is a static comparison and local restore test. No report was sent to a graph.
 

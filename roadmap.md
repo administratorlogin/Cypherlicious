@@ -1,43 +1,20 @@
 # Cypherlicious roadmap
 
-**Current release [3.5.1](index.html)** · [49 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.5.2](index.html)** · [55 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Preview differences when moving between visual controls and editor text. Keep the previous version recoverable.
+**Next priority** · Collect edition-specific compatibility evidence with authorized synthetic fixtures and finish physical accessibility checks.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
 **Open release check** · Reopen an actual downloaded HTML file in a browser that permits local file navigation. See [testing](testing.md).
 
-## 3.5.2 · Advanced Builder integration
-
-- [ ] Switch between text and visual modes without silently losing edits. Preview differences and retain the previous version. Explore multiple working tabs.
-- [ ] Evaluate editor autocomplete, line numbers, find and replace, indentation, syntax diagnostics and full-screen mobile editing.
-
-### Mobile editing and accessibility
+## Open checks · Mobile editing and accessibility
 
 - [ ] Test Safari on iOS with VoiceOver and Chrome on Android with TalkBack. Record browser and OS versions. Cover suggestions, grouped conditions, step ordering, validation and clipboard denial.
 - [ ] Check portrait, landscape, 200% zoom and the on-screen keyboard. Try a compact Save and Copy bar only when normal actions are offscreen. Keep touch targets at least 44 CSS pixels tall.
 - [ ] Keep focus on the relevant field after validation, undo and recovery. Verify that every drag action has a usable button or keyboard alternative.
 
 **Ready when** a user can edit a nested draft, correct a hidden error, reorder a step, undo, save and copy on both devices without an obscured field or unreachable control. Record any untested device explicitly.
-
-### Predictable Advanced editing
-
-- [ ] Show which later references a rename or move would affect. Offer a review step before applying related edits. Preserve manual edits and single-action undo.
-- [ ] Make remaining step-level errors point to the relevant field where possible. Test long aliases, maximum-size condition lists and a 20-step draft.
-- [ ] Show the calculation time for relative dates. Use one timestamp for the preview and clipboard payload within each action. Test with a simulated clock.
-- [ ] Extend round-trip tests for Paths, quoted text, Unicode, backslashes, legacy saves, modified restore comments and custom report days. Evaluate quoted identifiers on synthetic data before adding controls.
-
-**Ready when** undo restores the prior query text and aliases, rejected imports preserve the draft, and preview and copied query bodies agree at a time boundary. Compare editing timings with the [3.4.1 baseline](testing.md) using the same workload.
-
-### Library documentation and provenance
-
-- [ ] Replace generated descriptions in reviewed batches. Start with 20 of the 132 entries lacking individual summaries or review notes. Track the remaining count by report ID in the [audit](query-audit.md).
-- [ ] Show data requirements, source revision, estimated output and existing row caps together. Preserve each report’s original behavior. A numeric LIMIT was found in 155 entries.
-- [ ] Review the 86 different-revision text differences and four snapshot-only IDs. Record decisions separately from changes to the embedded library. Retain both duplicate pairs and their saved references.
-- [ ] Verify that all seven known graph-changing examples retain warnings and launch confirmation in every applicable view.
-
-**Ready when** every newly reviewed description has a source and report ID, all 322 original entries still resolve, and existing saved queries and collection references reopen correctly.
 
 ## 3.5.3 · Compatibility evidence
 
@@ -64,6 +41,33 @@ Start collecting evidence in parallel when authorized test environments are avai
 - Retain QueryKit import aliases, storage keys, manual copy and temporary storage. These are compatibility and recovery paths. No feature removal is recommended from this review.
 
 ## Completed milestones
+
+### 3.5.2 · Advanced Builder integration
+
+- [x] Switch between text and visual modes without silently losing edits. Preview differences and retain the previous version. Explore multiple working tabs.
+- [x] Evaluate editor autocomplete, line numbers, find and replace, indentation, syntax diagnostics and full-screen mobile editing.
+
+The editor holds one alternate version in the draft. This limits the number of copies stored on a phone. Use named saves for additional versions. A multi-tab workspace remains a possible follow-up. The editor has on-demand completion, cursor coordinates, literal search and replacement, indentation, delimiter checks and a full-screen layout. A line-number gutter and persistent mobile action bar remain deferred pending device checks.
+
+See the [test record](testing.md#352-checks) for timing, phone-width checks and outstanding hardware tests. The [library audit](query-audit.md) lists all 112 descriptions still to review.
+
+#### Predictable Advanced editing
+
+- [x] Show which later references a rename or move would affect. Offer a review step before applying related edits. Preserve manual edits and single-action undo.
+- [x] Make remaining step-level errors point to the relevant field where possible. Test long aliases, maximum-size condition lists and a 20-step draft.
+- [x] Show the calculation time for relative dates. Use one timestamp for the preview and clipboard payload within each action. Test with a simulated clock.
+- [x] Extend round-trip tests for Paths, quoted text, Unicode, backslashes, legacy saves, modified restore comments and custom report days. Evaluate quoted identifiers on synthetic data before adding controls.
+
+**Ready when** undo restores the prior query text and aliases, rejected imports preserve the draft, and preview and copied query bodies agree at a time boundary. Compare editing timings with the [3.4.1 baseline](testing.md) using the same workload.
+
+#### Library documentation and provenance
+
+- [x] Replace generated descriptions in reviewed batches. Start with 20 of the 132 entries lacking individual summaries or review notes. Track the remaining count by report ID in the [audit](query-audit.md).
+- [x] Show data requirements, source revision, estimated output and existing row caps together. Preserve each report’s original behavior. A numeric LIMIT was found in 155 entries.
+- [x] Review the 86 different-revision text differences and four snapshot-only IDs. Record decisions separately from changes to the embedded library. Retain both duplicate pairs and their saved references.
+- [x] Verify that all seven known graph-changing examples retain warnings and launch confirmation in every applicable view.
+
+**Ready when** every newly reviewed description has a source and report ID, all 322 original entries still resolve, and existing saved queries and collection references reopen correctly.
 
 ### 3.5.1 · Intelligent imports and visual conversion
 

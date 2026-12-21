@@ -1,6 +1,6 @@
-# Regression testing · 3.5.1
+# Regression testing · 3.5.2
 
-All 49 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 55 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,22 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.5.2 checks
+
+The six new regression cases exercise text and visual comparison, cancellation, switching versions after draft restoration, full-screen tools, an alias conflict, nested reference updates, move review and single-action undo. They also cover the date boundary, library context, write warnings, Paths, QueryKit aliases, damaged restore data, a long output alias, Unicode and escaped literals. The quoted identifier example stayed in text mode. Existing tests also cover six time-window reports and all 322 catalog IDs. No report was executed.
+
+The clock test advances time on every read. It checks that the preview, clipboard body, serialized state and displayed calculation time agree for the same action. It makes no claim that separate actions share the same cutoff.
+
+### Editing measurements
+
+On this Cloud machine with headless Chromium 156.0.8078.79 at 1280 × 900, we measured 30 synchronous updates after five warmups. Each build had 20 MATCH steps and 60 conditions in six groups. Each update changed a single condition value and refreshed the UI. Median times were 20.45 ms for 3.4.1 and 20.40 ms for 3.5.2. The difference is too small to infer an improvement. Compare the two builds from this run only. Machine load, browser builds and the synthetic input affect the numbers. Rendering frames and server time are excluded.
+
+### Mobile checks still needed
+
+Full-screen text editing fit simulated widths of 320, 375, 640 and 768 CSS pixels, including landscape. At 375 pixels with 200% CSS zoom the editor used 188 CSS pixels without horizontal overflow. The editor uses a line and column indicator to avoid misaligning a line-number gutter when text wraps. The main actions remain outside full screen. Exit full screen to use them.
+
+These tests do not cover the software keyboard or assistive technology on a physical device. On iOS Safari with VoiceOver and Android Chrome with TalkBack, record device and OS versions, browser version, orientation and zoom. Verify a nested edit, focus on a folded error, reordering, undo, draft recovery, save and both clipboard paths. Actual file reopening is still pending.
 
 ## 3.5.1 checks
 
