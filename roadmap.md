@@ -2,14 +2,116 @@
 
 **Current release [3.5.3](index.html)** · [60 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Collect edition-specific compatibility evidence with authorized synthetic fixtures and finish physical accessibility checks.
+**Next priority** · Start 3.6.0 with editor improvements and a breakdown of the 204 text-only imports. Continue deployment and accessibility checks in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
 **Open release check** · Reopen an actual downloaded HTML file in a browser that permits local file navigation. See [testing](testing.md).
 
+## Editor and builder milestones
+
+**Goal** · Edit a library query or pasted Cypher, switch modes and keep every change. When only part of a query can be edited visually, show exactly which part and preserve the rest.
+
+[Recorded baseline](testing.md#351-checks) · Of 322 library entries, 2 open in Basic and 116 in Advanced. The other 204 stay in text with a reason. These counts include duplicate bodies. Advanced already supports grouped `WHERE` conditions. Negation and expressions are the next gaps.
+
+**Measure at each milestone** · Publish results in [testing.md](testing.md).
+
+- Count fully visual, partially visual and text-only entries separately. The three counts must total 322. Compare only fully visual entries with the original 118.
+- List changed outcomes by ID and the first remaining blocker for each incomplete conversion. Once the parser exists, report round-trip passes, mismatches and unsupported inputs separately.
+- Confirm all original IDs and bodies are unchanged. Record the suite result, page errors, widths checked at 320, 375, 390 and 768 CSS pixels, and physical devices tested or still untested.
+
+### 3.6.0 · Shared tokenizer and a smarter text editor
+
+Keep the saved format unchanged. First record the initial blocker for each text-only import by library ID. Use those results to prioritize 3.7.0. Keyword counts alone cannot predict conversion gains.
+
+- [ ] One tokenizer for strings, backtick identifiers, line and block comments, numbers including decimals, identifiers and punctuation. Direct unit tests through `page.evaluate`.
+- [ ] Rebuild `highlight()` on the tokenizer. Add `OPTIONAL MATCH`, `UNWIND`, `ORDER BY`, `ASC`, `DESC`, `SKIP`, `IN`, `XOR`, `EXISTS`, `CASE`, quantifiers, function names, labels and relationship types. Fix `n.count` being highlighted, block comments, backtick names and decimals such as `-1.0`.
+- [ ] Rebuild `syntaxHint()` on the same tokenizer. Check the doubled-quote escape and the backslash-in-backtick case against a server first.
+- [ ] Ignore strings, quoted identifiers and comments when checking for write keywords. Retain the separate warnings for known graph-changing examples.
+- [ ] Extend the existing word list with suggestions for node labels, relationship types, properties and in-scope variables. Reuse local catalogs, property hints and function help.
+- [ ] Trigger completion with Ctrl+Space as well as typing. Keep the touch button outside the collapsed panel. Support arrow keys and Enter.
+- [ ] Add Advanced advisories for unbounded variable depth in every path mode and fully unlabeled matches, including single nodes. Count tags as labels and show one label note per step. Suggest a final `LIMIT` when absent unless every returned item is an aggregate. Test positive and negative cases and byte-identical output for each advisory.
+- [ ] Verify `AD_ATTACK_PATHS` and `AZ_ATTACK_PATHS` against SpecterOps documentation before special-casing either name. Distinguish absence from the local catalog from confirmed server behavior.
+
+**Ready when** highlighting matches the tokenizer on every library body, completion offers valid context items in all four positions, no library body changes, and no page errors occur at phone widths.
+
+### 3.6.1 · Editing ergonomics and diagnostics
+
+- [ ] Replace all, case-insensitive find, match count, go to line.
+- [ ] Auto-close brackets and quotes, Enter keeps indentation, Ctrl+/ toggles comments, Tab handling that does not trap keyboard users.
+- [ ] Link each diagnostic to its source position. Skip uncertain scope checks until the parser is available.
+- [ ] Advisory diagnostics with click-to-jump — missing `RETURN`, unknown label or relationship type, undefined variable, variable out of scope after `WITH`, unbounded `*`, undirected `shortestPath`, non-literal `SKIP` or `LIMIT`, missing `LIMIT`.
+- [ ] Explain potential cost drivers beside the preview, including disconnected patterns and missing bounds. Keep backend-specific guidance conditional.
+- [ ] Short snippet list drawn from the most common library shapes.
+
+**Ready when** each diagnostic has a test with a true and a false case, and a screen-reader pass is recorded on at least iOS VoiceOver and Android TalkBack, or marked untested.
+
+### 3.7.0 · Builder expressions that real queries need
+
+Pair each control with validation, compilation, import and recovery tests. Review any saved-format changes before shipping.
+
+- [ ] `NOT` on conditions and groups. Precedence — negated groups are always parenthesised. Older saves load with `not` defaulting to false.
+- [ ] `WITH <literal> AS name` constants.
+- [ ] Allow selected functions on the left of a condition — `toLower`, `toUpper`, `size`, `coalesce(x, literal)`.
+- [ ] Accept an empty string literal.
+- [ ] Add an “Older than N days” helper with explicit units and a documented evaluation time.
+- [ ] Extra `Tag_*` labels and free label entry for custom kinds, with an advisory for names unknown to the local catalogue.
+- [ ] Optional `WITH` carry-forward helper to reduce stale references when steps move.
+- [ ] Show whether an edge is traversable in the relationship picker. Confirm SpecterOps behavior for non-traversable edges before adding any warning.
+
+**Ready when** old saves, drafts and collection imports reopen, existing visual conversions still work and every new control survives copy and restore. Report gains against the 118-entry baseline and document older-reader limits.
+
+### 3.8.0 · Parser and printer
+
+Run the new parser alongside the importer until it preserves all supported cases. Retain input and complexity limits.
+
+- [ ] Parse read-only patterns, `WHERE` expressions, `WITH`, `UNWIND`, projections, sorting and pagination. Track comments and source positions on each node.
+- [ ] Reject unsupported input with a reason and a position. Never guess.
+- [ ] Reuse the Advanced compiler to regenerate supported queries. Check identifier case, literal values, explicit groups, order and comment preservation separately.
+- [ ] Round-trip invariant — tokens of the printed query equal tokens of the input, after only the documented normalisations (whitespace, keyword case, supported function names, quote style, final semicolon).
+- [ ] Run the invariant across all 322 entries. Publish the pass rate and a reason for every failure.
+- [ ] Extend existing fallback reasons with a jump to the first unsupported construct. Offer formatting only as a previewed, undoable edit after round-trip checks pass.
+
+**Ready when** 322 of 322 either round-trip or fail with an explicit reason, no library body is altered, and parsing never blocks editing, copying or saving.
+
+### 3.9.0 · Raw cards and partial visual import
+
+Let users edit supported filters without losing the rest of a pasted query.
+
+- [ ] Raw expression card for conditions, projection items and pattern fragments the builder has no control for. It stores exact original text and is checked by the tokenizer for delimiters and identifier scope.
+- [ ] Only allow partial editing when fragment boundaries and dependencies are known. Prevent moves, renames and deletions that could invalidate hidden references. Keep ambiguous input and graph-changing examples in text.
+- [ ] Raw cards round-trip byte for byte, support undo and redo, and are included in recovery drafts and named saves.
+- [ ] Mark raw cards visibly so users know they have no visual controls.
+- [ ] Re-measure conversion coverage and update known issues.
+
+**Ready when** an edited filter survives switching modes and reopening an exported copy in a fresh profile, all untouched fragments remain exact and ambiguous cases fall back without data loss.
+
+### 3.10.0 · Paths, risk and explanations
+
+- [ ] Support ordered hops under one path variable in a single match card. Review migration first and keep version 3 drafts readable.
+- [ ] Extend the local explainer to parsed queries. Identify fragments it cannot explain.
+- [ ] Preview conversion of a literal to a named `WITH` constant. Check variable scope before applying it.
+- [ ] Query review checklist panel — read-only, bounded, labelled, limited, fixture-tested. Ties into the 3.5.3 evidence process.
+- [ ] Consider saved-query export after verifying the target format against official documentation.
+
+**Ready when** a 20-step draft with multi-hop cards stays responsive and moving or renaming steps still shows affected references.
+
+### 3.11.0 · Two-way sync and workspace
+
+Offer synchronization only after the corpus audit and only for queries with a proven lossless round trip. Keep independent editing available.
+
+- [ ] Treat text as authoritative. Reparse edits to update cards. Apply a card edit only to the intended source range and preserve the previous draft.
+- [ ] Freeze stale controls on parse failure or conflicting changes. Show a reason and a link to the problem. Never overwrite newer text.
+- [ ] Single undo history across both modes.
+- [ ] Multi-tab workspace for comparing versions. Respect the existing limit on stored copies on phones.
+- [ ] Limit share links to public library IDs. Keep private values and drafts out of URLs.
+- [ ] Command palette and keyboard shortcut sheet.
+
+**Ready when** ten mode switches without edits leave the source byte-identical, undo works across modes, conflicting edits survive recovery and physical device checks are recorded.
+
 ## Open checks · Mobile editing and accessibility
 
+- [ ] Keep highlighting in the preview until an in-editor overlay and line numbers pass selection, input composition, scrolling and screen-reader checks on physical devices.
 - [ ] Test Safari on iOS with VoiceOver and Chrome on Android with TalkBack. Record browser and OS versions. Cover suggestions, grouped conditions, step ordering, validation and clipboard denial.
 - [ ] Check portrait, landscape, 200% zoom and the on-screen keyboard. Try a compact Save and Copy bar only when normal actions are offscreen. Keep touch targets at least 44 CSS pixels tall.
 - [ ] Keep focus on the relevant field after validation, undo and recovery. Verify that every drag action has a usable button or keyboard alternative.
@@ -25,7 +127,7 @@ Start collecting evidence in parallel when authorized test environments are avai
 - [ ] Record CE and Enterprise independently, including edition, version, backend where known, fixture revision and test date.
 - [ ] Use read-only synthetic fixtures for nulls, mixed case, dates, duplicates, empty results and missing data. Compare expected columns, types, counts, ordering and path shapes. Exclude graph-changing examples.
 - [ ] Distinguish unsupported syntax, unavailable schema, incomplete collection, valid empty results and untested behavior. Link each verified status to a reproducible test record.
-- [ ] Evaluate optional offline OpenGraph schema comparison if a representative schema is available. Keep unknown coverage visible.
+- [ ] Extend the 3.5.3 name comparison only after checking a representative installed OpenGraph schema. Keep unknown coverage visible.
 
 **Ready when** the [compatibility matrix](compatibility.md) identifies evidence for each verified claim. Offline parsing and successful clipboard restoration alone cannot establish deployment support.
 
@@ -33,6 +135,8 @@ Start collecting evidence in parallel when authorized test environments are avai
 
 - Update [index.html](index.html) directly. **Never change [index_old_stable.html](index_old_stable.html).** Preserve earlier versioned builds and the single-file offline workflow.
 - Preserve all SpecterOps entries, IDs and original query bodies. Obtain explicit permission before removing functionality or code.
+- Preserve save versions 1–4, both editable copy formats and recovery behavior at the 31st edit. Test undo and redo.
+- Keep diagnostics advisory. They must leave generated text unchanged and never disable copying or saving. Retain existing validation errors, keep graph-changing examples in text with warnings and leave execution outside the offline app.
 - Run `python review_test.py index.html` with the historical files listed in [testing.md](testing.md). Add a regression test for each fixed bug. Check old saves, drafts and collection imports.
 - Update the title, header, changelog, roadmap and test record. Verify the published file against the tested copy and confirm the stable backup is unchanged.
 
