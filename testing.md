@@ -1,6 +1,6 @@
-# Regression testing · 3.7.1
+# Regression testing · 3.8.0
 
-All 69 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 71 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,10 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.8.0 checks
+
+The import tests view and open all 322 bundled query bodies in the text editor through the import dialog. A file test checks exact CRLF content in the viewer, location jumping for comments and unsupported clauses, and matching selection offsets in the editor. The existing round-trip test covers 147 fully visual conversions.
 
 ## 3.7.1 checks
 

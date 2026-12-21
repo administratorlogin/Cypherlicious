@@ -39,7 +39,7 @@ Choose **Load query** and paste Cypher or pick a file. Read the suggestion below
 | Verified restore data | Reopens saved controls after checking the query against its restore line. |
 | Library report | Opens the matching entry. If two entries share a query, choose the source you want. |
 | Basic or Advanced builder | Opens visual controls after checking that they can reproduce the query. Use **Resume editor** to revisit the imported text. |
-| Text only | Explains why visual editing is unavailable. Choose **Edit Cypher** to keep the entire statement. |
+| Text only | Explains why visual editing is unavailable. Choose **View query** to read the complete source or **Edit Cypher** to edit it. When a line number is available, **Edit at issue** opens the editor with the relevant text selected. |
 
 On a report such as **ACEs across trusts**, choose **Open in Advanced builder** to edit the steps. From a personal text copy, select **Check visual editing**. If the check succeeds, use the button that appears to open the suggested builder.
 

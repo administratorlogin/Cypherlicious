@@ -962,6 +962,56 @@ class Builder(unittest.TestCase):
           }
         }""")
 
+    def test_import_editor_and_viewer_all_reports(self):
+        count=self.p.evaluate("""()=>{
+          const confirmBefore=window.confirm;
+          window.confirm=()=>true;
+          try{
+            let count=0;
+            for(const report of Object.values(reports)){
+              $('importQuery').click();
+              $('paste').value=report.text;
+              $('paste').dispatchEvent(new Event('input'));
+              $('viewText').click();
+              if(!$('reader').open || $('readText').textContent!==report.text)
+                throw Error('Read-only preview changed source');
+              $('reader').close();
+              $('pasteEditor').click();
+              if(!editing || editor.text!==report.text || $('rawCypher').value!==report.text)
+                throw Error('Editor changed source');
+              count++;
+            }
+            return count;
+          }finally{window.confirm=confirmBefore}
+        }""")
+        self.assertEqual(count,322)
+
+    def test_import_file_and_jump(self):
+        p=self.p
+        raw="MATCH (n)\r\n// preserve this comment\r\nRETURN n"
+        p.click('#importQuery')
+        p.locator('#content input[type=file]').set_input_files({
+            'name':'query.cypher','mimeType':'text/plain','buffer':raw.encode()
+        })
+        p.locator('#importIssue').wait_for()
+        self.assertIn('Line 2',p.locator('#importFit').inner_text())
+        p.click('#viewText')
+        self.assertEqual(p.locator('#readText').text_content(),raw)
+        p.get_by_role('button',name='Back to import').click()
+        p.click('#importIssue')
+        self.assertEqual(p.evaluate('editor.text'),raw)
+        self.assertEqual(p.eval_on_selector('#rawCypher','e=>e.value.slice(e.selectionStart,e.selectionEnd)'),'//')
+        p.click('#checkEditor')
+        p.click('#jumpEditorIssue')
+        self.assertEqual(p.eval_on_selector('#rawCypher','e=>e.value.slice(e.selectionStart,e.selectionEnd)'),'//')
+        p.click('#importQuery')
+        p.fill('#paste','MATCH (n) RETURN n UNION RETURN n')
+        self.assertIn('Line 1',p.locator('#importFit').inner_text())
+        p.once('dialog',lambda dialog:dialog.accept())
+        p.click('#importIssue')
+        self.assertEqual(p.eval_on_selector('#rawCypher','e=>e.value.slice(e.selectionStart,e.selectionEnd)'),'UNION')
+        self.assertEqual(p.evaluate('editor.text'),'MATCH (n) RETURN n UNION RETURN n')
+
     def test_import_coverage(self):
         counts=self.p.evaluate("""()=>{
           const counts={basic:0,advanced:0,text:0,reports:0,duplicates:0};

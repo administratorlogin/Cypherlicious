@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.7.1](index.html)** · [69 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.8.0](index.html)** · [71 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Start 3.8.0 parser and printer work and continue accessibility checks. Continue deployment and accessibility checks in parallel.
+**Next priority** · Continue the parser and printer work, deployment checks and accessibility checks.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -55,7 +55,13 @@ The milestones below are proposed targets. Check items off only after recording 
 - [x] Label WHERE sections and condition joins on applicable cards.
 - [x] Accept qualified property references in WHERE and narrow suggestions by variable. Verify property editing, clipboard restore and imported WITH filters.
 
-### 3.8.0 · Parser and printer
+### 3.8.0 · Viewing and editing imports
+
+- [x] Place the source viewer and text editor beside the input and keep them available for text fallback.
+- [x] Locate import errors when the scanner or parser can identify the source position. Keep the original text for editing.
+- [x] Verify viewing and editing all 322 bundled queries and recheck all 147 visual conversions.
+
+### 3.8.x · Parser and printer
 
 Run the new parser alongside the importer until it preserves all supported cases. Retain input and complexity limits.
 
@@ -64,7 +70,7 @@ Run the new parser alongside the importer until it preserves all supported cases
 - [ ] Reuse the Advanced compiler to regenerate supported queries. Check identifier case, literal values, explicit groups, order and comment preservation separately.
 - [ ] Round-trip invariant — tokens of the printed query equal tokens of the input, after only the documented normalisations (whitespace, keyword case, supported function names, quote style, final semicolon).
 - [ ] Run the invariant across all 322 entries. Publish the pass rate and a reason for every failure.
-- [ ] Extend existing fallback reasons with a jump to the first unsupported construct. Offer formatting only as a previewed, undoable edit after round-trip checks pass.
+- [ ] Extend source locations to compiler and round-trip failures where a position can be established. Offer formatting only as a previewed, undoable edit after round-trip checks pass.
 
 **Ready when** 322 of 322 either round-trip or fail with an explicit reason, no library body is altered, and parsing never blocks editing, copying or saving.
 

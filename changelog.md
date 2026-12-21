@@ -1,5 +1,10 @@
 # Cypherlicious changelog
 
+## [3.8.0](index.html) · View and edit imported queries
+
+- Put **View query** and **Edit Cypher** beside the import input. The read-only viewer and editor use the same source, including text from a file.
+- Show a line number for visual import errors that have a source location. Use **Edit at issue** from import or **Jump to issue** after checking visual editing in the editor.
+
 ## [3.7.1](index.html) · Visual WHERE filters
 
 - Find the WHERE section on MATCH, OPTIONAL MATCH and WITH cards. Use AND or OR to combine filters.
