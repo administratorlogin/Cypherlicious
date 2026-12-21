@@ -1123,6 +1123,31 @@ class Builder(unittest.TestCase):
           }
         }""")
 
+    def test_find_replace_all_and_navigation(self):
+        p=self.p
+        p.click('#openText')
+        p.fill('#rawCypher','MATCH (n)\nRETURN n.Name, n.name')
+        p.click('#textTools summary')
+        p.fill('#findText','NAME')
+        p.check('#ignoreCase')
+        self.assertIn('2 matches',p.text_content('#toolMessage'))
+        p.fill('#replacement','label')
+        p.click('#replaceAllText')
+        self.assertEqual(p.input_value('#rawCypher'),'MATCH (n)\nRETURN n.label, n.label')
+        p.click('#undo')
+        self.assertEqual(p.input_value('#rawCypher'),'MATCH (n)\nRETURN n.Name, n.name')
+        p.fill('#goLineNumber','2')
+        p.click('#goLine')
+        self.assertIn('Line 2',p.text_content('#cursorPos'))
+        p.fill('#findText','.')
+        self.assertIn('2 matches',p.text_content('#toolMessage'))
+        p.focus('#rawCypher')
+        p.keyboard.press('Control+a')
+        p.keyboard.press('Control+/')
+        self.assertIn('// MATCH (n)',p.input_value('#rawCypher'))
+        p.keyboard.press('Control+/')
+        self.assertEqual(p.input_value('#rawCypher'),'MATCH (n)\nRETURN n.Name, n.name')
+
     def test_editor_tools(self):
         p=self.p
         p.click('#openText')

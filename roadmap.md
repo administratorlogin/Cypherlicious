@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.6.0](index.html)** · [63 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.6.1](index.html)** · [64 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Start 3.6.1 with undoable search and editing improvements. Continue deployment and accessibility checks in parallel.
+**Next priority** · Complete the remaining editor diagnostics and accessibility checks. Continue deployment and accessibility checks in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -32,8 +32,9 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.6.1 · Editing ergonomics and diagnostics
 
-- [ ] Replace all, case-insensitive find, match count, go to line.
-- [ ] Auto-close brackets and quotes, Enter keeps indentation, Ctrl+/ toggles comments, Tab handling that does not trap keyboard users.
+- [x] Replace all, case-insensitive find, match count, go to line.
+- [x] Enter keeps indentation and Ctrl+/ toggles comments.
+- [ ] Evaluate optional bracket and quote pairing and keyboard-friendly Tab handling.
 - [ ] Link each diagnostic to its source position. Skip uncertain scope checks until the parser is available.
 - [ ] Advisory diagnostics with click-to-jump — missing `RETURN`, unknown label or relationship type, undefined variable, variable out of scope after `WITH`, unbounded `*`, undirected `shortestPath`, non-literal `SKIP` or `LIMIT`, missing `LIMIT`.
 - [ ] Explain potential cost drivers beside the preview, including disconnected patterns and missing bounds. Keep backend-specific guidance conditional.

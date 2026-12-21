@@ -1,5 +1,10 @@
 # Cypherlicious changelog
 
+## [3.6.1](index.html) · Find and edit
+
+- Search without regard to case, see match counts, replace all matches in one undoable edit and jump to a line.
+- Preserve indentation on Enter and toggle line comments with Ctrl+/ or Command+/.
+
 ## [3.6.0](index.html) · Cypher editor suggestions and warnings
 
 - Use local suggestions for labels, relationship types, properties and variables. Open **Complete word** below the editor or press Ctrl+Space, then choose a suggestion with the arrow keys and Enter.
