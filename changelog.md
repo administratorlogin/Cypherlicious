@@ -1,5 +1,12 @@
 # Cypherlicious changelog
 
+## [3.6.0](index.html) · Cypher editor suggestions and warnings
+
+- Use local suggestions for labels, relationship types, properties and variables. Open **Complete word** below the editor or press Ctrl+Space, then choose a suggestion with the arrow keys and Enter.
+- Share token handling across highlighting, delimiter checks and write warnings. Preserve quoted names, comments and literal values in the preview.
+- Add Advanced notes for missing result limits, unbounded depth and unlabeled matches. Identify relationship names absent from the bundled catalog.
+- Record the first visual import blocker per library entry in the [conversion baseline](visual-import-baseline.csv).
+
 ## [3.5.3](index.html) · Offline compatibility checks
 
 - Add separate CE and Enterprise worksheets under **Cypher reference → Compatibility checks**. Export observations with deployment details and the fixture revision.

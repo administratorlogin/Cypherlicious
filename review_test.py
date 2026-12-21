@@ -1041,6 +1041,88 @@ class Builder(unittest.TestCase):
         self.assertIn('LIMIT 42',p.input_value('#rawCypher'))
         self.assertTrue(p.evaluate("!JSON.stringify(snapshot()).includes('alternate')"))
 
+    def test_editor_lexical_preview(self):
+        self.p.evaluate(r"""() => {
+          const check = (condition, name) => {if (!condition) throw Error(name)};
+          for (const {text} of Object.values(reports)) {
+            const out = document.createElement('div');
+            highlight(out,text);
+            check(out.textContent === text,'preview preserves source');
+            check(cypherTokens(text).map(t=>t.text).join('') === text,'lossless tokens');
+          }
+          const query = "OPTIONAL\nMATCH (n) /* RETURN ] */ RETURN n.count, `MATCH`, -1.5e-2, 'CREATE'";
+          const out = document.createElement('div');
+          highlight(out,query);
+          check([...out.querySelectorAll('em')].map(e=>e.textContent).join(' ') === 'OPTIONAL MATCH RETURN','keyword context');
+          check(out.querySelector('i').textContent === '1.5e-2','decimal exponent');
+          check(syntaxHint(query) === '', 'opaque comment and quotes');
+          check(syntaxHint('RETURN /*') === 'Unclosed block comment','unfinished comment');
+          check(!editorWriteWarning(significantTokens(cypherTokens(query))), 'literal warning');
+          check(!editorWriteWarning(significantTokens(cypherTokens('RETURN n./* comment */set'))), 'property warning');
+          check(editorWriteWarning(significantTokens(cypherTokens('MATCH (n) DELETE n'))), 'actual warning');
+        }""")
+
+    def test_editor_context_completion(self):
+        p = self.p
+        p.evaluate("""() => {
+          const hits = text => editorCompletions(text,text.length)?.hits || [];
+          if(!hits('MATCH (n:Us').includes('User')) throw Error('label');
+          const edge = Object.keys(catalogue.edges)[0];
+          if(!hits('MATCH (n)-[:'+edge).includes(edge)) throw Error('relationship');
+          if(!hits('MATCH (n:User) RETURN n.na').includes('name')) throw Error('property');
+          if(!hits('MATCH (abc:User) WITH abc AS xyz RETURN x').includes('xyz')) throw Error('projection scope');
+          if(hits('MATCH (abc:User) WITH abc AS xyz RETURN a').includes('abc')) throw Error('stale variable');
+          if(hits("RETURN 'RET").length || hits('RETURN 1 // RET').length) throw Error('opaque token');
+        }""")
+        p.set_viewport_size(dict(width=320,height=700))
+        p.click('#openText')
+        p.locator('#rawCypher').press_sequentially('RET')
+        self.assertIn('RETURN',p.locator('#wordOptions').inner_text())
+        p.keyboard.press('Escape')
+        self.assertEqual(p.locator('#wordOptions button').count(),0)
+        p.keyboard.press('Control+Space')
+        p.keyboard.press('ArrowDown')
+        p.keyboard.press('Enter')
+        self.assertEqual(p.input_value('#rawCypher'),'RETURN')
+        self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),320)
+        p.fill('#rawCypher','RETURN n.na')
+        p.click('#suggestText')
+        p.get_by_role('button',name='name',exact=True).click()
+        self.assertEqual(p.input_value('#rawCypher'),'RETURN n.name')
+
+    def test_editor_builder_advisories(self):
+        self.p.evaluate("""() => {
+          const check = (condition, name) => {if (!condition) throw Error(name)};
+          const a = advDefault();
+          a.parts[0].a.label = '';
+          a.parts[0].a.tz = false;
+          let result = compileAdv(a);
+          check(result.body === 'MATCH (n)\\nRETURN n','unchanged body');
+          check(result.note.includes('adding a label') && result.note.includes('final LIMIT'),'unlabelled and unlimited');
+          a.parts[0].a.label = 'User';
+          a.ret.limit = '12';
+          result = compileAdv(a);
+          check(result.body === 'MATCH (n:User)\\nRETURN n\\nLIMIT 12','bounded body');
+          check(!result.note.includes('adding a label') && !result.note.includes('final LIMIT'),'bounded and labelled');
+          a.ret.limit = '';
+          a.ret.items = [advItem('n','count')];
+          check(!compileAdv(a).note.includes('final LIMIT'),'aggregate');
+          const path = a.parts[0];
+          path.bind = 'p';
+          path.b = advNode('g','Group');
+          path.rel = {v:'',types:'MemberOf',dir:'out',len:'range',min:'1',max:''};
+          a.ret.items = [advItem('p')];
+          for (const mode of ['plain','shortest','all']) {
+            path.mode = mode;
+            path.rel.max = '';
+            const unbounded = compileAdv(a);
+            check(unbounded.body.includes('*1..]') && unbounded.note.includes('Without an upper bound'),'unbounded '+mode);
+            path.rel.max = '3';
+            const bounded = compileAdv(a);
+            check(bounded.body.includes('*1..3]') && !bounded.note.includes('Without an upper bound'),'bounded '+mode);
+          }
+        }""")
+
     def test_editor_tools(self):
         p=self.p
         p.click('#openText')

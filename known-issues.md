@@ -1,4 +1,4 @@
-# Known limitations · 3.5.3
+# Known limitations · 3.6.0
 
 - Compatibility worksheets last until reload. They are separate from draft recovery, named queries and collection backups. Export observations before closing the page. Select **New worksheet** before recording another deployment in the same edition.
 - A comparison checks manually entered JSON. It cannot confirm what ran on the server. Column names, case, order and JSON types must match. A path is checked through its projected endpoints, relationship type and hop count.
@@ -15,7 +15,7 @@
 
 - Editor copies need version 3.5.0 or later. Older builds cannot restore these saved entries. Keep a backup before switching versions. Each copy can include original and modified text, even when the edited text is redacted.
 - The editor has one active copy and one alternate. A visual conversion of arbitrary text is outside this release. Large previews above 50,000 characters use plain text. A browser text area can normalize line endings when edited.
-- The editor warns on known graph-changing examples and possible write keywords. Keyword checks can miss operations or flag quoted text. Review every query. A long launch URL may exceed browser or server limits.
+- The editor warns on known graph-changing examples and possible write keywords. The keyword warning skips quoted text and comments. It can miss operations or flag ambiguous syntax, and pauses above 50,000 characters. Review every query. A long launch URL may exceed browser or server limits.
 
 - Resume keeps the most recently paused report or advanced query. Save named copies for longer-term use. Draft backups may include inactive fields and are plain text.
 - Autosave uses Web Locks where available and compares stored draft text before writing. Without locks, simultaneous writes can race. Closing a tab before the saved indicator appears may lose recent edits. When paused, export the draft and reload to review the newer copy.

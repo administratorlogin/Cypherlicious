@@ -65,7 +65,7 @@ The editor copies plain text. Use a saved-query export to keep the original text
 
 ### Editing on a phone
 
-Choose **Full screen** to use more of the display for text. Open **Find, replace and edit** for case-sensitive search, selection replacement, indentation and **Complete word**. The editor displays your line and column. The delimiter hints flag some unclosed quotes, comments or brackets. They cannot check the full syntax.
+Choose **Full screen** to use more of the display for text. Open **Find, replace and edit** for case-sensitive search, selection replacement and indentation. Tap **Complete word** below the text area for local suggestions. Typing also offers suggestions, and Ctrl+Space opens them on a keyboard. Use the arrow keys and Enter to choose one. The editor displays your line and column. The delimiter hints flag some unclosed quotes, comments or brackets. They cannot check the full syntax.
 
 ### Working with advanced queries
 

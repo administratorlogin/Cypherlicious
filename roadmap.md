@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.5.3](index.html)** · [60 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.6.0](index.html)** · [63 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Start 3.6.0 with editor improvements and a breakdown of the 204 text-only imports. Continue deployment and accessibility checks in parallel.
+**Next priority** · Start 3.6.1 with undoable search and editing improvements. Continue deployment and accessibility checks in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -20,20 +20,15 @@ The milestones below are proposed targets. Check items off only after recording 
 - List changed outcomes by ID and the first remaining blocker for each incomplete conversion. Once the parser exists, report round-trip passes, mismatches and unsupported inputs separately.
 - Confirm all original IDs and bodies are unchanged. Record the suite result, page errors, widths checked at 320, 375, 390 and 768 CSS pixels, and physical devices tested or still untested.
 
-### 3.6.0 · Shared tokenizer and a smarter text editor
+### 3.6.0 · Shared tokenizer and context-aware completion
 
-Keep the saved format unchanged. First record the initial blocker for each text-only import by library ID. Use those results to prioritize 3.7.0. Keyword counts alone cannot predict conversion gains.
+- [x] Record the first blocker for each text-only import by library ID in the [conversion baseline](visual-import-baseline.csv).
+- [x] Share token handling across preview highlighting, delimiter checks, write warnings and completion. Preserve queries and save formats.
+- [x] Offer context-aware suggestions with a visible touch button, Ctrl+Space, arrow keys, Enter and Escape.
+- [x] Add Advanced advisories for unbounded depth, fully unlabeled matches and missing final limits on queries returning non-aggregate items.
+- [x] Confirm that SpecterOps documents both relationship shortcuts. Report catalog absence as a local observation.
 
-- [ ] One tokenizer for strings, backtick identifiers, line and block comments, numbers including decimals, identifiers and punctuation. Direct unit tests through `page.evaluate`.
-- [ ] Rebuild `highlight()` on the tokenizer. Add `OPTIONAL MATCH`, `UNWIND`, `ORDER BY`, `ASC`, `DESC`, `SKIP`, `IN`, `XOR`, `EXISTS`, `CASE`, quantifiers, function names, labels and relationship types. Fix `n.count` being highlighted, block comments, backtick names and decimals such as `-1.0`.
-- [ ] Rebuild `syntaxHint()` on the same tokenizer. Check the doubled-quote escape and the backslash-in-backtick case against a server first.
-- [ ] Ignore strings, quoted identifiers and comments when checking for write keywords. Retain the separate warnings for known graph-changing examples.
-- [ ] Extend the existing word list with suggestions for node labels, relationship types, properties and in-scope variables. Reuse local catalogs, property hints and function help.
-- [ ] Trigger completion with Ctrl+Space as well as typing. Keep the touch button outside the collapsed panel. Support arrow keys and Enter.
-- [ ] Add Advanced advisories for unbounded variable depth in every path mode and fully unlabeled matches, including single nodes. Count tags as labels and show one label note per step. Suggest a final `LIMIT` when absent unless every returned item is an aggregate. Test positive and negative cases and byte-identical output for each advisory.
-- [ ] Verify `AD_ATTACK_PATHS` and `AZ_ATTACK_PATHS` against SpecterOps documentation before special-casing either name. Distinguish absence from the local catalog from confirmed server behavior.
-
-**Ready when** highlighting matches the tokenizer on every library body, completion offers valid context items in all four positions, no library body changes, and no page errors occur at phone widths.
+[Offline test results](testing.md#360-checks) · Server-specific string escaping and shortcut behavior remain part of deployment verification.
 
 ### 3.6.1 · Editing ergonomics and diagnostics
 

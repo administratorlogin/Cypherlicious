@@ -1,6 +1,6 @@
-# Regression testing · 3.5.3
+# Regression testing · 3.6.0
 
-All 60 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 63 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,25 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.6.0 checks
+
+- The tokenizer and rendered preview retain the source of all 322 library entries. Regression cases cover block comments, backticks, decimals with exponents, property names and write warnings.
+- Suggestions cover labels, relationship types, properties and projected variables. The tests exercise typing, the touch button, Ctrl+Space, arrow keys, Enter, Escape and layout at 320 CSS pixels. The full suite also checks layout at 375, 390, 768 and 1280 CSS pixels. Physical iOS and Android screen-reader checks remain pending.
+- The Advanced compiler retains the expected generated body while adding notes for missing limits, unlabeled matches and unbounded depth. Bounded and aggregate-only queries exercise suppression. Depth checks cover plain, shortest and all-shortest modes.
+- SpecterOps identifies both relationship shortcuts in its [release notes](https://github.com/SpecterOps/bloodhound-docs/blob/0e36b2a41eceaad9a985d0f6855cd09a8a71ffe1/docs/resources/release-notes/2026-05-28.mdx). The app reports names absent from the local catalog. Live support by edition and version remains unverified.
+
+- The managed Chromium environment blocked local file navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`. The offline suite loaded the HTML source directly.
+
+The [per-entry baseline](visual-import-baseline.csv) records the first reason returned by the 3.5.3 importer. Later blockers can surface once the first one is resolved. The 3.6.0 import regression confirms the same totals.
+
+| Import outcome | Entries |
+| --- | ---: |
+| Fully visual | 118 |
+| Partially visual | 0 |
+| Text only | 204 |
+
+Among the text-only entries, 69 first stop at comment preservation, 32 at an unsupported clause or pattern near a hyphen and 19 at an unsupported pattern near `shortestPath`. All 322 original bodies remain byte-identical.
 
 ## 3.5.3 checks
 
