@@ -1,6 +1,6 @@
 # Cypherlicious roadmap
 
-**Current release [3.7.0](index.html)** · [68 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.7.1](index.html)** · [69 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
 **Next priority** · Start 3.8.0 parser and printer work and continue accessibility checks. Continue deployment and accessibility checks in parallel.
 
@@ -49,6 +49,11 @@ The milestones below are proposed targets. Check items off only after recording 
 - [x] Carry variables forward, add custom labels and show catalog traversal metadata in relationship suggestions.
 
 [147 visual conversions](testing.md#370-checks) · 29 more than the baseline. Use 3.7.0 or later for the extended Advanced fields.
+
+### 3.7.1 · Visual WHERE and property access
+
+- [x] Label WHERE sections and condition joins on applicable cards.
+- [x] Accept qualified property references in WHERE and narrow suggestions by variable. Verify property editing, clipboard restore and imported WITH filters.
 
 ### 3.8.0 · Parser and printer
 

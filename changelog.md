@@ -1,5 +1,10 @@
 # Cypherlicious changelog
 
+## [3.7.1](index.html) · Visual WHERE filters
+
+- Find the WHERE section on MATCH, OPTIONAL MATCH and WITH cards. Use AND or OR to combine filters.
+- Type a qualified property such as `n.name` in the property field. Type `n.` for suggestions for that variable. Projection and reference fields also filter property suggestions by variable.
+
 ## [3.7.0](index.html) · Advanced conditions and imports
 
 - Negate a condition or group, compare a function result, use an explicit empty string and set an age in days for epoch-second timestamps.

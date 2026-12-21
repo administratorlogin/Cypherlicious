@@ -71,7 +71,7 @@ Select an advisory beneath the editor to jump to its source. Use **Find, replace
 
 ### Working with advanced queries
 
-Open **Advanced** and add a condition. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.
+Open **Advanced** and choose **Add condition** in the **WHERE** section of a **MATCH**, **OPTIONAL MATCH** or **WITH** card. Enter a property such as `name` for the selected variable or enter the full reference `n.name`. Typing `n.` shows property suggestions for `n`. Use **AND** or **OR** to combine conditions. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.
 
 For a timestamp in epoch seconds, choose the **<** operator, then **Older than (days)**. Enter a positive whole number. BloodHound evaluates the cutoff at query time using 86,400 seconds per day.
 

@@ -887,6 +887,27 @@ class Builder(unittest.TestCase):
         }"""))
 
 
+    def test_where_qualified_property(self):
+        p=self.p
+        p.click('#openAdv')
+        panel=p.get_by_role('group',name='WHERE filters for step 1')
+        panel.get_by_role('button',name='＋ Add condition',exact=True).click()
+        prop=panel.get_by_label('property (optional)')
+        prop.fill('n.')
+        self.assertTrue(p.is_disabled('#copy'))
+        prop.fill('n.na')
+        p.get_by_role('option',name=re.compile(r'^n\.name')).click()
+        panel.get_by_label('value',exact=True).fill('example')
+        self.assertIn("WHERE n.name = 'example'",p.evaluate('query'))
+        prop.fill('unknown.name')
+        self.assertTrue(p.is_disabled('#copy'))
+        prop.fill('n.name')
+        self.assertTrue(p.evaluate("()=>{const body=query;parseCopy(copyPayload());return !!body && query===body}"))
+        plan=p.evaluate("""()=>visualPlan("MATCH (n:User) WITH n AS x WHERE x.name = 'sample' RETURN x.name").state""")
+        p.evaluate('state=>restore(state)',plan)
+        self.assertIn("WHERE x.name = 'sample'",p.evaluate('query'))
+        self.assertTrue(p.get_by_role('group',name='WHERE filters for step 2').is_visible())
+
     def test_advanced_expression_restore(self):
         forms = [
             "MATCH (n:User) WHERE NOT (n.name = '' OR NOT n.enabled) RETURN n",
