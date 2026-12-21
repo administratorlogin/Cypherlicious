@@ -1,6 +1,6 @@
 # Cypherlicious roadmap
 
-**Current release [3.5.2](index.html)** · [55 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.5.3](index.html)** · [60 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
 **Next priority** · Collect edition-specific compatibility evidence with authorized synthetic fixtures and finish physical accessibility checks.
 
@@ -16,7 +16,9 @@ The milestones below are proposed targets. Check items off only after recording 
 
 **Ready when** a user can edit a nested draft, correct a hidden error, reorder a step, undo, save and copy on both devices without an obscured field or unreachable control. Record any untested device explicitly.
 
-## 3.5.3 · Compatibility evidence
+## Outstanding deployment evidence
+
+The 3.5.3 release provides the worksheets and test cases. The tasks below require results from real deployments or representative installed schemas.
 
 Start collecting evidence in parallel when authorized test environments are available. Publish verified labels only for the combinations actually tested.
 
@@ -41,6 +43,15 @@ Start collecting evidence in parallel when authorized test environments are avai
 - Retain QueryKit import aliases, storage keys, manual copy and temporary storage. These are compatibility and recovery paths. No feature removal is recommended from this review.
 
 ## Completed milestones
+
+### 3.5.3 · Offline compatibility checks
+
+- [x] Add separate CE and Enterprise worksheets with version, backend, query surface, permission level, test date and fixture revision.
+- [x] Publish [ten read-only test cases](fixtures/synthetic-v1.json) with expected output. Cover mixed case, dates, duplicates, nulls, empty results, missing properties, ordering and a directed path projection.
+- [x] Compare manually entered rows, separate failure categories and export an observation record. Leave all live claims unverified.
+- [x] Compare a supplied list of OpenGraph names with the local catalog. Show unknown kinds explicitly. Check that collector records cannot be mistaken for installed graph schemas.
+
+[Offline test results](testing.md#353-checks) · [Recording guide](compatibility.md#recording-a-run)
 
 ### 3.5.2 · Advanced Builder integration
 

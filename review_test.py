@@ -1162,5 +1162,130 @@ class Builder(unittest.TestCase):
         }"""))
 
 
+    def test_compatibility_comparison(self):
+        p=self.p
+        self.assertEqual(p.evaluate("""()=>{
+          const c=compatibilityCases.find(t=>t.id==='order');
+          const compare=(rows,columns=c.columns)=>compareObservation(c,{columns,rows});
+          return [compare(c.rows),compare(c.rows,['other']),compare([[3]]),
+            compare([[1],[2],[3],[3]]),compare([['3'],[3],[2],[1]]),
+            compare([[5],[3],[2],[1]]),compareObservation(compatibilityCases[4],{columns:['item'],rows:[]})];
+        }"""),['Matches expected rows','Column mismatch','Row count mismatch','Order mismatch','Type mismatch','Value mismatch','Matches expected empty result'])
+        self.assertTrue(p.evaluate("""()=>{
+          const run=newRun();
+          const record=t=>run.entries[t.id]={status:'Observed rows',input:JSON.stringify({columns:t.columns,rows:t.rows})};
+          const path=compatibilityCases.find(x=>x.id==='path');
+          record(path);
+          if(assessCase(run,path).status!=='Fixture control pending')return false;
+          for(const t of compatibilityCases)record(t);
+          if(!compatibilityCases.every(t=>assessCase(run,t).status.startsWith('Matches expected')))return false;
+          for(const status of evidenceStates.slice(2)){
+            run.entries.path={status,input:'invalid'};
+            if(assessCase(run,path).status!==status)return false;
+          }
+          return true;
+        }"""))
+
+    def test_compatibility_records(self):
+        import json
+        p=self.p
+        p.click('#builderRef')
+        p.get_by_text('Compatibility checks',exact=True).click()
+        p.fill('#check-version','Example 1')
+        p.fill('#check-surface','Explore, read only')
+        p.fill('#check-date','2026-01-15')
+        p.select_option('#check-backend','PostgreSQL')
+        p.select_option('#checkStatus','Observed rows')
+        p.fill('#checkRows','bad json')
+        self.assertIn('valid JSON',p.inner_text('#content'))
+        p.fill('#checkRows','{"columns":["folded"],"rows":[["mixed"]]}')
+        self.assertIn('Matches expected rows',p.inner_text('#content'))
+        p.select_option('#checkEdition','Enterprise')
+        self.assertEqual(p.input_value('#check-version'),'')
+        self.assertEqual(p.input_value('#checkStatus'),'Untested')
+        p.select_option('#checkStatus','Unsupported syntax')
+        p.select_option('#checkEdition','CE')
+        self.assertEqual(p.input_value('#check-version'),'Example 1')
+        self.assertEqual(p.input_value('#checkStatus'),'Observed rows')
+        with p.expect_download() as save:
+            p.get_by_text('Export observations',exact=True).click()
+        record=json.loads(save.value.path().read_text())
+        self.assertEqual(record['edition'],'CE')
+        self.assertEqual(record['backend'],'PostgreSQL')
+        self.assertEqual(record['tests'][0]['actual']['rows'],[['mixed']])
+        self.assertEqual(sum(t['status']=='Untested' for t in record['tests']),9)
+        self.assertNotIn('Unsupported syntax',str(record))
+        p.click('#modal form button')
+        p.click('#builderRef')
+        p.get_by_text('Compatibility checks',exact=True).click()
+        self.assertEqual(p.input_value('#check-version'),'Example 1')
+
+    def test_compatibility_pack(self):
+        import json
+        p=self.p
+        draft=p.evaluate('encodeDraft(currentDraft)')
+        p.evaluate("""()=>{window.open=()=>{throw Error('No launches')};
+          Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('Denied')}}})}""")
+        p.click('#builderRef')
+        p.get_by_text('Compatibility checks',exact=True).click()
+        with p.expect_download() as save:
+            p.get_by_text('Download test pack',exact=True).click()
+        pack=json.loads(save.value.path().read_text())
+        self.assertEqual(pack['fixtureRevision'],'cypherlicious-synthetic-1')
+        self.assertEqual(len(set(t['id'] for t in pack['tests'])),10)
+        self.assertEqual(sum(bool(t.get('graph')) for t in pack['tests']),4)
+        for t in pack['tests']:
+            self.assertNotRegex(t['query'],r'(?i)\b(CREATE|DELETE|SET|CALL|REMOVE|DROP|MERGE|FOREACH|LOAD)\b|;')
+            self.assertIn('RETURN',t['query'])
+            self.assertTrue(all(len(row)==len(t['columns']) for row in t['rows']))
+        p.select_option('#checkCase','path')
+        p.get_by_text('Copy test query',exact=True).click()
+        self.assertEqual(p.input_value('.manualCopy'),pack['tests'][-1]['query'])
+        self.assertEqual(p.evaluate('encodeDraft(currentDraft)'),draft)
+        for w in [320,375,768,1280]:
+            p.set_viewport_size(dict(width=w,height=650))
+            self.assertTrue(p.evaluate("document.getElementById('modal').scrollWidth<=document.getElementById('modal').clientWidth+1"))
+
+    def test_compatibility_schema(self):
+        p=self.p
+        p.click('#builderRef')
+        p.get_by_text('Compatibility checks',exact=True).click()
+        p.get_by_text('Compare OpenGraph names offline',exact=True).click()
+        p.fill('#checkSchema','{"nodeKinds":["User","ExampleKind","User"],"relationshipKinds":["MemberOf","<img>"]}')
+        p.get_by_text('Compare names',exact=True).click()
+        self.assertIn('1 known locally, 1 unknown',p.inner_text('#content'))
+        self.assertIn('Deployment coverage unknown',p.inner_text('#content'))
+        self.assertEqual(p.locator('#content img').count(),0)
+        p.fill('#checkSchema','{"meta":{},"data":[]}')
+        p.get_by_text('Compare names',exact=True).click()
+        self.assertIn('Collector JSON',p.inner_text('#content'))
+
+
+    def test_synthetic_expectations(self):
+        from datetime import datetime, timezone
+        pack=self.p.evaluate('({tests:compatibilityCases,graph:fixtureGraph})')
+        tests={x['id']:x for x in pack['tests']}
+        users=sorted([x for x in pack['graph']['nodes'] if x['label']=='User'],key=lambda x:x['name'])
+        cutoff=int(datetime(2024,1,1,tzinfo=timezone.utc).timestamp())
+        edge,=pack['graph']['edges']
+        self.assertIn(edge['from'],[x['name'] for x in users])
+        self.assertIn(edge['to'],[x['name'] for x in pack['graph']['nodes'] if x['label']=='Group'])
+        rows={
+          'case':[['MiXeD'.lower()]],
+          'order':[[x] for x in sorted([3,1,3,2],reverse=True)],
+          'distinct':[[len(set(['Ada','Sam','Ada','Kim']))]],
+          'null':[[None]],
+          'empty':[[x] for x in [1,2] if x>2],
+          'date':[[cutoff]],
+          'control':[[u['name'],u['whencreated']] for u in users],
+          'absence':[[u['name']] for u in users if 'description' not in u],
+          'cutoff':[[u['name']] for u in users if u['whencreated']>=cutoff],
+          'path':[[edge['from'],edge['type'],edge['to'],1]]
+        }
+        self.assertEqual({k:v['rows'] for k,v in tests.items()},rows)
+        for t in tests.values():
+            self.assertTrue(all(len(r)==len(t['columns']) for r in t['rows']))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

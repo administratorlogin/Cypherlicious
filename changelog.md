@@ -1,6 +1,12 @@
 # Cypherlicious changelog
 
-## [3.5.2](index.html) · Compare and recover edits
+## [3.5.3](index.html) · Offline compatibility checks
+
+- Add separate CE and Enterprise worksheets under **Cypher reference → Compatibility checks**. Export observations with deployment details and the fixture revision.
+- Include a [ten-case read-only test pack](fixtures/synthetic-v1.json). Compare typed rows, ordering, column names and path projections. Distinguish an expected empty result from a missing fixture or unsupported query.
+- Compare supplied OpenGraph names with the local catalog. Unknown names stay visible. No deployment has been certified by these offline checks.
+
+## 3.5.2 · Compare and recover edits
 
 - Review differences between visual controls and editor text before switching. Keep one previous text version through recovery or draft export.
 - Expand the editor on small screens. Find exact text, replace the selection, change indentation, complete a word and check the cursor position and delimiters.

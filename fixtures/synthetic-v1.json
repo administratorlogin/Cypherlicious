@@ -1,0 +1,182 @@
+{
+  "fixtureRevision": "cypherlicious-synthetic-1",
+  "fixtureGraph": {
+    "nodes": [
+      {
+        "label": "User",
+        "name": "CYFX-A",
+        "whencreated": 1704067199,
+        "description": "MiXeD"
+      },
+      {
+        "label": "User",
+        "name": "CYFX-B",
+        "whencreated": 1704067200
+      },
+      {
+        "label": "Group",
+        "name": "CYFX-G"
+      }
+    ],
+    "edges": [
+      {
+        "from": "CYFX-A",
+        "type": "MemberOf",
+        "to": "CYFX-G"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "case",
+      "label": "Mixed case",
+      "query": "UNWIND ['MiXeD'] AS word RETURN toLower(word) AS folded",
+      "columns": [
+        "folded"
+      ],
+      "rows": [
+        [
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "id": "order",
+      "label": "Duplicates and ordering",
+      "query": "UNWIND [3, 1, 3, 2] AS item RETURN item ORDER BY item DESC",
+      "columns": [
+        "item"
+      ],
+      "rows": [
+        [
+          3
+        ],
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "id": "distinct",
+      "label": "Distinct names",
+      "query": "UNWIND ['Ada', 'Sam', 'Ada', 'Kim'] AS item RETURN count(DISTINCT item) AS total",
+      "columns": [
+        "total"
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "id": "null",
+      "label": "Explicit null",
+      "query": "UNWIND [null] AS item RETURN item AS missing",
+      "columns": [
+        "missing"
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "empty",
+      "label": "Valid empty result",
+      "query": "UNWIND [1, 2] AS item WITH item WHERE item > 2 RETURN item",
+      "columns": [
+        "item"
+      ],
+      "rows": []
+    },
+    {
+      "id": "date",
+      "label": "UTC date boundary",
+      "query": "RETURN datetime('2024-01-01T00:00:00Z').epochseconds AS epoch",
+      "columns": [
+        "epoch"
+      ],
+      "rows": [
+        [
+          1704067200
+        ]
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Fixture control",
+      "graph": true,
+      "query": "MATCH (u:User) WHERE u.name IN ['CYFX-A', 'CYFX-B'] RETURN u.name AS label, u.whencreated AS created ORDER BY label",
+      "columns": [
+        "label",
+        "created"
+      ],
+      "rows": [
+        [
+          "CYFX-A",
+          1704067199
+        ],
+        [
+          "CYFX-B",
+          1704067200
+        ]
+      ]
+    },
+    {
+      "id": "absence",
+      "label": "Absent property",
+      "graph": true,
+      "query": "MATCH (u:User) WHERE u.name = 'CYFX-B' AND u.description IS NULL RETURN u.name AS label",
+      "columns": [
+        "label"
+      ],
+      "rows": [
+        [
+          "CYFX-B"
+        ]
+      ]
+    },
+    {
+      "id": "cutoff",
+      "label": "Inclusive timestamp filter",
+      "graph": true,
+      "query": "MATCH (u:User) WHERE u.name IN ['CYFX-A', 'CYFX-B'] AND u.whencreated >= 1704067200 RETURN u.name AS label",
+      "columns": [
+        "label"
+      ],
+      "rows": [
+        [
+          "CYFX-B"
+        ]
+      ]
+    },
+    {
+      "id": "path",
+      "label": "One directed hop",
+      "graph": true,
+      "query": "MATCH p=(a:User)-[r:MemberOf]->(b:Group) WHERE a.name = 'CYFX-A' AND b.name = 'CYFX-G' RETURN a.name AS origin, type(r) AS relation, b.name AS destination, length(p) AS hops",
+      "columns": [
+        "origin",
+        "relation",
+        "destination",
+        "hops"
+      ],
+      "rows": [
+        [
+          "CYFX-A",
+          "MemberOf",
+          "CYFX-G",
+          1
+        ]
+      ]
+    }
+  ]
+}

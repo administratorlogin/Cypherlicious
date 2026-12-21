@@ -1,4 +1,4 @@
-# BloodHound compatibility · Cypherlicious 3.5.2
+# BloodHound compatibility · Cypherlicious 3.5.3
 
 ### Switching modes
 
@@ -36,6 +36,8 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 
 ## Deployment verification still required
 
+The [offline regression record](testing.md#353-checks) covers the comparison interface. There are no live execution records for either edition. Add a link to a sanitized, reproducible run before labeling any specific combination verified.
+
 | Target | Status | Evidence to collect |
 | --- | --- | --- |
 | BloodHound CE | Unverified live | Release, backend, fixture version, expected and actual output |
@@ -43,6 +45,38 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | PostgreSQL and Neo4j where applicable | Unverified live | Record backend explicitly. Do not infer parity from accepted syntax. |
 
 Start with read-only synthetic fixtures containing nulls, mixed case, dates, duplicate names and empty result sets. Compare columns, row counts, ordering and null behavior separately. Exclude all graph-changing examples from routine runs. See [testing](testing.md) and [the library audit](query-audit.md).
+
+## Recording a run
+
+Use **Cypher reference → Compatibility checks**. The app never submits the worksheet queries. Choose an authorized synthetic deployment, record its exact version, backend if known, query surface, permission level and test date, then copy individual statements. Keep CE and Enterprise results separate, even when both accept the same syntax. Export before clearing or reloading. The worksheet can be reopened in the same tab until reload.
+
+[Fixture revision cypherlicious-synthetic-1](fixtures/synthetic-v1.json) lists the exact queries, input graph and expected output. It is a test specification. Loading it into a collector or a graph database is not part of this workflow. The first six tests use no graph records. The remaining four assume exactly the synthetic objects defined in the specification and one directed edge. Run the control first. The missing description must be absent. The timestamp boundary is 2024-01-01 at 00:00 UTC, or 1704067200 seconds since the Unix epoch.
+
+| Test | Expected observation |
+| --- | --- |
+| Mixed case | One lower-case string |
+| Duplicates and ordering | Four numbers in descending order with two copies of 3 |
+| Distinct names | One numeric count of 3 |
+| Explicit null | One row with a JSON null |
+| Valid empty result | The expected column and zero rows |
+| UTC date boundary | One numeric epoch value |
+| Fixture control | Two named synthetic users in name order with consecutive numeric creation times |
+| Absent property | Only the second synthetic user |
+| Inclusive timestamp filter | Only the record exactly at the boundary |
+| One directed hop | Ordered source, edge type, destination and numeric hop count |
+
+For **Observed rows**, transcribe the response into an object with a `columns` array and a `rows` array of arrays. For example, an empty table with one column can be represented as `{"columns":["item"],"rows":[]}`. A null cell would be `[[null]]`. Preserve the returned order and JSON types. Never substitute the expected values for missing output. An empty graph view with no column metadata is insufficient to confirm a table result.
+
+### Interpreting observations
+
+- **Matches expected rows** and **Matches expected empty result** refer to the supplied observations only. An exact match on a dependent graph test remains **Fixture control pending** until its control matches.
+- **Column**, **row count**, **order**, **type** and **value** mismatches identify differences in the transcribed output. Check transcription, permissions and fixture contents before attributing a difference to a backend.
+- Select **Unsupported syntax** only when a diagnostic establishes that limitation. Choose **Schema unavailable** for missing schema support, **Incomplete collection** for missing input records, or **Access denied** for a permissions failure. Otherwise use **Other error** or leave the entry **Untested**.
+- A CE observation cannot establish an Enterprise result. A new deployment or backend needs its own worksheet. Preserve the exported JSON and a sanitized execution record for review. Do not publish tokens, hostnames or production data.
+
+### Optional offline name comparison
+
+Provide a JSON object such as `{"nodeKinds":["User","ExampleKind"],"relationshipKinds":["MemberOf"]}`. The app deduplicates names and compares case-sensitive spellings with its embedded lists. Names absent from those lists remain unknown. This does not inspect a live schema, property types, edge directions or ingestion coverage. A collector object schema alone cannot demonstrate that a graph kind is installed.
 
 ## Advanced editing in 3.3.8
 

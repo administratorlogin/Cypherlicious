@@ -1,6 +1,6 @@
-# Regression testing · 3.5.2
+# Regression testing · 3.5.3
 
-All 55 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 60 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,23 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.5.3 checks
+
+Five tests exercise the offline worksheets. Run them with the command below from the repository root.
+
+```sh
+python review_test.py index.html -k compatibility
+python review_test.py index.html Builder.test_synthetic_expectations
+```
+
+- **Comparison** distinguishes column names, count, order, value, JSON type, explicit null, zero rows and a pending fixture control. Error categories stay distinct.
+- **Worksheet isolation** records a simulated CE observation and a separate Enterprise status, reopens the worksheet and checks the exported CE record. Invalid JSON stays unscored.
+- **Test pack** checks ten unique cases, six literal and four graph-dependent. The tests scan for write clauses and check manual copying when clipboard access fails. At widths from 320 to 1280 CSS pixels the dialog fits horizontally. The query draft remains unchanged.
+- **OpenGraph name comparison** checks known and unknown kinds, duplicates, literal display of markup and rejection of collector JSON.
+- **Reference expectations** recomputes the expected rows from synthetic values in Python. This is independent of the UI comparator. It is not a Cypher interpreter.
+
+The [fixture](fixtures/synthetic-v1.json) matches the app’s offline test pack. Use the [recording guide](compatibility.md#recording-a-run) for live runs. No test above contacts a graph or establishes CE, Enterprise, PostgreSQL or Neo4j behavior. No deployment result is marked verified.
 
 ## 3.5.2 checks
 

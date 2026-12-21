@@ -27,6 +27,7 @@ Cypherlicious generates the query. BloodHound executes it against your graph and
 | Write a multi-step query | Open **Advanced query** to arrange clauses, nest filter groups and inspect the live preview. |
 | Find an existing example | Use **Browse** in the SpecterOps query library to explore entries, filter entries and inspect source details. |
 | Change a library query or paste an existing statement | Choose **Edit a copy** on a report or **Load query → Edit Cypher** for pasted text or a file. |
+| Compare expected results across editions | Open **Cypher reference → Compatibility checks** and choose CE or Enterprise. |
 | Check syntax offline | Open **Cypher reference** while working on a query. |
 
 ### Opening an existing query
@@ -104,6 +105,17 @@ Browser storage can be temporary or unavailable, especially in private browsing.
 ## Compatibility and testing
 
 The builder supports a subset of [BloodHound's Cypher syntax](https://bloodhound.specterops.io/analyze-data/explore/cypher-supported). The [compatibility notes](compatibility.md) describe coverage and limitations. Live verification against CE and Enterprise is still pending.
+
+### Record a compatibility check
+
+1. Open **Cypher reference → Compatibility checks**. Choose an edition and fill in the version, backend, query surface, permission level and date. Choose **Unknown** if the backend is unavailable.
+2. Select a test. The first six use only literals. The last four require the exact [synthetic fixture](fixtures/synthetic-v1.json) in an authorized test environment. The pack describes expected data and results. It does not install a graph.
+3. **Copy test query** copies one read-only statement. Review and run it separately in the test instance. Select **Observed rows** and enter the actual column names and rows as JSON, or choose the appropriate failure category.
+4. **Export observations** before reloading or switching deployments. The page keeps separate worksheets for the two editions in memory. The JSON file contains your entries in plain text. Use synthetic values only.
+
+See the [comparison guide](compatibility.md#recording-a-run) for result formats and the distinction between a missing fixture and a valid empty result.
+
+### Run the regression suite
 
 To run the offline regression suite, use a full repository checkout with Python, Playwright and Chromium installed. Keep the historical HTML files alongside the current build.
 
