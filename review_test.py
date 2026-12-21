@@ -887,6 +887,60 @@ class Builder(unittest.TestCase):
         }"""))
 
 
+    def test_advanced_expression_restore(self):
+        forms = [
+            "MATCH (n:User) WHERE NOT (n.name = '' OR NOT n.enabled) RETURN n",
+            "MATCH (n:User) WHERE toLower(n.name) CONTAINS 'a' RETURN n",
+            "MATCH (n:User) WHERE toUpper(n.name) = 'B' RETURN n",
+            "MATCH (n:User) WHERE size(n.name) > 3 RETURN n",
+            "MATCH (n:User) WHERE coalesce(n.enabled, false) = true RETURN n",
+            "MATCH (n:User) WHERE n.whencreated < datetime().epochseconds - (30 * 86400) RETURN n",
+            "WITH 7 AS days, 'n' AS title, false AS flag, '' AS blank RETURN days, title, flag, blank",
+            "MATCH (n:CustomType:Tag_Review) WHERE NOT n:Tag_Review RETURN n",
+        ]
+        for source in forms:
+            self.p.evaluate("""source=>{
+                const plan=visualPlan(source);
+                if(!plan.state?.adv)throw Error(plan.reason || source);
+                restore(plan.state);
+                if(!sameVisualTokens(visualTokens(source),query))throw Error(query);
+                const body=query;
+                parseCopy(copyPayload());
+                if(query!==body)throw Error('Clipboard changed '+body);
+                const saved=JSON.parse(JSON.stringify(snapshot()));
+                restore(saved);
+                if(query!==body)throw Error('Restore changed '+body);
+            }""",source)
+
+    def test_advanced_expression_controls(self):
+        p=self.p
+        p.click('#openAdv')
+        p.get_by_role('button',name='＋ Add condition',exact=True).click()
+        p.fill('input[placeholder="property (optional)"]','name')
+        p.select_option('select[aria-label="Condition function"]','toLower')
+        p.select_option('select[aria-label="vt"]','empty')
+        p.get_by_label('NOT',exact=True).check()
+        self.assertIn("NOT toLower(n.name) = ''",p.evaluate('query'))
+        p.get_by_role('button',name='WITH',exact=True).click()
+        p.get_by_role('button',name='Add constant',exact=True).click()
+        p.fill('input[placeholder="Literal value"]','30')
+        p.locator('input[placeholder="name (AS)"]').nth(1).fill('days')
+        self.assertIn('WITH n, 30 AS days',p.evaluate('query'))
+        for width in [320,375,390,768]:
+            p.set_viewport_size(dict(width=width,height=700))
+            self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+
+    def test_advanced_expression_rejection(self):
+        self.p.evaluate("""()=>{
+          const a=advDefault();
+          for(const extra of [{not:'false'},{wrap:'custom'},{vt:'days',op:'<',val:'0'},
+                              {wrap:'coalesce',fallbackType:'variable',fallback:'n'}]){
+            a.parts[0].where=[{...advCond('n'),prop:'name',val:'a',...extra}];
+            try{compileAdv(a)}catch{continue}
+            throw Error('Accepted '+JSON.stringify(extra));
+          }
+        }""")
+
     def test_import_coverage(self):
         counts=self.p.evaluate("""()=>{
           const counts={basic:0,advanced:0,text:0,reports:0,duplicates:0};
@@ -916,7 +970,7 @@ class Builder(unittest.TestCase):
           }
           return counts;
         }""")
-        self.assertEqual(counts,dict(basic=2,advanced=116,text=204,reports=322,duplicates=4))
+        self.assertEqual(counts,dict(basic=2,advanced=145,text=175,reports=322,duplicates=4))
 
     def test_visual_report_flow(self):
         p=self.p

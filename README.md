@@ -71,6 +71,14 @@ Select an advisory beneath the editor to jump to its source. Use **Find, replace
 
 ### Working with advanced queries
 
+Open **Advanced** and add a condition. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.
+
+For a timestamp in epoch seconds, choose the **<** operator, then **Older than (days)**. Enter a positive whole number. BloodHound evaluates the cutoff at query time using 86,400 seconds per day.
+
+In **WITH**, use **Add constant** to name a number, string or Boolean. **Keep all variables** adds the available names to the projection. For a custom node kind, choose **any type** and enter its name in **Extra label or tag**. Relationship suggestions show the catalog’s traversal classification.
+
+Use 3.7.0 or later to reopen copies that use these controls. Earlier builds can lose conditions or interpret new fields incorrectly.
+
 Use the outline to reorder or collapse steps. Autocomplete and clause explanations help you build each step. The preview highlights syntax and estimates which columns the query will return.
 
 **Review rename or move** lists references and shows the proposed change. Pick a variable and enter a new name, or choose the old and new step positions. Apply the change once and use **Undo** to reverse it. Direct field edits and drag moves remain manual.

@@ -1,6 +1,6 @@
-# Regression testing · 3.6.2
+# Regression testing · 3.7.0
 
-All 65 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 68 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,12 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.7.0 checks
+
+The [import comparison](visual-import-3.7.0.csv) records the first blocker for each text fallback. The original 118 visual entries still convert. Another 29 now open in Advanced. Of the 322 records, 2 open in Basic, 145 in Advanced, 0 in partial mode and 175 in text. The original catalog matches the 3.6.2 bytes.
+
+New tests cover nested negation, function comparisons, blank strings, the epoch-seconds date helper, literal aliases and custom labels through visual import, editable clipboard and serialized state restoration. Invalid negation flags, functions, fallback types and day counts are rejected. Control tests exercise widths of 320, 375, 390 and 768 CSS pixels. Physical device and live server checks remain pending.
 
 ## 3.6.2 checks
 

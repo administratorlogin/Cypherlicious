@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.6.2](index.html)** · [65 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.7.0](index.html)** · [68 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Start 3.7.0 Advanced Builder improvements and continue accessibility checks. Continue deployment and accessibility checks in parallel.
+**Next priority** · Start 3.8.0 parser and printer work and continue accessibility checks. Continue deployment and accessibility checks in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -44,18 +44,11 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.7.0 · Builder expressions that real queries need
 
-Pair each control with validation, compilation, import and recovery tests. Review any saved-format changes before shipping.
+- [x] Support NOT on conditions and groups, named WITH constants and explicit empty strings.
+- [x] Compare toLower, toUpper, size and coalesce results. Provide an older-than helper for epoch seconds evaluated at query time.
+- [x] Carry variables forward, add custom labels and show catalog traversal metadata in relationship suggestions.
 
-- [ ] `NOT` on conditions and groups. Precedence — negated groups are always parenthesised. Older saves load with `not` defaulting to false.
-- [ ] `WITH <literal> AS name` constants.
-- [ ] Allow selected functions on the left of a condition — `toLower`, `toUpper`, `size`, `coalesce(x, literal)`.
-- [ ] Accept an empty string literal.
-- [ ] Add an “Older than N days” helper with explicit units and a documented evaluation time.
-- [ ] Extra `Tag_*` labels and free label entry for custom kinds, with an advisory for names unknown to the local catalogue.
-- [ ] Optional `WITH` carry-forward helper to reduce stale references when steps move.
-- [ ] Show whether an edge is traversable in the relationship picker. Confirm SpecterOps behavior for non-traversable edges before adding any warning.
-
-**Ready when** old saves, drafts and collection imports reopen, existing visual conversions still work and every new control survives copy and restore. Report gains against the 118-entry baseline and document older-reader limits.
+[147 visual conversions](testing.md#370-checks) · 29 more than the baseline. Use 3.7.0 or later for the extended Advanced fields.
 
 ### 3.8.0 · Parser and printer
 

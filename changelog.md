@@ -1,5 +1,12 @@
 # Cypherlicious changelog
 
+## [3.7.0](index.html) · Advanced conditions and imports
+
+- Negate a condition or group, compare a function result, use an explicit empty string and set an age in days for epoch-second timestamps.
+- Define named WITH constants, carry variables forward and add custom labels. The relationship picker shows traversal metadata from the local catalog.
+- Open 29 more library entries visually. See the [per-entry comparison](visual-import-3.7.0.csv).
+- Use version 3.7.0 or later for copies using the new controls. The Advanced state format retains version 3 with optional fields. Earlier readers may ignore new fields or reject them.
+
 ## [3.6.2](index.html) · Editor advisories and snippets
 
 - Select an advisory to jump to the relevant text. Local checks cover missing result clauses, names absent from the bundled catalog, simple variable scope, pagination and potentially expensive patterns.
