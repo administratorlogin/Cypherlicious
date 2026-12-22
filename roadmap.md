@@ -2,7 +2,7 @@
 
 **Current release [3.8.0](index.html)** · [71 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Make common values editable in imported queries, including text-only imports. Continue parser, deployment and accessibility work in parallel.
+**Next priority** · Make common values editable in imported queries, including text-only imports. Add targeted output fixtures first and fix the confirmed Azure creation-date import gap alongside that work. See the [handoff review](handoff-review.md) for the decisions and their rationale.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -63,6 +63,8 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.8.1 · Adjust values in imported queries
 
+- [ ] Add targeted golden fixtures for the affected builder states. Check exact generated Cypher and restore older saves and clipboard content before changing import or output behavior.
+
 - [ ] Offer an optional **Adjust values** panel in the text editor. Start with simple string and numeric literals with known source ranges. Show the surrounding property or clause when it can be identified, and use the exact source position when the label is uncertain.
 - [ ] Replace only the selected literal in the current draft. Preserve comments, whitespace, quoting conventions and all unedited text. Exclude ambiguous escapes, fixed arithmetic constants and numeric fragments whose full expression cannot be identified. Recheck the source before applying a change and make it one undoable edit.
 - [ ] Add a result limit control for a supported single read-only statement with an unambiguous final projection and limit. Keep compound statements and expression-based limits in the text editor until their scope can be determined. Preserve trailing comments and the statement terminator.
@@ -70,7 +72,7 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.8.x · Parser, printer and visual import fixes
 
-- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with literal-list `UNWIND` and supported path wrappers. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
+- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with the builder’s Azure creation-date output, literal-list `UNWIND` and supported path wrappers. Reproduce the Azure round trip using generated output for each affected type. Track live date semantics separately. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
 - [ ] Preserve the source range of each supported clause and track comments. Prefer editing the affected range in place when that preserves comment placement. Keep the full source available and leave ambiguous cases in text.
 - [ ] Gate new imports on the same token comparison and the existing scope rules. Check copy, saves, recovery and rename behavior alongside the parser changes.
 
@@ -88,6 +90,12 @@ Run the new parser alongside the importer until it preserves all supported cases
 - [ ] Extend source locations to compiler and round-trip failures where a position can be established. Offer formatting only as a previewed, undoable edit after round-trip checks pass.
 
 **Ready when** 322 of 322 either round-trip or fail with an explicit reason, no library body is altered, and parsing never blocks editing, copying or saving.
+
+### Save and library usability follow-ups
+
+- [ ] Offer **Replace** or **Keep both** when a save name already exists. Confirm the exact item being replaced and preserve the ability to keep both copies.
+- [ ] When another tab pauses autosave, offer to load the latest stored draft or keep the current local draft. Preserve a recovery copy before switching and check for newer writes before saving again.
+- [ ] Evaluate **Visual**, **Values only** and **Text** badges after the eligibility checks are shipped. Derive badges and filters from the same import and editing checks used to open the query.
 
 ### 3.9.0 · Raw cards and partial visual import
 
