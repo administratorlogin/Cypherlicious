@@ -1,6 +1,6 @@
-# Regression testing · 3.8.1
+# Regression testing · 3.8.2
 
-All 74 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
+All 76 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
 ```sh
 python review_test.py index.html
@@ -32,6 +32,12 @@ python review_test.py index.html
 
 The suite loads HTML in memory. It does not verify native clipboard permissions, actual file storage, real phone browsers, BloodHound execution, query speed or the correctness of returned data. See [known issues](known-issues.md).
 
+
+## 3.8.2 checks
+
+The [import comparison](visual-import-3.8.2.csv) records 2 Basic and 167 Advanced conversions. The other 153 entries remain editable as text. All previous visual conversions are retained.
+
+The parser regression covers single-relationship path wrappers in both directions, omitted range bounds, preservation of an explicit zero bound, homogeneous UNWIND lists, save and clipboard restore, and a source position at the second relationship of a multi-hop pattern. Mixed lists, values that cannot fit the existing list control, and unsupported undirected shortest paths stay in text. Live server behavior remains unverified.
 
 ## 3.8.1 checks
 

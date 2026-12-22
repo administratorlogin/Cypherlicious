@@ -1082,6 +1082,50 @@ class Builder(unittest.TestCase):
         }""")
         self.assertEqual(count,4)
 
+    def test_import_generated_path_wrappers_and_unwind(self):
+        self.p.evaluate("""()=>{
+          const samples=[
+            ['MATCH p = shortestPath((a:Station)-[:CONNECTS*1..3]->(b:Station)) RETURN p','shortest'],
+            ['MATCH p = allShortestPaths((a:Station)<-[:CONNECTS*..]-(b:Station)) RETURN p','all'],
+            ['MATCH (a:Station)-[:CONNECTS*0..]->(b:Station) RETURN b','plain'],
+            ["UNWIND ['alpha', 'beta'] AS x RETURN x",'literal'],
+            ['UNWIND [-1, 2.5] AS x RETURN x','literal'],
+            ['UNWIND [true, false] AS x RETURN x','literal'],
+          ];
+          for(const [text,kind] of samples){
+            const plan=visualPlan(text);
+            if(!plan.state?.adv)throw Error(plan.reason || 'Missing Advanced state');
+            const part=plan.state.adv.parts[0];
+            if((part.mode || part.src)!==kind)throw Error('Incorrect controls for '+text);
+            const body=compileState(plan.state).body;
+            if(!sameVisualTokens(visualTokens(text.replace('*..]','*]')),body))
+              throw Error('Changed query '+body);
+            restore(plan.state);
+            parseCopy(copyPayload());
+            if(query!==body)throw Error('Clipboard changed the query');
+            const saved=validatedEntry({name:'Example',state:snapshot()});
+            if(compileState(saved.state).body!==body)throw Error('Save changed the query');
+          }
+        }""")
+
+    def test_import_multihop_and_unrepresentable_lists(self):
+        self.p.evaluate("""()=>{
+          const original='MATCH p = (a:Station)-[:CONNECTS]->(b)-[:CONNECTS]->(c) RETURN p';
+          const plan=visualPlan(original);
+          if(plan.state || !plan.reason.includes('second relationship') ||
+              plan.span.start!==original.indexOf('-[:CONNECTS]',original.indexOf('(b)')))
+            throw Error('Wrong multi-hop fallback');
+          for(const text of [
+            "UNWIND ['alpha,beta'] AS x RETURN x",
+            "UNWIND [' alpha '] AS x RETURN x",
+            "UNWIND ['alpha', 2] AS x RETURN x",
+            "UNWIND [] AS x RETURN x",
+            'MATCH p = shortestPath((a)-[:CONNECTS]-(b)) RETURN p',
+          ]){
+            if(visualPlan(text).state)throw Error('Accepted '+text);
+          }
+        }""")
+
     def test_import_coverage(self):
         counts=self.p.evaluate("""()=>{
           const counts={basic:0,advanced:0,text:0,reports:0,duplicates:0};
@@ -1111,7 +1155,7 @@ class Builder(unittest.TestCase):
           }
           return counts;
         }""")
-        self.assertEqual(counts,dict(basic=2,advanced=145,text=175,reports=322,duplicates=4))
+        self.assertEqual(counts,dict(basic=2,advanced=167,text=153,reports=322,duplicates=4))
 
     def test_visual_report_flow(self):
         p=self.p

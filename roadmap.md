@@ -1,6 +1,6 @@
 # Cypherlicious roadmap
 
-**Current release [3.8.1](index.html)** · [74 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.8.2](index.html)** · [76 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
 **Next priority** · Close the remaining visual import gaps and expand safe editing coverage. See the [handoff review](handoff-review.md) for the decisions and their rationale.
 
@@ -68,13 +68,19 @@ The milestones below are proposed targets. Check items off only after recording 
 - [x] Verify exact generated output and legacy clipboard restore for the Basic builder’s Azure creation-date filters.
 - [x] Measure current coverage. 101 of 322 bundled queries offer supported value fields, including 63 of 175 text-only entries. The app still has 147 fully visual conversions.
 
+### 3.8.2 · Reopen more builder queries
+
+- [x] Reopen supported one-hop path wrappers and homogeneous literal UNWIND lists. For relationship ranges, normalize the spelling only when both bounds were omitted.
+- [x] Locate the second relationship on unsupported multi-hop imports and keep the full query editable as text.
+- [x] Retain all prior visual imports and add 22 Advanced imports. Current coverage is [169 of 322](visual-import-3.8.2.csv).
+
 ### 3.8.x · Parser, printer and visual import fixes
 
-- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with literal-list `UNWIND` and supported path wrappers. Track live Azure date semantics separately from the fixed local round trip. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
+- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Expand support for additional plain Cypher forms as the parser develops. Track live Azure date semantics separately from the fixed local round trip. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
 - [ ] Preserve the source range of each supported clause and track comments. Prefer editing the affected range in place when that preserves comment placement. Keep the full source available and leave ambiguous cases in text.
 - [ ] Gate new imports on the same token comparison and the existing scope rules. Check copy, saves, recovery and rename behavior alongside the parser changes.
 
-The handoff measured 182 possible conversions in a scratch run with comments removed and 211 after prototype parser changes. These are exploratory figures. The shipped baseline remains 147 of 322.
+The handoff measured 182 possible conversions in a scratch run with comments removed and 211 after prototype parser changes. These are exploratory figures. The earlier baseline was 147 of 322. Release 3.8.2 supports 169 visual imports.
 
 #### Parser acceptance criteria
 

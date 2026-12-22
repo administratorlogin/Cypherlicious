@@ -1,4 +1,4 @@
-# BloodHound compatibility · Cypherlicious 3.7.0
+# BloodHound compatibility · Cypherlicious 3.8.2
 
 ### Switching modes
 
@@ -21,7 +21,7 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |
 | MATCH and OPTIONAL MATCH | Available | One node or one relationship per card. Named variables can continue through multiple cards. |
-| WITH, UNWIND and RETURN | Available | WITH accepts named literal constants and explicit carry-forward of variables. WITH resets scope. The name hints reflect entered identifiers and aliases, even during incomplete edits. A hint does not prove a query is valid. |
+| WITH, UNWIND and RETURN | Available | WITH accepts named literal constants and explicit carry-forward of variables. Visual import supports homogeneous literal UNWIND lists when each value fits the comma-separated control. WITH resets scope. The name hints reflect entered identifiers and aliases, even during incomplete edits. A hint does not prove a query is valid. |
 | Identifiers | Partial | Simple identifiers only. Quoted names with punctuation and spaces lack a control. Reserved words need separate checks. |
 | Comparison, null, label, list and string tests | Partial | Comparisons, IS NULL, IS NOT NULL, IN, label checks, prefixes, suffixes, substrings and regex are offered. Check runtime types separately. |
 | Boolean logic | Partial | AND and OR groups nest up to three levels in MATCH and WITH. NOT applies to conditions and groups. XOR requires the text editor. |
@@ -30,7 +30,7 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | Scalar functions | Partial | Single function selections include case conversion, size and length. Conditions support toLower, toUpper, size and coalesce with a literal fallback. |
 | Dates and arithmetic | Partial across the app | Some basic filters and six report windows handle dates. Advanced offers a query-time older-than comparison for epoch seconds. |
 | Pattern predicates and list quantifiers | Missing controls | The reference describes context restrictions, including PostgreSQL scalar quantifier projections. |
-| Paths | Partial | The compiler rejects undirected shortest paths and minimums above one. The documented PostgreSQL equal-endpoint zero-hop caveat still applies. |
+| Paths | Partial | Visual import supports the shortest-path wrappers already available in the builder. Multi-hop patterns require text editing. The compiler rejects undirected shortest paths and minimums above one. The documented PostgreSQL equal-endpoint zero-hop caveat still applies. |
 | Graph changes | Library examples only | Seven syntax examples have warnings. No general mutation authoring control. |
 | OpenGraph | Data dependent | The extra label field accepts simple custom identifiers. Local metadata cannot establish which extensions or collectors are installed. |
 

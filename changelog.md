@@ -1,5 +1,11 @@
 # Cypherlicious changelog
 
+## [3.8.2](index.html) · Reopen more queries visually
+
+- Reopen supported single-relationship shortest-path wrappers and literal lists in UNWIND. Normalize a fully open relationship range to the builder’s unbounded spelling.
+- Point a multi-hop import warning at the second relationship and keep the query available for text editing.
+- Open 22 more bundled queries visually. [Import comparison](visual-import-3.8.2.csv)
+
 ## [3.8.1](index.html) · Adjust imported query values
 
 - Use **Adjust values** in the text editor to edit supported string and numeric property comparisons. Each edit preserves the rest of the source and can be undone.
