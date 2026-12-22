@@ -1,4 +1,4 @@
-# BloodHound compatibility · Cypherlicious 3.8.2
+# BloodHound compatibility · Cypherlicious 3.8.3
 
 ### Switching modes
 

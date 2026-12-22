@@ -1,5 +1,11 @@
 # Cypherlicious changelog
 
+## [3.8.3](index.html) · Editor search and bracket pairing
+
+- Use **Find previous** or **Find next** to cycle through matches. The editor shows your position in the results. Press Enter or Shift+Enter from the Find field to move forward or backward.
+- When bracket pairing is on, typing the closing bracket at the cursor moves past it. For example, typing `count(n)` produces one closing parenthesis.
+- Reduce the standalone HTML download from 1.44 MB to 0.81 MB with a smaller embedded logo.
+
 ## [3.8.2](index.html) · Reopen more queries visually
 
 - Reopen supported single-relationship shortest-path wrappers and literal lists in UNWIND. Normalize a fully open relationship range to the builder’s unbounded spelling.

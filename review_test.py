@@ -1363,6 +1363,75 @@ class Builder(unittest.TestCase):
           }
         }""")
 
+    def test_search_directions_and_wrap(self):
+        p = self.p
+        p.set_viewport_size(dict(width=320, height=800))
+        p.click('#openText')
+        p.click('#textTools summary')
+        raw = p.locator('#rawCypher')
+        source = "RETURN 'One', 'one', 'ONE'"
+        raw.fill(source)
+        p.fill('#findText', 'one')
+        p.check('#ignoreCase')
+        raw.evaluate('field => field.setSelectionRange(0, 0)')
+        p.locator('#findText').press('Shift+Enter')
+        self.assertEqual(raw.evaluate('field => field.selectionStart'), source.index('ONE'))
+        self.assertEqual(p.text_content('#toolMessage'), 'Match 3 of 3.')
+        p.click('#nextText')
+        self.assertEqual(raw.evaluate('field => field.selectionStart'), source.index('One'))
+        self.assertEqual(p.text_content('#toolMessage'), 'Match 1 of 3.')
+        p.locator('#findText').press('Enter')
+        self.assertEqual(raw.evaluate('field => field.selectionStart'), source.index('one'))
+        p.click('#prevText')
+        p.fill('#replacement', 'first')
+        p.click('#replaceText')
+        self.assertEqual(raw.input_value(), "RETURN 'first', 'one', 'ONE'")
+        p.fill('#findText', 'missing')
+        p.click('#prevText')
+        self.assertEqual(p.text_content('#toolMessage'), '0 matches')
+        self.assertEqual(p.evaluate('document.documentElement.scrollWidth'), 320)
+
+    def test_type_existing_closer(self):
+        p = self.p
+        p.click('#openText')
+        p.click('#textTools summary')
+        raw = p.locator('#rawCypher')
+
+        def type_at(text, position, typed):
+            raw.fill(text)
+            raw.evaluate('(field, position) => field.setSelectionRange(position, position)', position)
+            p.keyboard.type(typed)
+            return raw.input_value()
+
+        self.assertEqual(type_at('RETURN (1)', 9, ')'), 'RETURN (1))')
+        p.check('#pairCypher')
+        self.assertEqual(type_at('RETURN (1)', 9, ');'), 'RETURN (1);')
+        self.assertEqual(type_at('RETURN [1]', 9, ']'), 'RETURN [1]')
+        self.assertEqual(type_at('RETURN {x: 1}', 12, '}'), 'RETURN {x: 1}')
+        self.assertEqual(type_at("RETURN 'x)'", 9, ')'), "RETURN 'x))'")
+
+    def test_legacy_advanced_save_and_copy_reopen(self):
+        self.p.evaluate(r"""() => {
+          const state = advDefault();
+          state.parts[0].where = [{...advCond('n'),prop:'name',val:'before\tafter'}];
+          const collision = advDefault();
+          collision.parts[0].rel = {v:'n',types:'RELATED',dir:'out',len:'one',min:'',max:''};
+          collision.parts[0].b = advNode('m','Item');
+          for (const [adv, expected] of [
+            [state, "MATCH (n:User)\nWHERE n.name = 'before\tafter'\nRETURN n"],
+            [collision, "MATCH (n:User)-[n:RELATED]->(m:Item)\nRETURN n"],
+          ]) {
+            const saved = {name:'3.8.2 fixture',state:{version:3,at:1,adv}};
+            storeKit.setItem(key,JSON.stringify([saved]));
+            check(readSaved().length===1 && !damage,'Legacy save should remain visible');
+            restore(saved.state);
+            check(query===expected,'Legacy save must reopen with the same Cypher');
+            const plan = inspectImport(copyPayload());
+            check(plan.kind==='restore' && compileState(plan.state).body===expected,
+              'Legacy editable copy must reopen with the same Cypher');
+          }
+        }""")
+
     def test_find_replace_all_and_navigation(self):
         p=self.p
         p.click('#openText')

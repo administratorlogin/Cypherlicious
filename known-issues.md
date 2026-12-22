@@ -1,4 +1,4 @@
-# Known limitations · 3.8.2
+# Known limitations · 3.8.3
 
 - Compatibility worksheets last until reload. They are separate from draft recovery, named queries and collection backups. Export observations before closing the page. Select **New worksheet** before recording another deployment in the same edition.
 - A comparison checks manually entered JSON. It cannot confirm what ran on the server. Column names, case, order and JSON types must match. A path is checked through its projected endpoints, relationship type and hop count.

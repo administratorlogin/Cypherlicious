@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.8.2](index.html)** · [76 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.8.3](index.html)** · [3 focused offline checks passed](testing.md#383-checks) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Ship the two reviewed fixes in 3.8.3, then continue the visual import work for 3.9.0. See the [handoff review](handoff-review.md) for earlier editing decisions.
+**Next priority** · Verify older saves and editable copies against their original Cypher, then continue the visual import work for 3.9.0. See the [handoff review](handoff-review.md) for earlier editing decisions.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -76,8 +76,9 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.8.3 · Editor pairing and smaller download
 
-- [ ] Adopt the closing bracket fix. When pairing is enabled, typing a closing bracket at its match moves the cursor past it. Typing inside a string and typing with pairing disabled still insert the character.
-- [ ] Adopt the smaller embedded logo. The local candidate reduced the standalone download from 1.44 MB to 0.81 MB. Check both themes and record the release results in [testing.md](testing.md).
+- [x] Skip past an adjacent closing bracket when pairing is enabled. Typing inside a string and typing with pairing disabled still insert the character.
+- [x] Add Find previous and show the current match number. Search wraps in both directions and supports Enter and Shift+Enter from the search field.
+- [x] Use the smaller embedded logo. The standalone download is 0.81 MB, down from 1.44 MB. Both themes passed the offline render check. [Verification](testing.md#383-checks)
 
 **Deferred from the review**
 
@@ -177,7 +178,7 @@ Start collecting evidence in parallel when authorized test environments are avai
 
 ## Maintenance and load size
 
-- [ ] Complete the logo and standalone checks in [3.8.3](#383--editor-pairing-and-smaller-download).
+- [x] Re-encode the embedded logo and verify rendering in both themes. See [3.8.3](#383--editor-pairing-and-smaller-download) for the file size and the open release check above for local file navigation.
 - [ ] Add golden compiler cases and compatibility fixtures before considering a source split. Any build change must still produce a single standalone HTML file and preserve old saves, drafts and export formats.
 - [ ] Evaluate a Content Security Policy with download, clipboard, offline startup and the external Run link covered by regression checks.
 

@@ -65,7 +65,7 @@ The editor copies plain text. Use a saved-query export to keep the original text
 
 ### Editing on a phone
 
-Choose **Full screen** to use more of the display for text. Open **Find, replace and edit** for search with optional case-insensitive matching, match counts, selection replacement, Replace all, Go to line and indentation. Press Ctrl+/ or Command+/ to toggle comments. Tap **Complete word** below the text area for local suggestions. Typing also offers suggestions, and Ctrl+Space opens them on a keyboard. Use the arrow keys and Enter to choose one. The editor displays your line and column. The delimiter hints flag some unclosed quotes, comments or brackets. They cannot check the full syntax.
+Choose **Full screen** to use more of the display for text. Open **Find, replace and edit** for **Find previous** and **Find next**, optional case-insensitive matching, selection replacement, Replace all, Go to line and indentation. Search wraps in either direction and shows the current match number. Press Enter or Shift+Enter in the Find field to search forward or backward. Press Ctrl+/ or Command+/ to toggle comments. Tap **Complete word** below the text area for local suggestions. Typing also offers suggestions, and Ctrl+Space opens them on a keyboard. Use the arrow keys and Enter to choose one. The editor displays your line and column. The delimiter hints flag some unclosed quotes, comments or brackets. They cannot check the full syntax.
 
 Select an advisory beneath the editor to jump to its source. Use **Find, replace and edit** to enable bracket and quote pairing or insert an editable query snippet at the cursor. Advisory checks use the local catalog and recognize simple scope patterns.
 

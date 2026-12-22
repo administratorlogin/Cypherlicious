@@ -1,4 +1,20 @@
-# Regression testing · 3.8.2
+# Regression testing · 3.8.3
+
+## 3.8.3 checks
+
+Three focused offline Chromium tests passed. Run them with Python, Playwright and local Chromium.
+
+```sh
+python review_test.py index.html Builder.test_search_directions_and_wrap Builder.test_type_existing_closer Builder.test_legacy_advanced_save_and_copy_reopen
+```
+
+- Search checks cover forward and backward controls, keyboard shortcuts, wrapping, match numbers, replacement and the controls at 320 CSS pixels.
+- Pairing checks cover all three closing brackets, typing inside a string, cursor position and normal typing with pairing off.
+- Two 3.8.2 Advanced fixtures reopen from saved entries and editable copies with the original Cypher. They reproduce the tab value and variable name collision from the review.
+- Both scripts passed syntax checks. The embedded logo rendered offline in both themes at 320, 375, 390 and 768 CSS pixels. All 322 report records match 3.8.2 byte for byte.
+- The full suite result below is from 3.8.2. Managed Chromium blocked local file navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`, so the 3.8.3 browser checks loaded the source in memory. Live BloodHound and physical devices were outside this check.
+
+## 3.8.2 regression suite
 
 All 76 tests passed in offline Chromium. Run the [test suite](review_test.py) with Python, Playwright and a local Chromium installation. Keep the 3.3.6, 3.3.7, 3.3.8 and 3.3.9 HTML files beside the test script for the cross-version test.
 
