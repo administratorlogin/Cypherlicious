@@ -2,7 +2,7 @@
 
 **Current release [3.8.0](index.html)** · [71 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Continue the parser and printer work, deployment checks and accessibility checks.
+**Next priority** · Make common values editable in imported queries, including text-only imports. Continue parser, deployment and accessibility work in parallel.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -61,7 +61,22 @@ The milestones below are proposed targets. Check items off only after recording 
 - [x] Locate import errors when the scanner or parser can identify the source position. Keep the original text for editing.
 - [x] Verify viewing and editing all 322 bundled queries and recheck all 147 visual conversions.
 
-### 3.8.x · Parser and printer
+### 3.8.1 · Adjust values in imported queries
+
+- [ ] Offer an optional **Adjust values** panel in the text editor. Start with simple string and numeric literals with known source ranges. Show the surrounding property or clause when it can be identified, and use the exact source position when the label is uncertain.
+- [ ] Replace only the selected literal in the current draft. Preserve comments, whitespace, quoting conventions and all unedited text. Exclude ambiguous escapes, fixed arithmetic constants and numeric fragments whose full expression cannot be identified. Recheck the source before applying a change and make it one undoable edit.
+- [ ] Add a result limit control for a supported single read-only statement with an unambiguous final projection and limit. Keep compound statements and expression-based limits in the text editor until their scope can be determined. Preserve trailing comments and the statement terminator.
+- [ ] Measure eligible queries against the full corpus and verify that editing one value, undoing, restoring a draft and reopening a saved copy retain the intended text. The handoff found candidate values in 156 of 175 text-only entries. Remeasure after applying the eligibility rules before reporting coverage.
+
+### 3.8.x · Parser, printer and visual import fixes
+
+- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with literal-list `UNWIND` and supported path wrappers. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
+- [ ] Preserve the source range of each supported clause and track comments. Prefer editing the affected range in place when that preserves comment placement. Keep the full source available and leave ambiguous cases in text.
+- [ ] Gate new imports on the same token comparison and the existing scope rules. Check copy, saves, recovery and rename behavior alongside the parser changes.
+
+The handoff measured 182 possible conversions in a scratch run with comments removed and 211 after prototype parser changes. These are exploratory figures. The shipped baseline remains 147 of 322.
+
+#### Parser acceptance criteria
 
 Run the new parser alongside the importer until it preserves all supported cases. Retain input and complexity limits.
 
@@ -88,7 +103,8 @@ Let users edit supported filters without losing the rest of a pasted query.
 
 ### 3.10.0 · Paths, risk and explanations
 
-- [ ] Support ordered hops under one path variable in a single match card. Review migration first and keep version 3 drafts readable.
+- [ ] Support ordered hops in a single match card. Retain the single pattern and its relationship uniqueness rules. Preserve arrow directions, test keyboard and phone editing and migrate existing version 3 drafts.
+- [ ] Add a small typed expression model for supported arithmetic, dates and comparison values. Preserve grouping and migrate existing condition and date helpers. Review remaining constructs against the updated import audit before prioritizing them.
 - [ ] Extend the local explainer to parsed queries. Identify fragments it cannot explain.
 - [ ] Preview conversion of a literal to a named `WITH` constant. Check variable scope before applying it.
 - [ ] Query review checklist panel — read-only, bounded, labelled, limited, fixture-tested. Ties into the 3.5.3 evidence process.
@@ -111,6 +127,8 @@ Offer synchronization only after the corpus audit and only for queries with a pr
 
 ## Open checks · Mobile editing and accessibility
 
+- [ ] Check the first screen at 390 × 844 CSS pixels. Prioritize load, edit, preview and copy. Group secondary actions only if keyboard focus, undo and recovery remain easy to reach.
+- [ ] Evaluate an optional symbol row for the existing mobile editor. Test cursor position, selection and on-screen keyboard behavior on physical devices.
 - [ ] Keep highlighting in the preview until an in-editor overlay and line numbers pass selection, input composition, scrolling and screen-reader checks on physical devices.
 - [ ] Test Safari on iOS with VoiceOver and Chrome on Android with TalkBack. Record browser and OS versions. Cover suggestions, grouped conditions, step ordering, validation and clipboard denial.
 - [ ] Check portrait, landscape, 200% zoom and the on-screen keyboard. Try a compact Save and Copy bar only when normal actions are offscreen. Keep touch targets at least 44 CSS pixels tall.
@@ -127,9 +145,17 @@ Start collecting evidence in parallel when authorized test environments are avai
 - [ ] Record CE and Enterprise independently, including edition, version, backend where known, fixture revision and test date.
 - [ ] Use read-only synthetic fixtures for nulls, mixed case, dates, duplicates, empty results and missing data. Compare expected columns, types, counts, ordering and path shapes. Exclude graph-changing examples.
 - [ ] Distinguish unsupported syntax, unavailable schema, incomplete collection, valid empty results and untested behavior. Link each verified status to a reproducible test record.
+- [ ] Verify backend differences in regex escaping and relative date expressions with benign fixtures. Use advisory messages for verified portability differences and keep the original bundled query bodies intact. Keep fixed date values on existing saves unless the user changes them.
+- [ ] Check Unicode and long-query handling in the Run URL. Record confirmed limits by deployment.
 - [ ] Extend the 3.5.3 name comparison only after checking a representative installed OpenGraph schema. Keep unknown coverage visible.
 
 **Ready when** the [compatibility matrix](compatibility.md) identifies evidence for each verified claim. Offline parsing and successful clipboard restoration alone cannot establish deployment support.
+
+## Maintenance and load size
+
+- [ ] Re-encode the embedded logo and compare file size and appearance in both themes. Verify the standalone HTML still opens offline.
+- [ ] Add golden compiler cases and compatibility fixtures before considering a source split. Any build change must still produce a single standalone HTML file and preserve old saves, drafts and export formats.
+- [ ] Evaluate a Content Security Policy with download, clipboard, offline startup and the external Run link covered by regression checks.
 
 ## Every release
 
