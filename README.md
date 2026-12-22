@@ -69,6 +69,8 @@ Choose **Full screen** to use more of the display for text. Open **Find, replace
 
 Select an advisory beneath the editor to jump to its source. Use **Find, replace and edit** to enable bracket and quote pairing or insert an editable query snippet at the cursor. Advisory checks use the local catalog and recognize simple scope patterns.
 
+Open **Adjust values** above the query text to change supported literal comparisons without rewriting the surrounding query. Choose **Apply** or press Enter. **Result limit** appears when Cypherlicious recognizes the full read-only statement. Clear it to remove an existing limit. Use the query text for expressions, regexes, compound queries and values that lack a field.
+
 ### Working with advanced queries
 
 Open **Advanced** and choose **Add condition** in the **WHERE** section of a **MATCH**, **OPTIONAL MATCH** or **WITH** card. Enter a property such as `name` for the selected variable or enter the full reference `n.name`. Typing `n.` shows property suggestions for `n`. Use **AND** or **OR** to combine conditions. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.

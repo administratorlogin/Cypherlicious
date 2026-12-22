@@ -1012,6 +1012,76 @@ class Builder(unittest.TestCase):
         self.assertEqual(p.eval_on_selector('#rawCypher','e=>e.value.slice(e.selectionStart,e.selectionEnd)'),'UNION')
         self.assertEqual(p.evaluate('editor.text'),'MATCH (n) RETURN n UNION RETURN n')
 
+    def test_adjust_values_and_limit(self):
+        p=self.p
+        source="MATCH (n)\r\nWHERE n.name = 'old' AND n.score = 3 // keep\r\nRETURN n; // footer"
+        p.click('#importQuery')
+        p.locator('#content input[type=file]').set_input_files({
+            'name':'query.cypher','mimeType':'text/plain','buffer':source.encode()
+        })
+        p.click('#pasteEditor')
+        p.click('#adjustValues summary')
+        name=p.get_by_label('n.name · line 2',exact=True)
+        name.fill("O'Reilly")
+        name.press('Enter')
+        expected=source.replace("'old'","'O\\'Reilly'")
+        self.assertEqual(p.evaluate('editor.text'),expected)
+        limit=p.get_by_label('Result limit',exact=True)
+        limit.fill('25')
+        limit.press('Enter')
+        limited=expected.replace('RETURN n;','RETURN n LIMIT 25;')
+        self.assertEqual(p.evaluate('editor.text'),limited)
+        self.assertTrue(p.evaluate("""expected=>{
+          const draft=validateDraft(JSON.parse(encodeDraft(captureDraft())));
+          const saved=validatedEntry({name:'Sample',state:snapshot()});
+          return draft.editor.text===expected && saved.state.editor.text===expected;
+        }""",limited))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('editor.text'),expected)
+        p.click('#undo')
+        self.assertEqual(p.evaluate('editor.text'),source)
+
+    def test_adjust_values_excludes_ambiguous_edits(self):
+        p=self.p
+        p.click('#openText')
+        p.click('#adjustValues summary')
+        p.fill('#rawCypher',"MATCH (n) WHERE n.score = 3 * 86400 RETURN n UNION RETURN n")
+        self.assertEqual(p.locator('#adjustFields input').count(),0)
+        p.fill('#rawCypher',"MATCH (n) WHERE n.name =~ 'a.*' RETURN n LIMIT $cap")
+        self.assertEqual(p.locator('#adjustFields input').count(),0)
+        p.fill('#rawCypher',"MATCH (n) WHERE n.name STARTS WITH 'A' AND n.score >= -3 RETURN n")
+        self.assertEqual(p.get_by_label('n.name · line 1',exact=True).input_value(),'A')
+        self.assertEqual(p.get_by_label('n.score · line 1',exact=True).input_value(),'-3')
+        p.fill('#rawCypher',"MATCH (n) WHERE n.score = 3 RETURN n LIMIT 5 // trailing")
+        limit=p.get_by_label('Result limit',exact=True)
+        limit.fill('100001')
+        limit.press('Enter')
+        self.assertIn('100000',p.locator('#adjustStatus').inner_text())
+        self.assertIn('LIMIT 5',p.evaluate('editor.text'))
+        limit.fill('')
+        limit.press('Enter')
+        self.assertEqual(p.evaluate('editor.text'),"MATCH (n) WHERE n.score = 3 RETURN n  // trailing")
+
+    def test_azure_creation_golden_round_trip(self):
+        count=self.p.evaluate(r"""()=>{
+          const matches=Object.keys(types).filter(k=>k.startsWith('AZ')&&filters(k).includes('created'));
+          for(const kind of matches)for(const [filter,amount,unit,iso,operator] of [
+              ['created','30','days','P30D','>='],['before','24','hours','PT24H','<'],
+              ['created','6000','weeks','P42000D','>=']]){
+            const state={version:1,at:1704067200,k:kind,mode:'Objects',join:'AND',r:[[filter,amount,unit]]};
+            const expected="MATCH (n:"+kind+")\nWHERE (n.whencreated IS NOT NULL AND n.whencreated <> '' AND n.whencreated "+
+               operator+" tostring(datetime() - duration('"+iso+"')))\nRETURN n";
+            const body=compileState(state).body;
+            if(body!==expected)throw Error(body);
+            const plan=visualPlan(body);
+            if(!plan.state || compileState(plan.state).body!==body)throw Error(kind+' '+plan.reason);
+            const copy=body+'\n// cypherlicious:v1 '+JSON.stringify({v:1,at:state.at,k:kind,mode:state.mode,join:state.join,r:state.r});
+            if(compileState(parseCopy(copy,verifiedState)).body!==body)throw Error('Legacy copy '+kind);
+          }
+          return matches.length;
+        }""")
+        self.assertEqual(count,4)
+
     def test_import_coverage(self):
         counts=self.p.evaluate("""()=>{
           const counts={basic:0,advanced:0,text:0,reports:0,duplicates:0};

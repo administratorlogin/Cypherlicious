@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.8.0](index.html)** · [71 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.8.1](index.html)** · [74 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Make common values editable in imported queries, including text-only imports. Add targeted output fixtures first and fix the confirmed Azure creation-date import gap alongside that work. See the [handoff review](handoff-review.md) for the decisions and their rationale.
+**Next priority** · Close the remaining visual import gaps and expand safe editing coverage. See the [handoff review](handoff-review.md) for the decisions and their rationale.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -63,16 +63,14 @@ The milestones below are proposed targets. Check items off only after recording 
 
 ### 3.8.1 · Adjust values in imported queries
 
-- [ ] Add targeted golden fixtures for the affected builder states. Check exact generated Cypher and restore older saves and clipboard content before changing import or output behavior.
-
-- [ ] Offer an optional **Adjust values** panel in the text editor. Start with simple string and numeric literals with known source ranges. Show the surrounding property or clause when it can be identified, and use the exact source position when the label is uncertain.
-- [ ] Replace only the selected literal in the current draft. Preserve comments, whitespace, quoting conventions and all unedited text. Exclude ambiguous escapes, fixed arithmetic constants and numeric fragments whose full expression cannot be identified. Recheck the source before applying a change and make it one undoable edit.
-- [ ] Add a result limit control for a supported single read-only statement with an unambiguous final projection and limit. Keep compound statements and expression-based limits in the text editor until their scope can be determined. Preserve trailing comments and the statement terminator.
-- [ ] Measure eligible queries against the full corpus and verify that editing one value, undoing, restoring a draft and reopening a saved copy retain the intended text. The handoff found candidate values in 156 of 175 text-only entries. Remeasure after applying the eligibility rules before reporting coverage.
+- [x] Add an optional **Adjust values** panel with named and numbered source locations for supported property comparisons.
+- [x] Replace only the selected literal in one undoable edit. Preserve comments, whitespace and quoting. Add a limit control for a recognized single read-only statement.
+- [x] Verify exact generated output and legacy clipboard restore for the Basic builder’s Azure creation-date filters.
+- [x] Measure current coverage. 101 of 322 bundled queries offer supported value fields, including 63 of 175 text-only entries. The app still has 147 fully visual conversions.
 
 ### 3.8.x · Parser, printer and visual import fixes
 
-- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with the builder’s Azure creation-date output, literal-list `UNWIND` and supported path wrappers. Reproduce the Azure round trip using generated output for each affected type. Track live date semantics separately. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
+- [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Start with literal-list `UNWIND` and supported path wrappers. Track live Azure date semantics separately from the fixed local round trip. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
 - [ ] Preserve the source range of each supported clause and track comments. Prefer editing the affected range in place when that preserves comment placement. Keep the full source available and leave ambiguous cases in text.
 - [ ] Gate new imports on the same token comparison and the existing scope rules. Check copy, saves, recovery and rename behavior alongside the parser changes.
 

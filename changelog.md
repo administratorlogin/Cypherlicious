@@ -1,5 +1,11 @@
 # Cypherlicious changelog
 
+## [3.8.1](index.html) · Adjust imported query values
+
+- Use **Adjust values** in the text editor to edit supported string and numeric property comparisons. Each edit preserves the rest of the source and can be undone.
+- Add, change or remove **Result limit** on a recognized single read-only statement.
+- Reopen the Basic builder’s Azure creation-date output from plain Cypher. Existing editable copies still restore.
+
 ## [3.8.0](index.html) · View and edit imported queries
 
 - Put **View query** and **Edit Cypher** beside the import input. The read-only viewer and editor use the same source, including text from a file.
