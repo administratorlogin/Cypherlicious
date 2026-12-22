@@ -2,7 +2,7 @@
 
 **Current release [3.8.2](index.html)** · [76 offline tests passed](testing.md) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Close the remaining visual import gaps and expand safe editing coverage. See the [handoff review](handoff-review.md) for the decisions and their rationale.
+**Next priority** · Ship the two reviewed fixes in 3.8.3, then continue the visual import work for 3.9.0. See the [handoff review](handoff-review.md) for earlier editing decisions.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -74,6 +74,16 @@ The milestones below are proposed targets. Check items off only after recording 
 - [x] Locate the second relationship on unsupported multi-hop imports and keep the full query editable as text.
 - [x] Retain all prior visual imports and add 22 Advanced imports. Current coverage is [169 of 322](visual-import-3.8.2.csv).
 
+### 3.8.3 · Editor pairing and smaller download
+
+- [ ] Adopt the closing bracket fix. When pairing is enabled, typing a closing bracket at its match moves the cursor past it. Typing inside a string and typing with pairing disabled still insert the character.
+- [ ] Adopt the smaller embedded logo. The local candidate reduced the standalone download from 1.44 MB to 0.81 MB. Check both themes and record the release results in [testing.md](testing.md).
+
+**Deferred from the review**
+
+- [ ] Revisit dialogs for sandboxed previews. The proposed rewrite failed existing checks for editor confirmations and collection rollback. Verify cancellation, error handling and rollback on a standalone page and in a sandboxed preview before including it.
+- [ ] Revisit stricter Advanced validation for variable name collisions and control characters. The proposed rules hid two saves created in 3.8.2 and moved their editable copies to text mode. Keep existing saves visible and recoverable. Consider an advisory first, or provide a way to open the original Cypher before enforcing stricter rules.
+
 ### 3.8.x · Parser, printer and visual import fixes
 
 - [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Expand support for additional plain Cypher forms as the parser develops. Track live Azure date semantics separately from the fixed local round trip. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
@@ -104,6 +114,8 @@ Run the new parser alongside the importer until it preserves all supported cases
 ### 3.9.0 · Raw cards and partial visual import
 
 Let users edit supported filters without losing the rest of a pasted query.
+
+- [ ] Verify older saves and editable copies against their original generated Cypher before adding raw cards. Include fixtures for the 3.8.3 review regressions and keep the original text accessible when the builder cannot restore it.
 
 - [ ] Raw expression card for conditions, projection items and pattern fragments the builder has no control for. It stores exact original text and is checked by the tokenizer for delimiters and identifier scope.
 - [ ] Only allow partial editing when fragment boundaries and dependencies are known. Prevent moves, renames and deletions that could invalidate hidden references. Keep ambiguous input and graph-changing examples in text.
@@ -165,7 +177,7 @@ Start collecting evidence in parallel when authorized test environments are avai
 
 ## Maintenance and load size
 
-- [ ] Re-encode the embedded logo and compare file size and appearance in both themes. Verify the standalone HTML still opens offline.
+- [ ] Complete the logo and standalone checks in [3.8.3](#383--editor-pairing-and-smaller-download).
 - [ ] Add golden compiler cases and compatibility fixtures before considering a source split. Any build change must still produce a single standalone HTML file and preserve old saves, drafts and export formats.
 - [ ] Evaluate a Content Security Policy with download, clipboard, offline startup and the external Run link covered by regression checks.
 
