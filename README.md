@@ -114,6 +114,10 @@ The bundled library contains **322 SpecterOps entries**. Search across query tex
 
 Browser storage can be temporary or unavailable, especially in private browsing. Opening a renamed or moved HTML file may also change which saved data the browser can access. **Keep both exports before upgrading.** Treat exported queries, notes and clipboard contents as sensitive because they may include names from your environment.
 
+## Project architecture
+
+See [architecture and decisions](ARCHITECTURE.md) for a map of the single-file app, import and restore rules, and the reasoning behind them.
+
 ## Compatibility and testing
 
 The builder supports a subset of [BloodHound's Cypher syntax](https://bloodhound.specterops.io/analyze-data/explore/cypher-supported). The [compatibility notes](compatibility.md) describe coverage and limitations. Live verification against CE and Enterprise is still pending.
