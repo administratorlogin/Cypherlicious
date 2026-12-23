@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.8.3](index.html)** · [3 focused offline checks passed](testing.md#383-checks) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.8.4](index.html)** · [3 focused offline checks passed](testing.md#384-checks) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Verify older saves and editable copies against their original Cypher, then continue the visual import work for 3.9.0. See the [handoff review](handoff-review.md) for earlier editing decisions.
+**Next priority** · Preserve source ranges and comments for partial visual editing in 3.9.0. See the [handoff review](handoff-review.md) for earlier editing decisions.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -85,6 +85,12 @@ The milestones below are proposed targets. Check items off only after recording 
 - [ ] Revisit dialogs for sandboxed previews. The proposed rewrite failed existing checks for editor confirmations and collection rollback. Verify cancellation, error handling and rollback on a standalone page and in a sandboxed preview before including it.
 - [ ] Revisit stricter Advanced validation for variable name collisions and control characters. The proposed rules hid two saves created in 3.8.2 and moved their editable copies to text mode. Keep existing saves visible and recoverable. Consider an advisory first, or provide a way to open the original Cypher before enforcing stricter rules.
 
+### 3.8.4 · Recover the text of visual saves
+
+- [x] Keep the generated Cypher alongside the controls when saving from Basic, Advanced or a report. Include it in JSON backups.
+- [x] Compare the saved text against the builder output at the original timestamp. If the controls cannot reproduce the query, keep the entry available and offer **Open saved text**.
+- [x] Verify recovery from a backup with changed output or newer state, and check relative dates at both save and reopen time. [Verification](testing.md#384-checks)
+
 ### 3.8.x · Parser, printer and visual import fixes
 
 - [ ] Close gaps where plain Cypher emitted by the existing builder cannot reopen visually. Expand support for additional plain Cypher forms as the parser develops. Track live Azure date semantics separately from the fixed local round trip. Prove any relationship range equivalence in the parser and round-trip tests before accepting it.
@@ -116,7 +122,8 @@ Run the new parser alongside the importer until it preserves all supported cases
 
 Let users edit supported filters without losing the rest of a pasted query.
 
-- [ ] Verify older saves and editable copies against their original generated Cypher before adding raw cards. Include fixtures for the 3.8.3 review regressions and keep the original text accessible when the builder cannot restore it.
+- [x] Provide a text fallback for new visual saves whose original Cypher cannot be regenerated. See [3.8.4](#384--recover-the-text-of-visual-saves).
+- [ ] Before adding raw cards, verify existing saves and editable copies against their original generated Cypher. Include the two 3.8.3 review fixtures and a copy for each affected state shape.
 
 - [ ] Raw expression card for conditions, projection items and pattern fragments the builder has no control for. It stores exact original text and is checked by the tokenizer for delimiters and identifier scope.
 - [ ] Only allow partial editing when fragment boundaries and dependencies are known. Prevent moves, renames and deletions that could invalidate hidden references. Keep ambiguous input and graph-changing examples in text.

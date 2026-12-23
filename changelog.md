@@ -1,5 +1,10 @@
 # Cypherlicious changelog
 
+## [3.8.4](index.html) · Saved query text recovery
+
+- Save the generated Cypher alongside Basic, Advanced and report controls. Choose **Open saved text** to edit the exact generated query as a personal copy.
+- If a builder can no longer reproduce the saved query, keep it in Saved queries with its original Cypher. JSON export and import preserve that text alongside the controls.
+
 ## [3.8.3](index.html) · Editor search and bracket pairing
 
 - Use **Find previous** or **Find next** to cycle through matches. The editor shows your position in the results. Press Enter or Shift+Enter from the Find field to move forward or backward.

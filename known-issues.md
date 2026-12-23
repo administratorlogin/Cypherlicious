@@ -1,4 +1,4 @@
-# Known limitations · 3.8.3
+# Known limitations · 3.8.4
 
 - Compatibility worksheets last until reload. They are separate from draft recovery, named queries and collection backups. Export observations before closing the page. Select **New worksheet** before recording another deployment in the same edition.
 - A comparison checks manually entered JSON. It cannot confirm what ran on the server. Column names, case, order and JSON types must match. A path is checked through its projected endpoints, relationship type and hop count.
@@ -10,7 +10,7 @@
 - Screen-reader behavior, physical keyboards and touch keyboards need device testing. Full-screen editing expands the editor inside the page. Exit full screen to use the main save and copy controls.
 
 - 169 of 322 library entries support visual conversion. The other 153 remain editable as text. Comments, multiple statements, unsupported expressions and some equivalent spellings prevent conversion. A text-only result does not mean a query is invalid.
-- Resume editor keeps the source in the current draft. Named visual saves contain the visual controls. Save a separate editor copy or export the draft to keep the source as well. Visual changes do not update editor text automatically.
+- Resume editor keeps the imported source in the current draft. New visual saves also store the generated Cypher. Save a separate editor copy or export the draft to retain the original pasted text, including formatting. Visual changes do not update that editor text automatically. Older visual saves need to be reopened and saved again to add a generated text copy.
 - Open Advanced copies using negation, custom labels, constants or function filters in 3.7.0 or later. Older builds can ignore new fields or reject a copy.
 - Use 3.5.1 or later for new Advanced saves containing the Boolean property operator. Older versions do not recognize that operator.
 

@@ -802,6 +802,74 @@ class Builder(unittest.TestCase):
             self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
         self.assertEqual(p.text_content('#preview'),'// '+'z'*52000)
 
+    def test_visual_save_keeps_generated_text(self):
+        p = self.p
+        p.set_viewport_size(dict(width=320, height=800))
+        p.fill('#cap', '17')
+        body = p.evaluate('query')
+        p.click('#save')
+        p.fill('#saveName', 'My visual query')
+        p.locator('#content button').click()
+        p.wait_for_selector('#modal', state='hidden')
+        self.assertEqual(p.evaluate('readSaved()[0].body'), body)
+        p.fill('#cap', '23')
+        p.click('#saved')
+        p.get_by_role('button', name='My visual query', exact=True).click()
+        self.assertEqual(p.evaluate('query'), body)
+        p.click('#saved')
+        self.assertEqual(p.evaluate('document.documentElement.scrollWidth'), 320)
+        p.get_by_role('button', name='Open saved text My visual query · entry 1').click()
+        self.assertEqual(p.input_value('#rawCypher'), body)
+        self.assertEqual(p.evaluate('editor.original'), body)
+        p.fill('#rawCypher', 'RETURN 23')
+        p.click('#saved')
+        p.once('dialog', lambda dialog: dialog.dismiss())
+        p.get_by_role('button', name='Open saved text My visual query · entry 1').click()
+        self.assertEqual(p.evaluate('editor.text'), 'RETURN 23')
+
+    def test_newer_saved_state_can_be_recovered_from_backup(self):
+        p = self.local_page()
+        p.fill('#cap', '17')
+        expected = p.evaluate("""() => {
+          const state = snapshot(), body = query;
+          const changed = {...state, results:{...state.results, limit:'5'}};
+          const future = {...state, version:999, extra:'preserve me'};
+          storeKit.setItem(key,JSON.stringify([
+            {name:'Changed output',state:changed,body},
+            {name:'Newer state',state:future,body},
+          ]));
+          return body;
+        }""")
+        p.click('#saved')
+        with p.expect_download() as download:
+            p.get_by_role('button', name='Export JSON', exact=True).click()
+        other = self.local_page()
+        other.fill('#cap', '23')
+        other.click('#saved')
+        other.locator('#content input[type=file]').set_input_files(download.value.path())
+        other.get_by_role('button', name='Append 2 valid entries', exact=True).click()
+        other.get_by_role('button', name='Changed output', exact=True).click()
+        self.assertIn('Open saved text', other.locator('#content [role=alert]').text_content())
+        self.assertIn('LIMIT 23', other.evaluate('query'))
+        other.get_by_role('button', name='Newer state', exact=True).click()
+        saved_text = other.get_by_role('button', name='Open saved text Newer state · entry 2')
+        self.assertTrue(saved_text.evaluate('button => button === document.activeElement'))
+        saved_text.click()
+        self.assertEqual(other.input_value('#rawCypher'), expected)
+        self.assertEqual(other.evaluate('readSaved()[1].state.extra'), 'preserve me')
+        self.assertFalse(other.evaluate('!!damage'))
+
+    def test_saved_text_keeps_original_relative_date_cutoff(self):
+        self.p.evaluate("""() => {
+          load('Computer', [['created','60','days']], 'Objects', 'AND');
+          const state = {...snapshot(), at:1700000000};
+          const body = compileState(state).body;
+          const verified = stateForSavedQuery({name:'Dated query',state,body});
+          check(verified.at === state.at, 'Use the saved timestamp for the source check.');
+          restore(verified);
+          check(query !== body, 'Reopening visual controls should recalculate the cutoff.');
+        }""")
+
     def test_editor_save_recover_and_transfer(self):
         p=self.local_page()
         p.click('#openText')

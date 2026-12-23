@@ -1,4 +1,17 @@
-# Regression testing · 3.8.3
+# Regression testing · 3.8.4
+
+## 3.8.4 checks
+
+Three focused offline Chromium tests passed. Run them with Python, Playwright and local Chromium.
+
+```sh
+python review_test.py index.html Builder.test_visual_save_keeps_generated_text Builder.test_newer_saved_state_can_be_recovered_from_backup Builder.test_saved_text_keeps_original_relative_date_cutoff
+```
+
+- A new Basic save reopens visually and as the original generated text. At 320 CSS pixels, the saved text action fits and cancelling replacement keeps the current editor copy.
+- A backup containing changed output and newer state imports both entries. The saved controls are offered only if they reproduce the saved query, and the original text can be opened from the backup.
+- A relative date is verified using the saved timestamp. Opening the visual controls recalculates the date as usual.
+- Both scripts passed syntax checks. The bundled report block is byte identical to 3.8.3. Earlier suite results are recorded below. Downloaded file navigation and live BloodHound execution remain open checks.
 
 ## 3.8.3 checks
 

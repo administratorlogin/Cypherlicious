@@ -105,6 +105,7 @@ The bundled library contains **322 SpecterOps entries**. Search across query tex
 ## Save, reopen and back up your work
 
 - **Return to a report.** Choose **Back to builder** to see your previous filters. Use **Resume report** to reopen the report. **Resume advanced query** works the same way. Returning from another query replaces this one resume slot.
+- **Open saved text** from Saved queries to edit the Cypher that a visual save generated. New visual saves from 3.8.4 include both the controls and the generated text in JSON backups. If the controls cannot reproduce the saved query, the text is still available.
 - **Open Backups** to export named queries and personal collections. **Export draft** also keeps unfinished filters and the paused query in a separate file. Restore that file in Backups. Check the draft status before closing the page.
 - **Review imports.** Check counts before appending queries or merging collections. Duplicate names are kept and different notes are joined. Cancel to leave your data unchanged.
 
