@@ -39,6 +39,7 @@ Choose **Load query** and paste Cypher or pick a file. Read the suggestion below
 | Verified restore data | Reopens saved controls after checking the query against its restore line. |
 | Library report | Opens the matching entry. If two entries share a query, choose the source you want. |
 | Basic or Advanced builder | Opens visual controls after checking that they can reproduce the query. Use **Resume editor** to revisit the imported text. |
+| Partial visual editing | Opens supported filter values as fields. The MATCH, WHERE and RETURN cards display exact source text. Use **Select in query text** to edit a clause directly. |
 | Text only | Explains why visual editing is unavailable. Choose **View query** to read the complete source or **Edit Cypher** to edit it. When a line number is available, **Edit at issue** opens the editor with the relevant text selected. |
 
 On a report such as **ACEs across trusts**, choose **Open in Advanced builder** to edit the steps. From a personal text copy, select **Check visual editing**. If the check succeeds, use the button that appears to open the suggested builder.
@@ -71,7 +72,15 @@ Select an advisory beneath the editor to jump to its source. Use **Find, replace
 
 Open **Adjust values** above the query text to change supported literal comparisons without rewriting the surrounding query. Choose **Apply** or press Enter. **Result limit** appears when Cypherlicious recognizes the full read-only statement. Clear it to remove an existing limit. Use the query text for expressions, regexes, compound queries and values that lack a field.
 
+### Partial visual editing
+
+Choose **Open partial editor** when the import offers it. For an existing text copy, open **Partial visual editor** above Query text. A statement such as `MATCH (n:Item) WHERE n.name = 'old' AND coalesce(n.score, 0) > 3 RETURN n.score + 1` offers a field for `n.name`. The other expression stays in the source. Apply changes to the field, then use **Save as** to keep an editable text copy.
+
+Partial editing needs one supported MATCH pattern and a top-level WHERE comparison against a string or number for a bound variable. Grouped expressions and other values can remain in the raw text. Queries with multiple statements, uncertain clause boundaries or graph changes stay in the text editor.
+
 ### Working with advanced queries
+
+After adding the first relationship, choose **Add hop** to extend the same MATCH pattern. Each hop has its own direction, types, range and destination node. Use **Remove last hop** to shorten the pattern. For example, `MATCH p = (a:Station)-[:CONNECTS]->(b)<-[:SERVES]-(c:Station) RETURN p` opens as a single MATCH card. The builder supports up to six relationships in a plain pattern. Shortest path wrappers still use one.
 
 Open **Advanced** and choose **Add condition** in the **WHERE** section of a **MATCH**, **OPTIONAL MATCH** or **WITH** card. Enter a property such as `name` for the selected variable or enter the full reference `n.name`. Typing `n.` shows property suggestions for `n`. Use **AND** or **OR** to combine conditions. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.
 

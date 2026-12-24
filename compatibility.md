@@ -1,4 +1,4 @@
-# BloodHound compatibility · Cypherlicious 3.8.4
+# BloodHound compatibility · Cypherlicious 3.10.0
 
 ### Switching modes
 
@@ -20,7 +20,7 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 
 | Reference feature | Advanced panel | Boundaries |
 | --- | --- | --- |
-| MATCH and OPTIONAL MATCH | Available | One node or one relationship per card. Named variables can continue through multiple cards. |
+| MATCH and OPTIONAL MATCH | Available | One node or up to six ordered relationships per plain card. Named variables can continue through multiple cards. Shortest path wrappers use one relationship in the builder. |
 | WITH, UNWIND and RETURN | Available | WITH accepts named literal constants and explicit carry-forward of variables. Visual import supports homogeneous literal UNWIND lists when each value fits the comma-separated control. WITH resets scope. The name hints reflect entered identifiers and aliases, even during incomplete edits. A hint does not prove a query is valid. |
 | Identifiers | Partial | Simple identifiers only. Quoted names with punctuation and spaces lack a control. Reserved words need separate checks. |
 | Comparison, null, label, list and string tests | Partial | Comparisons, IS NULL, IS NOT NULL, IN, label checks, prefixes, suffixes, substrings and regex are offered. Check runtime types separately. |

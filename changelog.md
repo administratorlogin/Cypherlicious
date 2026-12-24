@@ -1,5 +1,17 @@
 # Cypherlicious changelog
 
+## [3.10.0](index.html) · Multi-hop MATCH cards
+
+- Edit up to six ordered relationships in one Advanced MATCH or OPTIONAL MATCH card. Each hop keeps its direction, types, range and node. Path names and variables stay available to filters and projections.
+- Import 29 more bundled queries fully into Advanced. Of the 322 entries, 198 now support full editing and 21 support partial editing. [Coverage by query](visual-import-3.10.0.csv)
+- Includes the partial editor developed for 3.9.0. That build was kept local.
+
+## [3.9.0](index.html) · Partial visual editing
+
+- Open supported filter values in a partial editor when the full query cannot open in Basic or Advanced. Raw cards show the original clauses and can select them in Query text.
+- An edit replaces only the selected literal. Comments, line endings and surrounding expressions stay in the saved text. Undo, Redo, draft recovery and named backups use the existing editor state.
+- The library audit found 169 full visual imports, 21 partial imports and 132 text only imports. [Coverage by query](visual-import-3.9.0.csv)
+
 ## [3.8.4](index.html) · Saved query text recovery
 
 - Save the generated Cypher alongside Basic, Advanced and report controls. Choose **Open saved text** to edit the exact generated query as a personal copy.

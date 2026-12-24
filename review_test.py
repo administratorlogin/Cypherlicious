@@ -1176,13 +1176,85 @@ class Builder(unittest.TestCase):
           }
         }""")
 
+    def test_multihop_match_card_and_backups(self):
+        p = self.local_page()
+        p.set_viewport_size(dict(width=320, height=800))
+        text = ('MATCH p = (a:Station)-[r:CONNECTS*0..]->(b)<-[:SERVES]-(c:Station)\n'
+                "WHERE c.name = 'old'\nRETURN p, r, b, c")
+        p.click('#importQuery')
+        p.fill('#paste', text)
+        p.get_by_role('button',name='Open in Advanced builder',exact=True).click()
+        self.assertEqual(p.evaluate('query'), text)
+        self.assertEqual(p.evaluate('document.documentElement.scrollWidth'), 320)
+        self.assertEqual(p.locator('#advBody select[aria-label=dir]').all_text_contents(),
+                         ['→ outgoing← incoming— either'] * 2)
+        p.locator('#advBody select[aria-label=dir]').nth(1).select_option('any')
+        edited = text.replace('<-[:SERVES]-','-[:SERVES]-')
+        self.assertEqual(p.evaluate('query'),edited)
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),text)
+        p.click('#redo')
+        self.assertEqual(p.evaluate('query'),edited)
+        p.get_by_role('button',name='＋ Add hop',exact=True).press('Enter')
+        self.assertEqual(p.locator('#advBody select[aria-label=dir]').count(),3)
+        p.get_by_role('button',name='Remove last hop',exact=True).click()
+        self.assertEqual(p.evaluate('query'),edited)
+        p.click('#refTools')
+        p.select_option('#renameFrom','c')
+        p.fill('#renameTo','destination')
+        p.click('#applyRename')
+        self.assertEqual(p.evaluate('query'),edited.replace('(c:', '(destination:').replace('c.name','destination.name').replace(', c', ', destination'))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),edited)
+        self.assertEqual(p.evaluate('inspectImport(copyPayload()).kind'),'restore')
+        p.evaluate('displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))))')
+        self.assertEqual(p.evaluate('query'),edited)
+        p.click('#save')
+        p.fill('#saveName','Station pattern')
+        p.locator('#content button').click()
+        p.wait_for_selector('#modal', state='hidden')
+        p.click('#saved')
+        with p.expect_download() as download:
+            p.get_by_role('button',name='Export JSON',exact=True).click()
+        other = self.local_page()
+        other.click('#saved')
+        other.locator('#content input[type=file]').set_input_files(download.value.path())
+        other.get_by_role('button',name='Append 1 valid entries',exact=True).click()
+        other.get_by_role('button',name='Station pattern',exact=True).click()
+        self.assertEqual(other.evaluate('query'),edited)
+
+    def test_multihop_scope_and_pattern_shape(self):
+        self.p.evaluate(r"""() => {
+          const scoped = "MATCH (a)-[r:LINKS]->(b)-[s:SERVES]->(c) WHERE c.name = 'x' RETURN a, b, c, r, s";
+          const parsed = visualPlan(scoped);
+          check(parsed.state,'All bindings in the chain should be available');
+          restore(parsed.state);
+          check(advNames(0,true).join() === 'a,r,b,s,c','Keep names in pattern order');
+          const bad = [
+            scoped.replace('[s:SERVES]','[r:SERVES]'),
+            scoped.replace('[s:SERVES]','[a:SERVES]'),
+            scoped.replace('(c)','(r)'),
+            'MATCH p = shortestPath((a)-[:LINKS]->(b)-[:LINKS]->(c)) RETURN p',
+          ];
+          for (const text of bad) check(!visualPlan(text).state,'Unsupported shape');
+          const many = Array.from({length:20},(_,i)=>
+            'MATCH ()-[:LINKS]->()-[:SERVES]->(node'+i+')').join('\n')+'\nRETURN node19';
+          const plan = visualPlan(many);
+          check(plan.state?.adv.parts.length === 20,'Twenty chain cards should compile');
+          restore(plan.state);
+          check(document.querySelectorAll('#stepFlow li').length===21,'Outline should show every card');
+        }""")
+
     def test_import_multihop_and_unrepresentable_lists(self):
         self.p.evaluate("""()=>{
           const original='MATCH p = (a:Station)-[:CONNECTS]->(b)-[:CONNECTS]->(c) RETURN p';
           const plan=visualPlan(original);
-          if(plan.state || !plan.reason.includes('second relationship') ||
-              plan.span.start!==original.indexOf('-[:CONNECTS]',original.indexOf('(b)')))
-            throw Error('Wrong multi-hop fallback');
+          check(plan.state?.adv.parts[0].t==='chain','Expected a chain MATCH');
+          check(sameVisualTokens(visualTokens(original),compileState(plan.state).body),'Chain changed the query');
+          const longPattern = 'MATCH p = (a)'+'-[:CONNECTS]->()'.repeat(7)+' RETURN p';
+          const rejected = visualPlan(longPattern);
+          check(!rejected.state && rejected.reason.includes('up to 6') &&
+            rejected.span.start===longPattern.lastIndexOf('-[:CONNECTS]'),'Show the first unsupported hop');
           for(const text of [
             "UNWIND ['alpha,beta'] AS x RETURN x",
             "UNWIND [' alpha '] AS x RETURN x",
@@ -1205,7 +1277,9 @@ class Builder(unittest.TestCase):
             const fit=visualPlan(original);
             openReport(id);
             if(!fit.state){
-              if(!fit.reason || !$('convertReport').hidden && query===original)throw Error('Fallback '+id);
+              if(!fit.reason)throw Error('Fallback '+id);
+              if(!$('convertReport').hidden && query===original &&
+                  $('convertReport').textContent!=='Open partial editor')throw Error('Fallback button '+id);
               showEditor(importSource(original,id));
               if(query!==original)throw Error('Editor '+id);
               counts.text++;
@@ -1223,7 +1297,7 @@ class Builder(unittest.TestCase):
           }
           return counts;
         }""")
-        self.assertEqual(counts,dict(basic=2,advanced=167,text=153,reports=322,duplicates=4))
+        self.assertEqual(counts,dict(basic=2,advanced=196,text=124,reports=322,duplicates=4))
 
     def test_visual_report_flow(self):
         p=self.p
@@ -1244,6 +1318,80 @@ class Builder(unittest.TestCase):
         self.assertEqual(p.evaluate('advState.ret.items[0].as'),'label')
         p.click('#undo')
         self.assertEqual(p.input_value('#rawCypher'),"MATCH (v:User) RETURN v.name AS label")
+
+    def test_partial_editor_source_and_recovery(self):
+        p = self.local_page()
+        p.set_viewport_size(dict(width=320, height=800))
+        query = ('// keep this comment\r\nMATCH (n:Item)\r\n'
+                 'WHERE n.name = "old" AND coalesce(n.score, 0) > 3\r\n'
+                 'RETURN n.name, toString(n.score + 1) AS score;  \r\n')
+        p.click('#importQuery')
+        p.locator('#content input[type=file]').set_input_files({
+            'name': 'partial.cypher', 'mimeType': 'text/plain', 'buffer': query.encode(),
+        })
+        p.get_by_role('button', name='Open partial editor').click()
+        cards = p.locator('#partialCards')
+        self.assertEqual(''.join(cards.locator('pre').all_text_contents()), query)
+        self.assertEqual(cards.locator('input').count(), 1)
+        self.assertEqual(p.evaluate('document.documentElement.scrollWidth'), 320)
+        p.get_by_role('button', name='Select RETURN and result clauses in query text').click()
+        self.assertTrue(p.locator('#rawCypher').evaluate(
+            'e => e.value.slice(e.selectionStart,e.selectionEnd).startsWith("RETURN")'))
+        field = cards.locator('input')
+        field.fill('new "value"')
+        field.press('Enter')
+        edited = query.replace('"old"', '"new \\"value\\""')
+        self.assertEqual(p.evaluate('query'), edited)
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'), query)
+        p.click('#redo')
+        self.assertEqual(p.evaluate('query'), edited)
+        p.click('#textBack')
+        p.click('#resumeText')
+        self.assertEqual(p.evaluate('query'), edited)
+        p.evaluate('displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))))')
+        self.assertEqual(p.evaluate('query'), edited)
+        p.click('#save')
+        p.fill('#saveName','Partial copy')
+        p.locator('#content button').click()
+        p.wait_for_selector('#modal', state='hidden')
+        p.click('#saved')
+        with p.expect_download() as download:
+            p.get_by_role('button',name='Export JSON',exact=True).click()
+        other = self.local_page()
+        other.click('#saved')
+        other.locator('#content input[type=file]').set_input_files(download.value.path())
+        other.get_by_role('button',name='Append 1 valid entries').click()
+        other.get_by_role('button',name='Partial copy',exact=True).click()
+        self.assertEqual(other.evaluate('query'), edited)
+        self.assertEqual(other.evaluate('editor.original'), query)
+        other.click('#checkEditor')
+        other.get_by_role('button', name='Open partial editor').click()
+        self.assertEqual(other.locator('#partialCards input').input_value(), 'new "value"')
+
+    def test_partial_editor_falls_back_when_scope_is_uncertain(self):
+        self.p.evaluate("""() => {
+          const samples = [
+            "MATCH (n) WHERE unknown.name = 'old' RETURN n + 1",
+            "MATCH (n) WHERE n.name = 'old' WITH n RETURN n",
+            "MATCH (n) WHERE n.name = 'old' RETURN n UNION MATCH (m) RETURN m",
+            "MATCH (n) WHERE n.name = 'old' RETURN n; RETURN 2",
+            "MATCH (n) WHERE n.name = 'old' RETURN (n",
+            "MATCH (n)"+"-[:LINKS]->()".repeat(7)+"-[:LINKS]->(m) WHERE m.name = 'old' RETURN m",
+            "MATCH (n) WHERE n.name = 'old' RETURN n // cypherlicious:adv1 {}",
+            "MATCH (n) WHERE n.name = 'old' RETURN n /*",
+            "MATCH (n) WHERE n.name = 'old' RETURN COLLECT { MATCH (m) RETURN m }",
+            "MATCH (n) WHERE n.name = 'old' " + ['S','ET'].join('') + " n.x = 1 RETURN n",
+          ];
+          for (const sample of samples) check(!partialVisualPlan(sample),'Unexpected partial controls');
+          const full = "MATCH (n:User) WHERE n.name = 'old' RETURN n";
+          check(inspectImport(full).kind === 'visual','Full conversion should take precedence');
+          const source = "MATCH (n:Item) WHERE n.name STARTS WITH 'a' " +
+            "AND coalesce(n.score, 0) > 3 AND n.score >= -2 RETURN n.score + 2 ORDER BY n.score LIMIT 5";
+          const plan = partialVisualPlan(source);
+          check(plan?.values.length === 2,'Both editable fields should be found');
+          check(plan.values[0].value === 'a' && plan.values[1].value === '-2','Use exact scalar values');
+        }""")
 
     def test_visual_import_integrity(self):
         p=self.p
