@@ -1319,6 +1319,63 @@ class Builder(unittest.TestCase):
         p.click('#undo')
         self.assertEqual(p.input_value('#rawCypher'),"MATCH (v:User) RETURN v.name AS label")
 
+    def test_typed_arithmetic_and_relative_dates(self):
+        p = self.local_page()
+        p.set_viewport_size(dict(width=320, height=800))
+        text = ("MATCH (n:Item)\nWHERE (n.score > (n.baseline + 2) OR "
+                "n.changed >= datetime().epochseconds - (30 * 86400))\nRETURN n")
+        p.click('#importQuery')
+        p.fill('#paste', text)
+        p.get_by_role('button',name='Open in Advanced builder',exact=True).click()
+        self.assertEqual(p.evaluate('query'),text)
+        self.assertEqual(p.evaluate('document.documentElement.scrollWidth'),320)
+        p.get_by_role('textbox',name='Right operand',exact=True).fill('4')
+        changed = text.replace('+ 2','+ 4')
+        self.assertEqual(p.evaluate('query'),changed)
+        p.click('#refTools')
+        p.select_option('#renameFrom','n')
+        p.fill('#renameTo','item')
+        p.click('#applyRename')
+        self.assertEqual(p.evaluate('query'),changed.replace('(n:', '(item:').replace('n.','item.').replace('RETURN n','RETURN item'))
+        p.click('#undo')
+        self.assertEqual(p.evaluate('query'),changed)
+        self.assertTrue(p.evaluate("""() => {
+          const previous = query, copy = copyPayload();
+          restore(inspectImport(copy).state);
+          const saved = validatedEntry({name:'Typed comparison',state:snapshot(),body:previous});
+          displayDraft(validateDraft(JSON.parse(encodeDraft(currentDraft))));
+          return query === previous && compileState(stateForSavedQuery(saved)).body === previous;
+        }"""))
+        p.get_by_role('textbox',name='Right operand',exact=True).fill('4 OR true')
+        self.assertTrue(p.is_disabled('#copy'))
+
+    def test_grouped_partial_filters_and_expression_fallbacks(self):
+        p = self.p
+        text = ("// annotations stay\nMATCH (n:Item)\n"
+                "WHERE (n.name = 'old' OR NOT (n.score >= -2 AND coalesce(n.count, 0) > 3)) "
+                "AND coalesce(n.other, 0) > 1\nRETURN n.score + 1")
+        p.click('#importQuery')
+        p.fill('#paste',text)
+        p.get_by_role('button',name='Open partial editor').click()
+        inputs = p.locator('#partialCards input')
+        self.assertEqual(inputs.count(),2)
+        inputs.nth(1).fill('-5')
+        inputs.nth(1).press('Enter')
+        self.assertEqual(p.evaluate('query'),text.replace('-2','-5'))
+        self.assertEqual(''.join(p.locator('#partialCards pre').all_text_contents()),p.evaluate('query'))
+        p.evaluate("""() => {
+          for (const expression of ['missing.value + 1', 'n.value + 1 * 2', "'a' + 'b'", '(n.value + 1) * 2']) {
+            check(!visualPlan('MATCH (n:Item) WHERE n.score > '+expression+' RETURN n').state,'Unproven arithmetic must stay in text');
+          }
+          for (const op of ['+','-','*','/','%']) {
+            const query = 'MATCH (n:Item) WHERE n.score > n.baseline '+op+' 2 RETURN n';
+            const plan = visualPlan(query);
+            check(plan.state && sameVisualTokens(visualTokens(query),compileState(plan.state).body),'Supported operation should round-trip');
+          }
+          const outside = "MATCH (n:Item) WHERE n.score > f((n.name = 'x' AND n.score = 1)) RETURN n";
+          check(!partialVisualPlan(outside),'Keep function arguments opaque');
+        }""")
+
     def test_partial_editor_source_and_recovery(self):
         p = self.local_page()
         p.set_viewport_size(dict(width=320, height=800))

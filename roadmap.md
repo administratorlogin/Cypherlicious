@@ -1,8 +1,8 @@
 # Cypherlicious roadmap
 
-**Current release [3.10.0](index.html)** · [Focused checks passed](testing.md#3100-checks) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
+**Current release [3.10.1](index.html)** · [Focused checks passed](testing.md#3101-checks) · [322 library entries](query-audit.md) · [Live CE and Enterprise verification pending](compatibility.md)
 
-**Next priority** · Use the updated import audit to prioritize expression support and broader explanations. See the [handoff review](handoff-review.md) for earlier editing decisions.
+**Next priority** · Extend explanations of parsed clauses and review the remaining expression gaps. See the [handoff review](handoff-review.md) for earlier editing decisions.
 
 The milestones below are proposed targets. Check items off only after recording the result in [testing.md](testing.md). Track shipped changes in the [changelog](changelog.md) and outstanding limitations in [known issues](known-issues.md).
 
@@ -136,8 +136,15 @@ Follow-up work includes grouped predicate controls, richer expressions and multi
 - [x] Support up to six ordered relationships in one plain MATCH card. Preserve arrow directions, range bounds and path variables. Verify older single-hop state, rename review, keyboard controls and narrow layout in Chromium.
 - [x] Show the number of ordered relationships in the flow description. Record visual coverage for all 322 entries. [Coverage](visual-import-3.10.0.csv)
 
+### 3.10.1 · Calculated comparisons and grouped filter edits
+
+- [x] Add typed operands for one arithmetic operation on the right side of an Advanced comparison. Preserve explicit parentheses and variable scope.
+- [x] Support all four ordered epoch-second date comparisons. Check an existing saved date filter against its original Cypher.
+- [x] Preserve source bytes when changing supported literals in grouped WHERE conditions. [Coverage](visual-import-3.10.1.csv)
+
 ### 3.10.x · Expressions and explanations
-- [ ] Add a small typed expression model for supported arithmetic, dates and comparison values. Preserve grouping and migrate existing condition and date helpers. Review remaining constructs against the updated import audit before prioritizing them.
+
+- [ ] Use the import audit to prioritize additional typed expressions, including arithmetic in projections and expressions with more than one operation.
 - [ ] Extend the local explainer to parsed queries. Identify fragments it cannot explain.
 - [ ] Preview conversion of a literal to a named `WITH` constant. Check variable scope before applying it.
 - [ ] Query review checklist panel — read-only, bounded, labelled, limited, fixture-tested. Ties into the 3.5.3 evidence process.

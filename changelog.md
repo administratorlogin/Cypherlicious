@@ -1,5 +1,11 @@
 # Cypherlicious changelog
 
+## [3.10.1](index.html) · Calculated comparisons and grouped filter edits
+
+- Edit one arithmetic operation on the right side of an Advanced WHERE comparison. Operands can be numbers or references to in-scope variables and properties.
+- Compare epoch-second properties with a relative cutoff using any of the four ordered comparison operators.
+- Edit supported values inside Boolean groups in the partial editor. Fourteen more bundled queries now offer partial editing, and five previously partial queries gained more fields. [Coverage by query](visual-import-3.10.1.csv)
+
 ## [3.10.0](index.html) · Multi-hop MATCH cards
 
 - Edit up to six ordered relationships in one Advanced MATCH or OPTIONAL MATCH card. Each hop keeps its direction, types, range and node. Path names and variables stay available to filters and projections.

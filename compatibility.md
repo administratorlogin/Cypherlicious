@@ -1,4 +1,4 @@
-# BloodHound compatibility · Cypherlicious 3.10.0
+# BloodHound compatibility · Cypherlicious 3.10.1
 
 ### Switching modes
 
@@ -28,9 +28,9 @@ The Advanced panel offers a subset of the [SpecterOps syntax reference](https://
 | Sorting and pagination | Available | Sort by projected output. Local limits are 1–100000 and skip is 0–100000. PostgreSQL requires literal pagination values. |
 | Aggregates | Available | Six choices including count and collect. DISTINCT options depend on function. Mixed aggregates require checking grouping. |
 | Scalar functions | Partial | Single function selections include case conversion, size and length. Conditions support toLower, toUpper, size and coalesce with a literal fallback. |
-| Dates and arithmetic | Partial across the app | Some basic filters and six report windows handle dates. Advanced offers a query-time older-than comparison for epoch seconds. |
+| Dates and arithmetic | Partial across the app | Some basic filters and six report windows handle dates. Advanced supports ordered comparisons against a query-time epoch-second cutoff, and one arithmetic operation on the right side of a comparison. |
 | Pattern predicates and list quantifiers | Missing controls | The reference describes context restrictions, including PostgreSQL scalar quantifier projections. |
-| Paths | Partial | Visual import supports the shortest-path wrappers already available in the builder. Multi-hop patterns require text editing. The compiler rejects undirected shortest paths and minimums above one. The documented PostgreSQL equal-endpoint zero-hop caveat still applies. |
+| Paths | Partial | Visual import supports the shortest-path wrappers already available in the builder. Plain patterns can use up to six relationships. Multi-hop shortest path wrappers require text editing. The compiler rejects undirected shortest paths and minimums above one. The documented PostgreSQL equal-endpoint zero-hop caveat still applies. |
 | Graph changes | Library examples only | Seven syntax examples have warnings. No general mutation authoring control. |
 | OpenGraph | Data dependent | The extra label field accepts simple custom identifiers. Local metadata cannot establish which extensions or collectors are installed. |
 

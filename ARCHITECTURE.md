@@ -21,6 +21,8 @@ A plain-text visual import flows from source text to a candidate builder state a
 
 A partial import keeps the exact source in the version 4 editor state. `partialVisualPlan` masks comments while checking the MATCH pattern with the existing parser and compiler, then maps eligible WHERE comparisons back to their source offsets. Raw cards display the preserved clauses and the regular text editor handles all other edits. The cards are rebuilt from source after undo, restore or reload.
 
+Advanced conditions use the typed `arithmetic` value for one operator with two numbers or scoped references. The compiler validates both operands and prints parentheses only when requested. The same references participate in rename review. Earlier builds reject that value type and can recover the generated query through **Open saved text**.
+
 ## Decisions and trade-offs
 
 | Decision | Why | What it means for changes |

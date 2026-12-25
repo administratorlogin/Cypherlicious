@@ -1,4 +1,18 @@
-# Regression testing · 3.10.0
+# Regression testing · 3.10.1
+
+## 3.10.1 checks
+
+Two new offline Chromium regressions passed.
+
+```sh
+python review_test.py index.html Builder.test_typed_arithmetic_and_relative_dates Builder.test_grouped_partial_filters_and_expression_fallbacks
+```
+
+- Import, edit and rename typed operands at 320 CSS pixels. Check grouping, the five arithmetic operators, a relative date, Undo, an editable copy, saved state and draft recovery. Unknown references, multiple operators and invalid values are rejected.
+- Edit a literal in a nested Boolean group while preserving surrounding source. Keep function arguments outside the partial controls.
+- The [audit](visual-import-3.10.1.csv) records 198 full visual, 35 partial and 89 text only. Fourteen text only entries gained partial fields, and five entries already in partial mode gained more fields. All 322 report records match 3.10.0. Both scripts passed syntax checks.
+- A 3.10.0 relative date save still compiles to the same Cypher. The older build keeps the original text of a new arithmetic save even though its controls cannot reopen there. Live BloodHound and physical devices were outside the checks.
+
 
 ## 3.10.0 checks
 

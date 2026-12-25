@@ -76,7 +76,7 @@ Open **Adjust values** above the query text to change supported literal comparis
 
 Choose **Open partial editor** when the import offers it. For an existing text copy, open **Partial visual editor** above Query text. A statement such as `MATCH (n:Item) WHERE n.name = 'old' AND coalesce(n.score, 0) > 3 RETURN n.score + 1` offers a field for `n.name`. The other expression stays in the source. Apply changes to the field, then use **Save as** to keep an editable text copy.
 
-Partial editing needs one supported MATCH pattern and a top-level WHERE comparison against a string or number for a bound variable. Grouped expressions and other values can remain in the raw text. Queries with multiple statements, uncertain clause boundaries or graph changes stay in the text editor.
+Partial editing needs one supported MATCH pattern and a WHERE comparison against a string or number for a bound variable. Comparisons inside Boolean groups can also expose controls. Function arguments and unsupported expressions remain in the raw text. Queries with multiple statements, uncertain clause boundaries or graph changes stay in the text editor.
 
 ### Working with advanced queries
 
@@ -84,7 +84,9 @@ After adding the first relationship, choose **Add hop** to extend the same MATCH
 
 Open **Advanced** and choose **Add condition** in the **WHERE** section of a **MATCH**, **OPTIONAL MATCH** or **WITH** card. Enter a property such as `name` for the selected variable or enter the full reference `n.name`. Typing `n.` shows property suggestions for `n`. Use **AND** or **OR** to combine conditions. Select **NOT** to negate one condition or **NOT group** to negate a whole group. Choose a function to compare a transformed value. For example, select **toLower** on a name property and compare it with lowercase text. **coalesce** supplies a fallback for null values. Choose **Empty string** to compare against blank text.
 
-For a timestamp in epoch seconds, choose the **<** operator, then **Older than (days)**. Enter a positive whole number. BloodHound evaluates the cutoff at query time using 86,400 seconds per day.
+Choose **Arithmetic** for a comparison value such as `n.baseline + 2`. Select a number or a variable or property for each operand. Use **Parenthesize arithmetic** to preserve grouping. The control supports a single operation.
+
+For a timestamp in epoch seconds, choose **<**, **<=**, **>** or **>=**, then **Relative date (days ago)**. Enter a positive whole number. BloodHound evaluates the cutoff at query time using 86,400 seconds per day. Use 3.10.1 or later for arithmetic and the added date operators.
 
 In **WITH**, use **Add constant** to name a number, string or Boolean. **Keep all variables** adds the available names to the projection. For a custom node kind, choose **any type** and enter its name in **Extra label or tag**. Relationship suggestions show the catalog’s traversal classification.
 
